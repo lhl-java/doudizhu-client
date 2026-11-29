@@ -182,6 +182,20 @@ namespace Doudizhu.Gameplay
         private System.Collections.IEnumerator BootstrapRoutine()
         {
             ShowLayer(loading: true, lobby: false, table: false);
+            yield return DdzRuntimeConfig.LoadAsync(cfg =>
+            {
+                if (cfg == null) return;
+                if (!string.IsNullOrWhiteSpace(cfg.HttpBaseUrl))
+                {
+                    _session.httpBaseUrl = cfg.HttpBaseUrl.Trim();
+                    if (_serverUrlInput != null) _serverUrlInput.text = _session.httpBaseUrl;
+                }
+                if (!string.IsNullOrWhiteSpace(cfg.RemoteArtBaseUrl))
+                {
+                    _art.remoteBaseUrl = cfg.RemoteArtBaseUrl.Trim();
+                }
+                _session.preferWebSocketOnNative = cfg.PreferWebSocketOnNative;
+            });
             yield return _art.PreloadAllCoreAsync((progress, msg) =>
             {
                 if (_loadingBarFill != null) _loadingBarFill.fillAmount = Mathf.Clamp01(progress);

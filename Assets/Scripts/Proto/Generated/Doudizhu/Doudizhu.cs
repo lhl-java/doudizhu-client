@@ -24,7 +24,7 @@ namespace Doudizhu.Proto {
     static DoudizhuReflection() {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
-            "Chdkb3VkaXpodS9kb3VkaXpodS5wcm90bxIIZG91ZGl6aHUiogMKCFNlYXRJ",
+            "Chdkb3VkaXpodS9kb3VkaXpodS5wcm90bxIIZG91ZGl6aHUiygMKCFNlYXRJ",
             "bmZvEhIKCnNlYXRfaW5kZXgYASABKAUSEQoJcGxheWVyX2lkGAIgASgEEhAK",
             "CG5pY2tuYW1lGAMgASgJEhQKDGNoYXJhY3Rlcl9pZBgEIAEoCRISCgpjb3N0",
             "dW1lX2lkGAUgASgJEg0KBWJlYW5zGAYgASgDEg0KBXJlYWR5GAcgASgIEg4K",
@@ -34,99 +34,102 @@ namespace Doudizhu.Proto {
             "Q2hvaWNlEhQKDGRvdWJsZV9hY3RlZBgOIAEoCBIZChFsYXN0X2FjdGlvbl9j",
             "YXJkcxgPIAMoDRIYChBsYXN0X2FjdGlvbl9wYXNzGBAgASgIEg4KBmlzX2Jv",
             "dBgRIAEoCBIRCglvcGVuX2hhbmQYEiABKAgSFwoPb3Blbl9oYW5kX2NhcmRz",
-            "GBMgAygNIroBCg1FbnRlclRhYmxlUmVxEhAKCHRhYmxlX2lkGAEgASgEEhEK",
-            "CXJvb21fY29kZRgCIAEoCRIRCglwbGF5ZXJfaWQYAyABKAQSEAoIbmlja25h",
-            "bWUYBCABKAkSFAoMY2hhcmFjdGVyX2lkGAUgASgJEhIKCmNvc3R1bWVfaWQY",
-            "BiABKAkSDgoGdGlja2V0GAcgASgJEg8KB3RpZXJfaWQYCCABKA0SFAoMaXNf",
-            "c3BlY3RhdG9yGAkgASgIIpoBCg5FbnRlclRhYmxlUmVzcBIKCgJvaxgBIAEo",
-            "CBIPCgdlcnJfbXNnGAIgASgJEhAKCHRhYmxlX2lkGAMgASgEEhIKCnNlYXRf",
-            "aW5kZXgYBCABKAUSLwoIc25hcHNob3QYBSABKAsyHS5kb3VkaXpodS5UYWJs",
-            "ZVNuYXBzaG90Tm90aWZ5EhQKDGlzX3NwZWN0YXRvchgGIAEoCCJyCg5TdGFy",
-            "dFB1enpsZVJlcRIRCglwdXp6bGVfaWQYASABKAkSEQoJcGxheWVyX2lkGAIg",
-            "ASgEEhAKCG5pY2tuYW1lGAMgASgJEhQKDGNoYXJhY3Rlcl9pZBgEIAEoCRIS",
-            "Cgpjb3N0dW1lX2lkGAUgASgJIg0KC09wZW5IYW5kUmVxIlkKDk9wZW5IYW5k",
-            "Tm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhIKCnNlYXRfaW5kZXgYAiABKAUS",
-            "DQoFY2FyZHMYAyADKA0SEgoKbXVsdGlwbGllchgEIAEoBSIZCghSZWFkeVJl",
-            "cRINCgVyZWFkeRgBIAEoCCIPCg1MZWF2ZVRhYmxlUmVxIicKFFRvZ2dsZVRy",
-            "dXN0ZWVzaGlwUmVxEg8KB2VuYWJsZWQYASABKAgiDQoLRmlsbEJvdHNSZXEi",
-            "PQoRVXBkYXRlQ29zbWV0aWNSZXESFAoMY2hhcmFjdGVyX2lkGAEgASgJEhIK",
-            "CmNvc3R1bWVfaWQYAiABKAkiPgoHQ2hhdFJlcRIRCglwcmVzZXRfaWQYASAB",
-            "KAUSEgoKZXhwcmVzc2lvbhgCIAEoCRIMCgR0ZXh0GAMgASgJIqQBCgpDaGF0",
-            "Tm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhIKCnNlYXRfaW5kZXgYAiABKAUS",
-            "EQoJcGxheWVyX2lkGAMgASgEEhAKCG5pY2tuYW1lGAQgASgJEhEKCXByZXNl",
-            "dF9pZBgFIAEoBRISCgpleHByZXNzaW9uGAYgASgJEgwKBHRleHQYByABKAkS",
-            "FgoOc2VydmVyX3VuaXhfbXMYCCABKAMiFwoGQmlkUmVxEg0KBXNjb3JlGAEg",
-            "ASgFIjMKCURvdWJsZVJlcRImCgZjaG9pY2UYASABKA4yFi5kb3VkaXpodS5E",
-            "b3VibGVDaG9pY2UiKwoMUGxheUNhcmRzUmVxEgwKBHBhc3MYASABKAgSDQoF",
-            "Y2FyZHMYAiADKA0iUwoNUGxheUNhcmRzUmVzcBIKCgJvaxgBIAEoCBIPCgdl",
-            "cnJfbXNnGAIgASgJEiUKCWhhbmRfdHlwZRgDIAEoDjISLmRvdWRpemh1Lkhh",
-            "bmRUeXBlIs0EChNUYWJsZVNuYXBzaG90Tm90aWZ5EhAKCHRhYmxlX2lkGAEg",
-            "ASgEEhEKCXJvb21fY29kZRgCIAEoCRIgCgRtb2RlGAMgASgOMhIuZG91ZGl6",
-            "aHUuUm9vbU1vZGUSDwoHdGllcl9pZBgEIAEoDRIQCghyb3VuZF9ubxgFIAEo",
-            "DRIjCgVwaGFzZRgGIAEoDjIULmRvdWRpemh1LlRhYmxlUGhhc2USEgoKYmFz",
-            "ZV9zY29yZRgHIAEoAxISCgptdWx0aXBsaWVyGAggASgFEhUKDWxhbmRsb3Jk",
-            "X3NlYXQYCSABKAUSGQoRY3VycmVudF90dXJuX3NlYXQYCiABKAUSFgoObGFz",
-            "dF9wbGF5X3NlYXQYCyABKAUSKgoObGFzdF9wbGF5X3R5cGUYDCABKA4yEi5k",
-            "b3VkaXpodS5IYW5kVHlwZRIXCg9sYXN0X3BsYXlfY2FyZHMYDSADKA0SFAoM",
-            "Ym90dG9tX2NhcmRzGA4gAygNEg8KB215X3NlYXQYDyABKAUSDwoHbXlfaGFu",
-            "ZBgQIAMoDRIhCgVzZWF0cxgRIAMoCzISLmRvdWRpemh1LlNlYXRJbmZvEh0K",
-            "FXR1cm5fZGVhZGxpbmVfdW5peF9tcxgSIAEoAxIWCg5zZXJ2ZXJfdW5peF9t",
-            "cxgTIAEoAxIcChRwbGF5ZWRfY2FyZHNfaGlzdG9yeRgUIAMoDRIUCgxpc19z",
-            "cGVjdGF0b3IYFSABKAgSEQoJcHV6emxlX2lkGBYgASgJEhcKD3NwZWN0YXRv",
-            "cl9jb3VudBgXIAEoBSKiAQoPRGVhbENhcmRzTm90aWZ5EhAKCHRhYmxlX2lk",
-            "GAEgASgEEhAKCHJvdW5kX25vGAIgASgNEg8KB215X3NlYXQYAyABKAUSDwoH",
-            "bXlfaGFuZBgEIAMoDRIWCg5maXJzdF9iaWRfc2VhdBgFIAEoBRISCgpiYXNl",
-            "X3Njb3JlGAYgASgDEh0KFXR1cm5fZGVhZGxpbmVfdW5peF9tcxgHIAEoAyKO",
-            "AgoJQmlkTm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhIKCnNlYXRfaW5kZXgY",
-            "AiABKAUSDQoFc2NvcmUYAyABKAUSEwoLaGlnaGVzdF9iaWQYBCABKAUSGgoS",
-            "bGFuZGxvcmRfY29uZmlybWVkGAUgASgIEhUKDWxhbmRsb3JkX3NlYXQYBiAB",
-            "KAUSFAoMYm90dG9tX2NhcmRzGAcgAygNEhIKCm11bHRpcGxpZXIYCCABKAUS",
-            "FgoObmV4dF90dXJuX3NlYXQYCSABKAUSIwoFcGhhc2UYCiABKA4yFC5kb3Vk",
-            "aXpodS5UYWJsZVBoYXNlEh0KFXR1cm5fZGVhZGxpbmVfdW5peF9tcxgLIAEo",
-            "AyLeAQoMRG91YmxlTm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhIKCnNlYXRf",
-            "aW5kZXgYAiABKAUSJgoGY2hvaWNlGAMgASgOMhYuZG91ZGl6aHUuRG91Ymxl",
-            "Q2hvaWNlEhIKCm11bHRpcGxpZXIYBCABKAUSEAoIYWxsX2RvbmUYBSABKAgS",
-            "FgoObmV4dF90dXJuX3NlYXQYBiABKAUSIwoFcGhhc2UYByABKA4yFC5kb3Vk",
-            "aXpodS5UYWJsZVBoYXNlEh0KFXR1cm5fZGVhZGxpbmVfdW5peF9tcxgIIAEo",
-            "AyL1AQoPUGxheUNhcmRzTm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhIKCnNl",
-            "YXRfaW5kZXgYAiABKAUSDAoEcGFzcxgDIAEoCBINCgVjYXJkcxgEIAMoDRIl",
-            "CgloYW5kX3R5cGUYBSABKA4yEi5kb3VkaXpodS5IYW5kVHlwZRIXCg9yZW1h",
-            "aW5pbmdfY291bnQYBiABKAUSEgoKbXVsdGlwbGllchgHIAEoBRIWCg5uZXh0",
-            "X3R1cm5fc2VhdBgIIAEoBRIUCgxpc19uZXdfdHJpY2sYCSABKAgSHQoVdHVy",
-            "bl9kZWFkbGluZV91bml4X21zGAogASgDIrYBChBTZWF0U2V0dGxlUmVzdWx0",
-            "EhIKCnNlYXRfaW5kZXgYASABKAUSEQoJcGxheWVyX2lkGAIgASgEEhAKCG5p",
-            "Y2tuYW1lGAMgASgJEhMKC2lzX2xhbmRsb3JkGAQgASgIEhEKCWlzX3dpbm5l",
-            "chgFIAEoCBITCgtkZWx0YV9iZWFucxgGIAEoAxITCgtmaW5hbF9iZWFucxgH",
-            "IAEoAxIXCg9yZW1haW5pbmdfY2FyZHMYCCADKA0ipgIKEVJvdW5kU2V0dGxl",
-            "Tm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhAKCHJvdW5kX25vGAIgASgNEhQK",
-            "DGxhbmRsb3JkX3dvbhgDIAEoCBIOCgZzcHJpbmcYBCABKAgSEwoLYW50aV9z",
-            "cHJpbmcYBSABKAgSEgoKYm9tYl9jb3VudBgGIAEoBRIUCgxyb2NrZXRfY291",
-            "bnQYByABKAUSEgoKYmFzZV9zY29yZRgIIAEoAxIYChBmaW5hbF9tdWx0aXBs",
-            "aWVyGAkgASgFEisKB3Jlc3VsdHMYCiADKAsyGi5kb3VkaXpodS5TZWF0U2V0",
-            "dGxlUmVzdWx0EhEKCXB1enpsZV9pZBgLIAEoCRIaChJwdXp6bGVfYm9udXNf",
-            "YmVhbnMYDCABKAMiIQoHUGluZ1JlcRIWCg5jbGllbnRfdW5peF9tcxgBIAEo",
-            "AyI6CghQb25nUmVzcBIWCg5jbGllbnRfdW5peF9tcxgBIAEoAxIWCg5zZXJ2",
-            "ZXJfdW5peF9tcxgCIAEoAyIsCgtFcnJvck5vdGlmeRIMCgRjb2RlGAEgASgF",
-            "Eg8KB21lc3NhZ2UYAiABKAkqYwoIUm9vbU1vZGUSFQoRUk9PTV9NT0RFX0NM",
-            "QVNTSUMQABIUChBST09NX01PREVfUkFOS0VEEAESFAoQUk9PTV9NT0RFX0ZS",
-            "SUVORBACEhQKEFJPT01fTU9ERV9QVVpaTEUQAypsCgpUYWJsZVBoYXNlEhEK",
-            "DVBIQVNFX1dBSVRJTkcQABIRCg1QSEFTRV9CSURESU5HEAESEgoOUEhBU0Vf",
-            "RE9VQkxJTkcQAhIRCg1QSEFTRV9QTEFZSU5HEAMSEQoNUEhBU0VfU0VUVExF",
-            "RBAEKkMKDERvdWJsZUNob2ljZRIPCgtET1VCTEVfTk9ORRAAEg0KCURPVUJM",
-            "RV9YMhABEhMKD0RPVUJMRV9TVVBFUl9YNBACKtICCghIYW5kVHlwZRIQCgxI",
-            "QU5EX0lOVkFMSUQQABINCglIQU5EX1BBU1MQARIPCgtIQU5EX1NJTkdMRRAC",
-            "Eg0KCUhBTkRfUEFJUhADEg8KC0hBTkRfVFJJUExFEAQSFgoSSEFORF9UUklQ",
-            "TEVfU0lOR0xFEAUSFAoQSEFORF9UUklQTEVfUEFJUhAGEhEKDUhBTkRfU1RS",
-            "QUlHSFQQBxIYChRIQU5EX0RPVUJMRV9TVFJBSUdIVBAIEhEKDUhBTkRfQUlS",
-            "UExBTkUQCRIZChVIQU5EX0FJUlBMQU5FX1NJTkdMRVMQChIXChNIQU5EX0FJ",
-            "UlBMQU5FX1BBSVJTEAsSGQoVSEFORF9GT1VSX1RXT19TSU5HTEVTEAwSFwoT",
-            "SEFORF9GT1VSX1RXT19QQUlSUxANEg0KCUhBTkRfQk9NQhAOEg8KC0hBTkRf",
-            "Uk9DS0VUEA9CKFoVZG91ZGl6aHVfc2VydmVyL3BiO3BiqgIORG91ZGl6aHUu",
-            "UHJvdG9iBnByb3RvMw=="));
+            "GBMgAygNEhIKCnJhbmtfdGl0bGUYFCABKAkSEgoKd2luX3N0cmVhaxgVIAEo",
+            "BSK6AQoNRW50ZXJUYWJsZVJlcRIQCgh0YWJsZV9pZBgBIAEoBBIRCglyb29t",
+            "X2NvZGUYAiABKAkSEQoJcGxheWVyX2lkGAMgASgEEhAKCG5pY2tuYW1lGAQg",
+            "ASgJEhQKDGNoYXJhY3Rlcl9pZBgFIAEoCRISCgpjb3N0dW1lX2lkGAYgASgJ",
+            "Eg4KBnRpY2tldBgHIAEoCRIPCgd0aWVyX2lkGAggASgNEhQKDGlzX3NwZWN0",
+            "YXRvchgJIAEoCCKaAQoORW50ZXJUYWJsZVJlc3ASCgoCb2sYASABKAgSDwoH",
+            "ZXJyX21zZxgCIAEoCRIQCgh0YWJsZV9pZBgDIAEoBBISCgpzZWF0X2luZGV4",
+            "GAQgASgFEi8KCHNuYXBzaG90GAUgASgLMh0uZG91ZGl6aHUuVGFibGVTbmFw",
+            "c2hvdE5vdGlmeRIUCgxpc19zcGVjdGF0b3IYBiABKAgicgoOU3RhcnRQdXp6",
+            "bGVSZXESEQoJcHV6emxlX2lkGAEgASgJEhEKCXBsYXllcl9pZBgCIAEoBBIQ",
+            "CghuaWNrbmFtZRgDIAEoCRIUCgxjaGFyYWN0ZXJfaWQYBCABKAkSEgoKY29z",
+            "dHVtZV9pZBgFIAEoCSINCgtPcGVuSGFuZFJlcSJZCg5PcGVuSGFuZE5vdGlm",
+            "eRIQCgh0YWJsZV9pZBgBIAEoBBISCgpzZWF0X2luZGV4GAIgASgFEg0KBWNh",
+            "cmRzGAMgAygNEhIKCm11bHRpcGxpZXIYBCABKAUiGQoIUmVhZHlSZXESDQoF",
+            "cmVhZHkYASABKAgiDwoNTGVhdmVUYWJsZVJlcSInChRUb2dnbGVUcnVzdGVl",
+            "c2hpcFJlcRIPCgdlbmFibGVkGAEgASgIIg0KC0ZpbGxCb3RzUmVxIj0KEVVw",
+            "ZGF0ZUNvc21ldGljUmVxEhQKDGNoYXJhY3Rlcl9pZBgBIAEoCRISCgpjb3N0",
+            "dW1lX2lkGAIgASgJIj4KB0NoYXRSZXESEQoJcHJlc2V0X2lkGAEgASgFEhIK",
+            "CmV4cHJlc3Npb24YAiABKAkSDAoEdGV4dBgDIAEoCSKkAQoKQ2hhdE5vdGlm",
+            "eRIQCgh0YWJsZV9pZBgBIAEoBBISCgpzZWF0X2luZGV4GAIgASgFEhEKCXBs",
+            "YXllcl9pZBgDIAEoBBIQCghuaWNrbmFtZRgEIAEoCRIRCglwcmVzZXRfaWQY",
+            "BSABKAUSEgoKZXhwcmVzc2lvbhgGIAEoCRIMCgR0ZXh0GAcgASgJEhYKDnNl",
+            "cnZlcl91bml4X21zGAggASgDIhcKBkJpZFJlcRINCgVzY29yZRgBIAEoBSIz",
+            "CglEb3VibGVSZXESJgoGY2hvaWNlGAEgASgOMhYuZG91ZGl6aHUuRG91Ymxl",
+            "Q2hvaWNlIisKDFBsYXlDYXJkc1JlcRIMCgRwYXNzGAEgASgIEg0KBWNhcmRz",
+            "GAIgAygNIlMKDVBsYXlDYXJkc1Jlc3ASCgoCb2sYASABKAgSDwoHZXJyX21z",
+            "ZxgCIAEoCRIlCgloYW5kX3R5cGUYAyABKA4yEi5kb3VkaXpodS5IYW5kVHlw",
+            "ZSLNBAoTVGFibGVTbmFwc2hvdE5vdGlmeRIQCgh0YWJsZV9pZBgBIAEoBBIR",
+            "Cglyb29tX2NvZGUYAiABKAkSIAoEbW9kZRgDIAEoDjISLmRvdWRpemh1LlJv",
+            "b21Nb2RlEg8KB3RpZXJfaWQYBCABKA0SEAoIcm91bmRfbm8YBSABKA0SIwoF",
+            "cGhhc2UYBiABKA4yFC5kb3VkaXpodS5UYWJsZVBoYXNlEhIKCmJhc2Vfc2Nv",
+            "cmUYByABKAMSEgoKbXVsdGlwbGllchgIIAEoBRIVCg1sYW5kbG9yZF9zZWF0",
+            "GAkgASgFEhkKEWN1cnJlbnRfdHVybl9zZWF0GAogASgFEhYKDmxhc3RfcGxh",
+            "eV9zZWF0GAsgASgFEioKDmxhc3RfcGxheV90eXBlGAwgASgOMhIuZG91ZGl6",
+            "aHUuSGFuZFR5cGUSFwoPbGFzdF9wbGF5X2NhcmRzGA0gAygNEhQKDGJvdHRv",
+            "bV9jYXJkcxgOIAMoDRIPCgdteV9zZWF0GA8gASgFEg8KB215X2hhbmQYECAD",
+            "KA0SIQoFc2VhdHMYESADKAsyEi5kb3VkaXpodS5TZWF0SW5mbxIdChV0dXJu",
+            "X2RlYWRsaW5lX3VuaXhfbXMYEiABKAMSFgoOc2VydmVyX3VuaXhfbXMYEyAB",
+            "KAMSHAoUcGxheWVkX2NhcmRzX2hpc3RvcnkYFCADKA0SFAoMaXNfc3BlY3Rh",
+            "dG9yGBUgASgIEhEKCXB1enpsZV9pZBgWIAEoCRIXCg9zcGVjdGF0b3JfY291",
+            "bnQYFyABKAUiogEKD0RlYWxDYXJkc05vdGlmeRIQCgh0YWJsZV9pZBgBIAEo",
+            "BBIQCghyb3VuZF9ubxgCIAEoDRIPCgdteV9zZWF0GAMgASgFEg8KB215X2hh",
+            "bmQYBCADKA0SFgoOZmlyc3RfYmlkX3NlYXQYBSABKAUSEgoKYmFzZV9zY29y",
+            "ZRgGIAEoAxIdChV0dXJuX2RlYWRsaW5lX3VuaXhfbXMYByABKAMijgIKCUJp",
+            "ZE5vdGlmeRIQCgh0YWJsZV9pZBgBIAEoBBISCgpzZWF0X2luZGV4GAIgASgF",
+            "Eg0KBXNjb3JlGAMgASgFEhMKC2hpZ2hlc3RfYmlkGAQgASgFEhoKEmxhbmRs",
+            "b3JkX2NvbmZpcm1lZBgFIAEoCBIVCg1sYW5kbG9yZF9zZWF0GAYgASgFEhQK",
+            "DGJvdHRvbV9jYXJkcxgHIAMoDRISCgptdWx0aXBsaWVyGAggASgFEhYKDm5l",
+            "eHRfdHVybl9zZWF0GAkgASgFEiMKBXBoYXNlGAogASgOMhQuZG91ZGl6aHUu",
+            "VGFibGVQaGFzZRIdChV0dXJuX2RlYWRsaW5lX3VuaXhfbXMYCyABKAMi3gEK",
+            "DERvdWJsZU5vdGlmeRIQCgh0YWJsZV9pZBgBIAEoBBISCgpzZWF0X2luZGV4",
+            "GAIgASgFEiYKBmNob2ljZRgDIAEoDjIWLmRvdWRpemh1LkRvdWJsZUNob2lj",
+            "ZRISCgptdWx0aXBsaWVyGAQgASgFEhAKCGFsbF9kb25lGAUgASgIEhYKDm5l",
+            "eHRfdHVybl9zZWF0GAYgASgFEiMKBXBoYXNlGAcgASgOMhQuZG91ZGl6aHUu",
+            "VGFibGVQaGFzZRIdChV0dXJuX2RlYWRsaW5lX3VuaXhfbXMYCCABKAMi9QEK",
+            "D1BsYXlDYXJkc05vdGlmeRIQCgh0YWJsZV9pZBgBIAEoBBISCgpzZWF0X2lu",
+            "ZGV4GAIgASgFEgwKBHBhc3MYAyABKAgSDQoFY2FyZHMYBCADKA0SJQoJaGFu",
+            "ZF90eXBlGAUgASgOMhIuZG91ZGl6aHUuSGFuZFR5cGUSFwoPcmVtYWluaW5n",
+            "X2NvdW50GAYgASgFEhIKCm11bHRpcGxpZXIYByABKAUSFgoObmV4dF90dXJu",
+            "X3NlYXQYCCABKAUSFAoMaXNfbmV3X3RyaWNrGAkgASgIEh0KFXR1cm5fZGVh",
+            "ZGxpbmVfdW5peF9tcxgKIAEoAyKIAgoQU2VhdFNldHRsZVJlc3VsdBISCgpz",
+            "ZWF0X2luZGV4GAEgASgFEhEKCXBsYXllcl9pZBgCIAEoBBIQCghuaWNrbmFt",
+            "ZRgDIAEoCRITCgtpc19sYW5kbG9yZBgEIAEoCBIRCglpc193aW5uZXIYBSAB",
+            "KAgSEwoLZGVsdGFfYmVhbnMYBiABKAMSEwoLZmluYWxfYmVhbnMYByABKAMS",
+            "FwoPcmVtYWluaW5nX2NhcmRzGAggAygNEg8KB3JhbmtfdXAYCSABKAgSFgoO",
+            "bmV3X3JhbmtfdGl0bGUYCiABKAkSEwoLcmFua19wb2ludHMYCyABKAUSEgoK",
+            "d2luX3N0cmVhaxgMIAEoBSKmAgoRUm91bmRTZXR0bGVOb3RpZnkSEAoIdGFi",
+            "bGVfaWQYASABKAQSEAoIcm91bmRfbm8YAiABKA0SFAoMbGFuZGxvcmRfd29u",
+            "GAMgASgIEg4KBnNwcmluZxgEIAEoCBITCgthbnRpX3NwcmluZxgFIAEoCBIS",
+            "Cgpib21iX2NvdW50GAYgASgFEhQKDHJvY2tldF9jb3VudBgHIAEoBRISCgpi",
+            "YXNlX3Njb3JlGAggASgDEhgKEGZpbmFsX211bHRpcGxpZXIYCSABKAUSKwoH",
+            "cmVzdWx0cxgKIAMoCzIaLmRvdWRpemh1LlNlYXRTZXR0bGVSZXN1bHQSEQoJ",
+            "cHV6emxlX2lkGAsgASgJEhoKEnB1enpsZV9ib251c19iZWFucxgMIAEoAyIh",
+            "CgdQaW5nUmVxEhYKDmNsaWVudF91bml4X21zGAEgASgDIjoKCFBvbmdSZXNw",
+            "EhYKDmNsaWVudF91bml4X21zGAEgASgDEhYKDnNlcnZlcl91bml4X21zGAIg",
+            "ASgDIiwKC0Vycm9yTm90aWZ5EgwKBGNvZGUYASABKAUSDwoHbWVzc2FnZRgC",
+            "IAEoCSp9CghSb29tTW9kZRIVChFST09NX01PREVfQ0xBU1NJQxAAEhQKEFJP",
+            "T01fTU9ERV9SQU5LRUQQARIUChBST09NX01PREVfRlJJRU5EEAISFAoQUk9P",
+            "TV9NT0RFX1BVWlpMRRADEhgKFFJPT01fTU9ERV9OT19TSFVGRkxFEAQqbAoK",
+            "VGFibGVQaGFzZRIRCg1QSEFTRV9XQUlUSU5HEAASEQoNUEhBU0VfQklERElO",
+            "RxABEhIKDlBIQVNFX0RPVUJMSU5HEAISEQoNUEhBU0VfUExBWUlORxADEhEK",
+            "DVBIQVNFX1NFVFRMRUQQBCpDCgxEb3VibGVDaG9pY2USDwoLRE9VQkxFX05P",
+            "TkUQABINCglET1VCTEVfWDIQARITCg9ET1VCTEVfU1VQRVJfWDQQAirSAgoI",
+            "SGFuZFR5cGUSEAoMSEFORF9JTlZBTElEEAASDQoJSEFORF9QQVNTEAESDwoL",
+            "SEFORF9TSU5HTEUQAhINCglIQU5EX1BBSVIQAxIPCgtIQU5EX1RSSVBMRRAE",
+            "EhYKEkhBTkRfVFJJUExFX1NJTkdMRRAFEhQKEEhBTkRfVFJJUExFX1BBSVIQ",
+            "BhIRCg1IQU5EX1NUUkFJR0hUEAcSGAoUSEFORF9ET1VCTEVfU1RSQUlHSFQQ",
+            "CBIRCg1IQU5EX0FJUlBMQU5FEAkSGQoVSEFORF9BSVJQTEFORV9TSU5HTEVT",
+            "EAoSFwoTSEFORF9BSVJQTEFORV9QQUlSUxALEhkKFUhBTkRfRk9VUl9UV09f",
+            "U0lOR0xFUxAMEhcKE0hBTkRfRk9VUl9UV09fUEFJUlMQDRINCglIQU5EX0JP",
+            "TUIQDhIPCgtIQU5EX1JPQ0tFVBAPQihaFWRvdWRpemh1X3NlcnZlci9wYjtw",
+            "YqoCDkRvdWRpemh1LlByb3RvYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Doudizhu.Proto.RoomMode), typeof(global::Doudizhu.Proto.TablePhase), typeof(global::Doudizhu.Proto.DoubleChoice), typeof(global::Doudizhu.Proto.HandType), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.SeatInfo), global::Doudizhu.Proto.SeatInfo.Parser, new[]{ "SeatIndex", "PlayerId", "Nickname", "CharacterId", "CostumeId", "Beans", "Ready", "Online", "Trusteeship", "IsLandlord", "HandCount", "BidScore", "DoubleChoice", "DoubleActed", "LastActionCards", "LastActionPass", "IsBot", "OpenHand", "OpenHandCards" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.SeatInfo), global::Doudizhu.Proto.SeatInfo.Parser, new[]{ "SeatIndex", "PlayerId", "Nickname", "CharacterId", "CostumeId", "Beans", "Ready", "Online", "Trusteeship", "IsLandlord", "HandCount", "BidScore", "DoubleChoice", "DoubleActed", "LastActionCards", "LastActionPass", "IsBot", "OpenHand", "OpenHandCards", "RankTitle", "WinStreak" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.EnterTableReq), global::Doudizhu.Proto.EnterTableReq.Parser, new[]{ "TableId", "RoomCode", "PlayerId", "Nickname", "CharacterId", "CostumeId", "Ticket", "TierId", "IsSpectator" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.EnterTableResp), global::Doudizhu.Proto.EnterTableResp.Parser, new[]{ "Ok", "ErrMsg", "TableId", "SeatIndex", "Snapshot", "IsSpectator" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.StartPuzzleReq), global::Doudizhu.Proto.StartPuzzleReq.Parser, new[]{ "PuzzleId", "PlayerId", "Nickname", "CharacterId", "CostumeId" }, null, null, null, null),
@@ -148,7 +151,7 @@ namespace Doudizhu.Proto {
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.BidNotify), global::Doudizhu.Proto.BidNotify.Parser, new[]{ "TableId", "SeatIndex", "Score", "HighestBid", "LandlordConfirmed", "LandlordSeat", "BottomCards", "Multiplier", "NextTurnSeat", "Phase", "TurnDeadlineUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.DoubleNotify), global::Doudizhu.Proto.DoubleNotify.Parser, new[]{ "TableId", "SeatIndex", "Choice", "Multiplier", "AllDone", "NextTurnSeat", "Phase", "TurnDeadlineUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PlayCardsNotify), global::Doudizhu.Proto.PlayCardsNotify.Parser, new[]{ "TableId", "SeatIndex", "Pass", "Cards", "HandType", "RemainingCount", "Multiplier", "NextTurnSeat", "IsNewTrick", "TurnDeadlineUnixMs" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.SeatSettleResult), global::Doudizhu.Proto.SeatSettleResult.Parser, new[]{ "SeatIndex", "PlayerId", "Nickname", "IsLandlord", "IsWinner", "DeltaBeans", "FinalBeans", "RemainingCards" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.SeatSettleResult), global::Doudizhu.Proto.SeatSettleResult.Parser, new[]{ "SeatIndex", "PlayerId", "Nickname", "IsLandlord", "IsWinner", "DeltaBeans", "FinalBeans", "RemainingCards", "RankUp", "NewRankTitle", "RankPoints", "WinStreak" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.RoundSettleNotify), global::Doudizhu.Proto.RoundSettleNotify.Parser, new[]{ "TableId", "RoundNo", "LandlordWon", "Spring", "AntiSpring", "BombCount", "RocketCount", "BaseScore", "FinalMultiplier", "Results", "PuzzleId", "PuzzleBonusBeans" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PingReq), global::Doudizhu.Proto.PingReq.Parser, new[]{ "ClientUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PongResp), global::Doudizhu.Proto.PongResp.Parser, new[]{ "ClientUnixMs", "ServerUnixMs" }, null, null, null, null),
@@ -164,6 +167,7 @@ namespace Doudizhu.Proto {
     [pbr::OriginalName("ROOM_MODE_RANKED")] Ranked = 1,
     [pbr::OriginalName("ROOM_MODE_FRIEND")] Friend = 2,
     [pbr::OriginalName("ROOM_MODE_PUZZLE")] Puzzle = 3,
+    [pbr::OriginalName("ROOM_MODE_NO_SHUFFLE")] NoShuffle = 4,
   }
 
   public enum TablePhase {
@@ -256,6 +260,8 @@ namespace Doudizhu.Proto {
       isBot_ = other.isBot_;
       openHand_ = other.openHand_;
       openHandCards_ = other.openHandCards_.Clone();
+      rankTitle_ = other.rankTitle_;
+      winStreak_ = other.winStreak_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -506,6 +512,36 @@ namespace Doudizhu.Proto {
       get { return openHandCards_; }
     }
 
+    /// <summary>Field number for the "rank_title" field.</summary>
+    public const int RankTitleFieldNumber = 20;
+    private string rankTitle_ = "";
+    /// <summary>
+    /// 道境段位（炼气境..大乘仙尊）
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string RankTitle {
+      get { return rankTitle_; }
+      set {
+        rankTitle_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "win_streak" field.</summary>
+    public const int WinStreakFieldNumber = 21;
+    private int winStreak_;
+    /// <summary>
+    /// 当前连胜数
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int WinStreak {
+      get { return winStreak_; }
+      set {
+        winStreak_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -540,6 +576,8 @@ namespace Doudizhu.Proto {
       if (IsBot != other.IsBot) return false;
       if (OpenHand != other.OpenHand) return false;
       if(!openHandCards_.Equals(other.openHandCards_)) return false;
+      if (RankTitle != other.RankTitle) return false;
+      if (WinStreak != other.WinStreak) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -566,6 +604,8 @@ namespace Doudizhu.Proto {
       if (IsBot != false) hash ^= IsBot.GetHashCode();
       if (OpenHand != false) hash ^= OpenHand.GetHashCode();
       hash ^= openHandCards_.GetHashCode();
+      if (RankTitle.Length != 0) hash ^= RankTitle.GetHashCode();
+      if (WinStreak != 0) hash ^= WinStreak.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -654,6 +694,14 @@ namespace Doudizhu.Proto {
         output.WriteBool(OpenHand);
       }
       openHandCards_.WriteTo(output, _repeated_openHandCards_codec);
+      if (RankTitle.Length != 0) {
+        output.WriteRawTag(162, 1);
+        output.WriteString(RankTitle);
+      }
+      if (WinStreak != 0) {
+        output.WriteRawTag(168, 1);
+        output.WriteInt32(WinStreak);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -734,6 +782,14 @@ namespace Doudizhu.Proto {
         output.WriteBool(OpenHand);
       }
       openHandCards_.WriteTo(ref output, _repeated_openHandCards_codec);
+      if (RankTitle.Length != 0) {
+        output.WriteRawTag(162, 1);
+        output.WriteString(RankTitle);
+      }
+      if (WinStreak != 0) {
+        output.WriteRawTag(168, 1);
+        output.WriteInt32(WinStreak);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -797,6 +853,12 @@ namespace Doudizhu.Proto {
         size += 2 + 1;
       }
       size += openHandCards_.CalculateSize(_repeated_openHandCards_codec);
+      if (RankTitle.Length != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeStringSize(RankTitle);
+      }
+      if (WinStreak != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeInt32Size(WinStreak);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -862,6 +924,12 @@ namespace Doudizhu.Proto {
         OpenHand = other.OpenHand;
       }
       openHandCards_.Add(other.openHandCards_);
+      if (other.RankTitle.Length != 0) {
+        RankTitle = other.RankTitle;
+      }
+      if (other.WinStreak != 0) {
+        WinStreak = other.WinStreak;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -959,6 +1027,14 @@ namespace Doudizhu.Proto {
             openHandCards_.AddEntriesFrom(input, _repeated_openHandCards_codec);
             break;
           }
+          case 162: {
+            RankTitle = input.ReadString();
+            break;
+          }
+          case 168: {
+            WinStreak = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -1054,6 +1130,14 @@ namespace Doudizhu.Proto {
           case 154:
           case 152: {
             openHandCards_.AddEntriesFrom(ref input, _repeated_openHandCards_codec);
+            break;
+          }
+          case 162: {
+            RankTitle = input.ReadString();
+            break;
+          }
+          case 168: {
+            WinStreak = input.ReadInt32();
             break;
           }
         }
@@ -8289,6 +8373,10 @@ namespace Doudizhu.Proto {
       deltaBeans_ = other.deltaBeans_;
       finalBeans_ = other.finalBeans_;
       remainingCards_ = other.remainingCards_.Clone();
+      rankUp_ = other.rankUp_;
+      newRankTitle_ = other.newRankTitle_;
+      rankPoints_ = other.rankPoints_;
+      winStreak_ = other.winStreak_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -8393,6 +8481,54 @@ namespace Doudizhu.Proto {
       get { return remainingCards_; }
     }
 
+    /// <summary>Field number for the "rank_up" field.</summary>
+    public const int RankUpFieldNumber = 9;
+    private bool rankUp_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool RankUp {
+      get { return rankUp_; }
+      set {
+        rankUp_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "new_rank_title" field.</summary>
+    public const int NewRankTitleFieldNumber = 10;
+    private string newRankTitle_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string NewRankTitle {
+      get { return newRankTitle_; }
+      set {
+        newRankTitle_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "rank_points" field.</summary>
+    public const int RankPointsFieldNumber = 11;
+    private int rankPoints_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int RankPoints {
+      get { return rankPoints_; }
+      set {
+        rankPoints_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "win_streak" field.</summary>
+    public const int WinStreakFieldNumber = 12;
+    private int winStreak_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int WinStreak {
+      get { return winStreak_; }
+      set {
+        winStreak_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -8416,6 +8552,10 @@ namespace Doudizhu.Proto {
       if (DeltaBeans != other.DeltaBeans) return false;
       if (FinalBeans != other.FinalBeans) return false;
       if(!remainingCards_.Equals(other.remainingCards_)) return false;
+      if (RankUp != other.RankUp) return false;
+      if (NewRankTitle != other.NewRankTitle) return false;
+      if (RankPoints != other.RankPoints) return false;
+      if (WinStreak != other.WinStreak) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -8431,6 +8571,10 @@ namespace Doudizhu.Proto {
       if (DeltaBeans != 0L) hash ^= DeltaBeans.GetHashCode();
       if (FinalBeans != 0L) hash ^= FinalBeans.GetHashCode();
       hash ^= remainingCards_.GetHashCode();
+      if (RankUp != false) hash ^= RankUp.GetHashCode();
+      if (NewRankTitle.Length != 0) hash ^= NewRankTitle.GetHashCode();
+      if (RankPoints != 0) hash ^= RankPoints.GetHashCode();
+      if (WinStreak != 0) hash ^= WinStreak.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -8478,6 +8622,22 @@ namespace Doudizhu.Proto {
         output.WriteInt64(FinalBeans);
       }
       remainingCards_.WriteTo(output, _repeated_remainingCards_codec);
+      if (RankUp != false) {
+        output.WriteRawTag(72);
+        output.WriteBool(RankUp);
+      }
+      if (NewRankTitle.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(NewRankTitle);
+      }
+      if (RankPoints != 0) {
+        output.WriteRawTag(88);
+        output.WriteInt32(RankPoints);
+      }
+      if (WinStreak != 0) {
+        output.WriteRawTag(96);
+        output.WriteInt32(WinStreak);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -8517,6 +8677,22 @@ namespace Doudizhu.Proto {
         output.WriteInt64(FinalBeans);
       }
       remainingCards_.WriteTo(ref output, _repeated_remainingCards_codec);
+      if (RankUp != false) {
+        output.WriteRawTag(72);
+        output.WriteBool(RankUp);
+      }
+      if (NewRankTitle.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(NewRankTitle);
+      }
+      if (RankPoints != 0) {
+        output.WriteRawTag(88);
+        output.WriteInt32(RankPoints);
+      }
+      if (WinStreak != 0) {
+        output.WriteRawTag(96);
+        output.WriteInt32(WinStreak);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -8549,6 +8725,18 @@ namespace Doudizhu.Proto {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(FinalBeans);
       }
       size += remainingCards_.CalculateSize(_repeated_remainingCards_codec);
+      if (RankUp != false) {
+        size += 1 + 1;
+      }
+      if (NewRankTitle.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(NewRankTitle);
+      }
+      if (RankPoints != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(RankPoints);
+      }
+      if (WinStreak != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(WinStreak);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -8583,6 +8771,18 @@ namespace Doudizhu.Proto {
         FinalBeans = other.FinalBeans;
       }
       remainingCards_.Add(other.remainingCards_);
+      if (other.RankUp != false) {
+        RankUp = other.RankUp;
+      }
+      if (other.NewRankTitle.Length != 0) {
+        NewRankTitle = other.NewRankTitle;
+      }
+      if (other.RankPoints != 0) {
+        RankPoints = other.RankPoints;
+      }
+      if (other.WinStreak != 0) {
+        WinStreak = other.WinStreak;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -8635,6 +8835,22 @@ namespace Doudizhu.Proto {
             remainingCards_.AddEntriesFrom(input, _repeated_remainingCards_codec);
             break;
           }
+          case 72: {
+            RankUp = input.ReadBool();
+            break;
+          }
+          case 82: {
+            NewRankTitle = input.ReadString();
+            break;
+          }
+          case 88: {
+            RankPoints = input.ReadInt32();
+            break;
+          }
+          case 96: {
+            WinStreak = input.ReadInt32();
+            break;
+          }
         }
       }
     #endif
@@ -8685,6 +8901,22 @@ namespace Doudizhu.Proto {
           case 66:
           case 64: {
             remainingCards_.AddEntriesFrom(ref input, _repeated_remainingCards_codec);
+            break;
+          }
+          case 72: {
+            RankUp = input.ReadBool();
+            break;
+          }
+          case 82: {
+            NewRankTitle = input.ReadString();
+            break;
+          }
+          case 88: {
+            RankPoints = input.ReadInt32();
+            break;
+          }
+          case 96: {
+            WinStreak = input.ReadInt32();
             break;
           }
         }

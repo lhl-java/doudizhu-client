@@ -47,6 +47,10 @@ namespace Doudizhu.Gameplay
         private long _myBeans = 10000;
         private int _myGames;
         private int _myWins;
+        private string _myRankTitle = "炼气境";
+        private int _myRankPoints;
+        private int _myWinStreak;
+        private bool _comboSortMode;
         private bool _nightScene;
         private bool _peachTable;
 
@@ -76,6 +80,8 @@ namespace Doudizhu.Gameplay
         private GameObject _loadingLayer;
         private Text _loadingLabel;
         private Image _loadingBarFill;
+        private Image _loadingRingImg;
+        private DdzFxPlayer _lobbyFxPlayer;
 
         // Lobby UI
         private GameObject _lobbyLayer;
@@ -108,6 +114,7 @@ namespace Doudizhu.Gameplay
         private Text _tableMetaText;
         private Text _counterStripText;
         private Text _trusteeshipBtnText;
+        private Text _sortBtnText;
         private GameObject _spectatorBanner;
         private GameObject _reconnectBanner;
         private Text _bannerToastText;
@@ -209,6 +216,10 @@ namespace Doudizhu.Gameplay
         private void Update()
         {
             float dt = Time.unscaledDeltaTime;
+            if (_loadingLayer != null && _loadingLayer.activeSelf && _loadingRingImg != null && _loadingRingImg.enabled)
+            {
+                _loadingRingImg.rectTransform.Rotate(0f, 0f, -150f * dt);
+            }
             if (_toastTimer > 0f)
             {
                 _toastTimer -= dt;
@@ -322,7 +333,7 @@ namespace Doudizhu.Gameplay
             _playedHistory.Clear();
             _myHand.Clear();
             _myHand.AddRange(deal.MyHand);
-            DdzCardRules.SortCardsDesc(_myHand);
+            SortMyHand();
             _selectedCards.Clear();
             _currentHints.Clear();
             if (_settleModal != null) _settleModal.SetActive(false);
@@ -363,7 +374,7 @@ namespace Doudizhu.Gameplay
                 {
                     foreach (uint c in bid.BottomCards)
                         if (!_myHand.Contains(c)) _myHand.Add(c);
-                    DdzCardRules.SortCardsDesc(_myHand);
+                    SortMyHand();
                     RebuildHandCards();
                 }
                 for (int s = 0; s < 3; s++)
@@ -490,6 +501,8 @@ namespace Doudizhu.Gameplay
             RefreshActionBars();
 
             bool iWon = false;
+            bool iRankedUp = false;
+            string promotedTitle = "";
             var sb = new StringBuilder();
             if (!string.IsNullOrEmpty(settle.PuzzleId))
             {
@@ -516,10 +529,27 @@ namespace Doudizhu.Gameplay
                 {
                     iWon = r.IsWinner;
                     _myBeans = r.FinalBeans;
+                    if (!string.IsNullOrEmpty(r.NewRankTitle)) _myRankTitle = r.NewRankTitle;
+                    _myRankPoints = r.RankPoints;
+                    _myWinStreak = r.WinStreak;
+                    if (r.RankUp)
+                    {
+                        iRankedUp = true;
+                        promotedTitle = r.NewRankTitle;
+                    }
                 }
                 string role = r.IsLandlord ? "地主" : "农民";
                 string sign = r.DeltaBeans >= 0 ? "+" : "";
-                sb.AppendLine($"{r.Nickname} [{role}]  {sign}{r.DeltaBeans} 豆  (余 {r.FinalBeans})");
+                string streakTxt = r.WinStreak >= 2 ? $" · {r.WinStreak}连胜" : "";
+                string realmTxt = string.IsNullOrEmpty(r.NewRankTitle) ? "" : $" ({r.NewRankTitle})";
+                sb.AppendLine($"{r.Nickname} [{role}]{realmTxt}  {sign}{r.DeltaBeans} 豆  (余 {r.FinalBeans}){streakTxt}");
+            }
+            if (iRankedUp)
+            {
+                sb.AppendLine();
+                sb.AppendLine($"★ 境界突破！恭喜晋升【{promotedTitle}】★");
+                _fxPlayer?.PlayFx("rank-up", new Vector2(0f, 120f), 384f);
+                ShowToast($"恭喜境界突破：晋升【{promotedTitle}】！");
             }
 
             if (settle.Spring)
@@ -570,14 +600,15 @@ namespace Doudizhu.Gameplay
             if (!_isSpectator)
             {
                 _myHand.AddRange(snap.MyHand);
-                DdzCardRules.SortCardsDesc(_myHand);
+                SortMyHand();
                 _selectedCards.IntersectWith(_myHand);
             }
             _playedHistory.Clear();
             _playedHistory.AddRange(snap.PlayedCardsHistory);
 
+            string modeTag = snap.Mode == RoomMode.NoShuffle ? "天劫不洗牌 · " : "";
             string roomTag = !string.IsNullOrEmpty(snap.PuzzleId) ? $"残局 {snap.PuzzleId}"
-                : (!string.IsNullOrEmpty(snap.RoomCode) ? $"好友房 {snap.RoomCode}" : $"桌号 #{snap.TableId}");
+                : (!string.IsNullOrEmpty(snap.RoomCode) ? $"好友房 {snap.RoomCode}" : $"{modeTag}桌号 #{snap.TableId}");
             string specTag = snap.SpectatorCount > 0 ? $"  |  观战 {snap.SpectatorCount}" : "";
             if (_tableMetaText != null)
                 _tableMetaText.text = $"{roomTag}  |  底分 {snap.BaseScore}  |  倍数 ×{snap.Multiplier}{specTag}";
@@ -599,11 +630,13 @@ namespace Doudizhu.Gameplay
                 w.Root.SetActive(true);
                 w.Rig.SetActor(seat.CharacterId, seat.CostumeId);
                 w.Rig.SetRole(_landlordSeat >= 0, seat.IsLandlord);
-                w.NameText.text = seat.IsBot ? $"{seat.Nickname}" : seat.Nickname;
+                string rankLabel = string.IsNullOrEmpty(seat.RankTitle) ? "" : $"[{seat.RankTitle}] ";
+                w.NameText.text = $"{rankLabel}{seat.Nickname}";
                 w.BeansText.text = $"豆 {seat.Beans}";
                 UpdateSeatCountLabel(w, seat.HandCount);
-                w.StatusText.text = !seat.Online ? "离线托管"
-                    : (seat.Trusteeship ? "托管中" : (seat.OpenHand ? "明牌 ×2" : (seat.Ready && _phase == TablePhase.PhaseWaiting ? "已准备" : "")));
+                string streakLabel = seat.WinStreak >= 2 ? $" · {seat.WinStreak}连胜" : "";
+                w.StatusText.text = (!seat.Online ? "离线托管"
+                    : (seat.Trusteeship ? "托管中" : (seat.OpenHand ? "明牌 ×2" : (seat.Ready && _phase == TablePhase.PhaseWaiting ? "已准备" : "")))) + streakLabel;
 
                 if (seat.OpenHand && seat.OpenHandCards.Count > 0 && seat.SeatIndex != _mySeat)
                 {
@@ -651,6 +684,9 @@ namespace Doudizhu.Gameplay
                     _myBeans = prof.Beans;
                     _myGames = prof.Games;
                     _myWins = prof.Wins;
+                    if (!string.IsNullOrEmpty(prof.RankTitle)) _myRankTitle = prof.RankTitle;
+                    _myRankPoints = prof.RankPoints;
+                    _myWinStreak = prof.WinStreak;
                     if (!string.IsNullOrEmpty(prof.CharacterId)) _characterId = prof.CharacterId;
                     if (!string.IsNullOrEmpty(prof.CostumeId)) _costumeId = prof.CostumeId;
                     _lobbyHeroRig?.SetActor(_characterId, _costumeId);
@@ -661,8 +697,9 @@ namespace Doudizhu.Gameplay
 
         private void UpdateProfileBarText()
         {
+            string streakTxt = _myWinStreak >= 2 ? $"  |  {_myWinStreak}连胜" : "";
             if (_profileBarText != null)
-                _profileBarText.text = $"{_nickname}  |  欢乐豆：{_myBeans}  |  战绩：{_myWins}胜 / {_myGames}局";
+                _profileBarText.text = $"{_nickname}【{_myRankTitle} · {_myRankPoints}道行】 |  欢乐豆：{_myBeans}  |  {_myWins}胜/{_myGames}局{streakTxt}";
             if (_reliefBtn != null)
                 _reliefBtn.gameObject.SetActive(_myBeans < 1000);
         }
@@ -677,6 +714,7 @@ namespace Doudizhu.Gameplay
                 if (resp.Ok)
                 {
                     _sfx.Play(DdzSfx.Win);
+                    _lobbyFxPlayer?.PlayFx("reward-sparkle", Vector2.zero, 340f);
                     ShowToast($"第 {resp.Streak} 天道观签到成功！获得 +{resp.RewardBeans} 欢乐豆");
                 }
                 else ShowToast(resp.Err ?? "今日已签到");
@@ -693,6 +731,7 @@ namespace Doudizhu.Gameplay
                 if (resp.Ok)
                 {
                     _sfx.Play(DdzSfx.Win);
+                    _lobbyFxPlayer?.PlayFx("reward-sparkle", Vector2.zero, 340f);
                     ShowToast($"已领取道观救济金 +{resp.GrantBeans} 豆（今日剩余 {resp.RemainingToday} 次）");
                 }
                 else ShowToast(resp.Err ?? "暂不满足救济条件");
@@ -722,6 +761,7 @@ namespace Doudizhu.Gameplay
                             if (cr != null && cr.Ok)
                             {
                                 _sfx.Play(DdzSfx.Win);
+                                _lobbyFxPlayer?.PlayFx("reward-sparkle", Vector2.zero);
                                 if (cr.Profile != null) { _myBeans = cr.Profile.Beans; UpdateProfileBarText(); }
                                 ShowToast($"任务领奖 +{cr.RewardBeans} 欢乐豆！");
                                 OpenTasksModal();
@@ -786,6 +826,7 @@ namespace Doudizhu.Gameplay
                                 if (br != null && br.Ok)
                                 {
                                     _sfx.Play(DdzSfx.Win);
+                                    _lobbyFxPlayer?.PlayFx("reward-sparkle", Vector2.zero);
                                     _characterId = "daotong";
                                     _costumeId = captured.TargetId;
                                     if (br.Profile != null) { _myBeans = br.Profile.Beans; UpdateProfileBarText(); }
@@ -881,10 +922,11 @@ namespace Doudizhu.Gameplay
                 for (int i = 0; i < count; i++)
                 {
                     var e = entries[i];
-                    AddModalRow($"第 {i + 1} 名  {e.Nickname}  |  {e.Beans} 欢乐豆  |  {e.Wins}胜 / {e.Games}局", e.PlayerId == _playerId ? "我" : "道友", false, null, y);
+                    string rTitle = string.IsNullOrEmpty(e.RankTitle) ? "炼气境" : e.RankTitle;
+                    AddModalRow($"第 {i + 1} 名  [{rTitle}] {e.Nickname}  |  {e.Beans} 豆  |  {e.Wins}胜/{e.Games}局", e.PlayerId == _playerId ? "我" : "道友", false, null, y);
                     y -= 0.165f;
                 }
-                _featureModalFooter.text = "服务端自动持久化战绩与榜单，重启不丢失。";
+                _featureModalFooter.text = "服务端自动持久化战绩、道境段位与榜单，重启不丢失。";
             }));
         }
 
@@ -902,13 +944,43 @@ namespace Doudizhu.Gameplay
                 float y = 0.86f;
                 foreach (var r in replays)
                 {
+                    var captured = r;
                     string winSide = r.LandlordWon ? "地主胜" : "农民胜";
                     string extra = (r.Spring ? " 春天" : "") + (r.AntiSpring ? " 反春" : "") + (r.BombCount + r.RocketCount > 0 ? $" 炸×{r.BombCount + r.RocketCount}" : "");
-                    AddModalRow($"桌 #{r.TableId} 第{r.RoundNo}局 · {winSide} · ×{r.FinalMultiplier}{extra}", $"{r.Seats.Count}人局", false, null, y);
+                    AddModalRow($"桌 #{r.TableId} 第{r.RoundNo}局 · {winSide} · ×{r.FinalMultiplier}{extra}", $"看流水({r.Actions.Count}手)", true, () => OpenReplayDetailModal(captured), y);
                     y -= 0.165f;
                 }
-                _featureModalFooter.text = "每局终局自动归档完整出牌流水至服务端持久化存储。";
+                _featureModalFooter.text = "点击任意战绩可展开查看逐手出牌流水与三家盈亏。";
             }));
+        }
+
+        private void OpenReplayDetailModal(ReplayItemDto replay)
+        {
+            OpenFeatureModal($"牌局流水 · 桌 #{replay.TableId} 第 {replay.RoundNo} 局", "← 点「返回回放」查看其他场次");
+            ClearFeatureRows();
+            float y = 0.88f;
+            foreach (var s in replay.Seats)
+            {
+                string sign = s.DeltaBeans >= 0 ? "+" : "";
+                AddModalRow($"{s.Nickname} [{(s.IsLandlord ? "地主" : "农民")}]  {sign}{s.DeltaBeans} 豆", s.IsWinner ? "胜" : "负", false, null, y);
+                y -= 0.14f;
+            }
+            var logSb = new StringBuilder("关键出牌：");
+            int shown = Math.Min(10, replay.Actions.Count);
+            for (int i = 0; i < shown; i++)
+            {
+                var act = replay.Actions[i];
+                if (i > 0) logSb.Append(" → ");
+                if (act.Pass) logSb.Append($"座{act.SeatIndex + 1}过");
+                else
+                {
+                    logSb.Append($"座{act.SeatIndex + 1}[");
+                    for (int c = 0; c < act.Cards.Count; c++) logSb.Append(DdzCardRules.CardLabel(act.Cards[c]));
+                    logSb.Append("]");
+                }
+            }
+            AddModalRow(logSb.ToString(), "返回回放", true, OpenReplaysModal, 0.24f);
+            _featureModalFooter.text = $"共记录 {replay.Actions.Count} 手出牌 · 终局倍数 ×{replay.FinalMultiplier}";
         }
 
         private void OpenSettingsModal()
@@ -959,6 +1031,8 @@ namespace Doudizhu.Gameplay
         private void AddModalRow(string label, string btnText, bool interactable, Action onClick, float normY)
         {
             var row = CreatePanel(_featureModalListRoot, "Row", new Color(0.09f, 0.16f, 0.16f, 0.90f));
+            Sprite rowSkin = _art?.GetAtlasSprite("list-row-normal");
+            if (rowSkin != null) { var ri = row.GetComponent<Image>(); ri.sprite = rowSkin; ri.color = Color.white; }
             Place(row.GetComponent<RectTransform>(), new Vector2(0.5f, normY), new Vector2(960f, 64f), Vector2.zero);
 
             var txt = CreateText(row.transform, "RowText", label, 20, TextAnchor.MiddleLeft, Color.white);
@@ -1029,6 +1103,14 @@ namespace Doudizhu.Gameplay
             _loadingBarFill.type = Image.Type.Filled;
             _loadingBarFill.fillMethod = Image.FillMethod.Horizontal;
             _loadingBarFill.fillAmount = 0.05f;
+
+            var ringGo = new GameObject("LoadingRing", typeof(RectTransform), typeof(Image));
+            ringGo.transform.SetParent(_loadingLayer.transform, false);
+            _loadingRingImg = ringGo.GetComponent<Image>();
+            _loadingRingImg.preserveAspect = true;
+            _loadingRingImg.raycastTarget = false;
+            _loadingRingImg.enabled = false;
+            Place(_loadingRingImg.rectTransform, new Vector2(0.5f, 0.27f), new Vector2(88f, 88f), Vector2.zero);
         }
 
         private void BuildLobbyLayer()
@@ -1077,15 +1159,18 @@ namespace Doudizhu.Gameplay
             _serverUrlInput = CreateInput(rightCard.transform, "ServerInput", _session.httpBaseUrl, "服务端地址 http://127.0.0.1:18082");
             Place(_serverUrlInput.GetComponent<RectTransform>(), new Vector2(0.73f, 0.81f), new Vector2(380f, 48f), Vector2.zero);
 
-            // 3 Classic/Ranked Tiers
-            var t1 = CreateButton(rightCard.transform, "Tier1", "青云新手场\n底分 100 · 3人联机", 23, () => StartClassicMatch(1), primary: true);
-            Place(t1.GetComponent<RectTransform>(), new Vector2(0.19f, 0.58f), new Vector2(248f, 128f), Vector2.zero);
+            // 4 Classic / Ranked / No-Shuffle Tiers
+            var t1 = CreateButton(rightCard.transform, "Tier1", "青云新手场\n底分 100 · 经典", 21, () => StartClassicMatch(1), primary: true);
+            Place(t1.GetComponent<RectTransform>(), new Vector2(0.145f, 0.58f), new Vector2(190f, 126f), Vector2.zero);
 
-            var t2 = CreateButton(rightCard.transform, "Tier2", "玉清进阶场\n底分 500 · 3人联机", 23, () => StartClassicMatch(2), primary: true);
-            Place(t2.GetComponent<RectTransform>(), new Vector2(0.50f, 0.58f), new Vector2(248f, 128f), Vector2.zero);
+            var t2 = CreateButton(rightCard.transform, "Tier2", "玉清进阶场\n底分 500 · 经典", 21, () => StartClassicMatch(2), primary: true);
+            Place(t2.GetComponent<RectTransform>(), new Vector2(0.382f, 0.58f), new Vector2(190f, 126f), Vector2.zero);
 
-            var t3 = CreateButton(rightCard.transform, "Tier3", "紫霄排位场\n底分 2000 · 排位", 23, () => StartClassicMatch(3), primary: true);
-            Place(t3.GetComponent<RectTransform>(), new Vector2(0.81f, 0.58f), new Vector2(248f, 128f), Vector2.zero);
+            var t3 = CreateButton(rightCard.transform, "Tier3", "紫霄排位场\n底分 2000 · 冲榜", 21, () => StartClassicMatch(3), primary: true);
+            Place(t3.GetComponent<RectTransform>(), new Vector2(0.618f, 0.58f), new Vector2(190f, 126f), Vector2.zero);
+
+            var t4 = CreateButton(rightCard.transform, "Tier4", "天劫不洗牌\n底分 300 · 炸弹狂潮", 21, () => StartClassicMatch(4), primary: true);
+            Place(t4.GetComponent<RectTransform>(), new Vector2(0.855f, 0.58f), new Vector2(190f, 126f), Vector2.zero);
 
             // Friend Room row
             var createFriend = CreateButton(rightCard.transform, "CreateFriend", "创建好友房", 22, StartCreateFriendRoom, primary: false);
@@ -1137,6 +1222,12 @@ namespace Doudizhu.Gameplay
             }
 
             BuildFeatureModal();
+
+            var lfxGo = new GameObject("LobbyFxOverlay", typeof(RectTransform), typeof(DdzFxPlayer));
+            lfxGo.transform.SetParent(_lobbyLayer.transform, false);
+            Stretch(lfxGo.GetComponent<RectTransform>());
+            _lobbyFxPlayer = lfxGo.GetComponent<DdzFxPlayer>();
+            _lobbyFxPlayer.Bind(_art);
         }
 
         private void BuildFeatureModal()
@@ -1217,21 +1308,32 @@ namespace Doudizhu.Gameplay
             _trusteeshipBtnText = trustBtn.GetComponentInChildren<Text>();
             Place(trustBtn.GetComponent<RectTransform>(), new Vector2(0.76f, 0.5f), new Vector2(130f, 52f), Vector2.zero);
 
-            var themeBtn = CreateButton(topBar.transform, "ThemeSwap", "日夜/牌桌", 20, () =>
+            var themeBtn = CreateButton(topBar.transform, "ThemeSwap", "日夜/牌桌", 19, () =>
             {
                 _sfx.Play(DdzSfx.Click);
                 _nightScene = !_nightScene;
                 _peachTable = !_peachTable;
                 RefreshTableBackdrop();
             }, primary: false);
-            Place(themeBtn.GetComponent<RectTransform>(), new Vector2(0.85f, 0.5f), new Vector2(138f, 52f), Vector2.zero);
+            Place(themeBtn.GetComponent<RectTransform>(), new Vector2(0.84f, 0.5f), new Vector2(124f, 52f), Vector2.zero);
 
-            var muteBtn = CreateButton(topBar.transform, "MuteBtn", "音效", 19, () =>
+            var sortBtn = CreateButton(topBar.transform, "SortBtn", "理牌:点数", 19, () =>
+            {
+                _sfx.Play(DdzSfx.CardSelect);
+                _comboSortMode = !_comboSortMode;
+                if (_sortBtnText != null) _sortBtnText.text = _comboSortMode ? "理牌:炸弹" : "理牌:点数";
+                SortMyHand();
+                RebuildHandCards();
+            }, primary: false);
+            _sortBtnText = sortBtn.GetComponentInChildren<Text>();
+            Place(sortBtn.GetComponent<RectTransform>(), new Vector2(0.915f, 0.5f), new Vector2(118f, 52f), Vector2.zero);
+
+            var muteBtn = CreateButton(topBar.transform, "MuteBtn", "音效", 18, () =>
             {
                 _sfx.muted = !_sfx.muted;
                 ShowToast(_sfx.muted ? "已静音" : "已开启音效");
             }, primary: false);
-            Place(muteBtn.GetComponent<RectTransform>(), new Vector2(0.94f, 0.5f), new Vector2(105f, 52f), Vector2.zero);
+            Place(muteBtn.GetComponent<RectTransform>(), new Vector2(0.975f, 0.5f), new Vector2(78f, 52f), Vector2.zero);
 
             // Live Card Counter Strip (记牌器)
             var counterBg = CreatePanel(_tableLayer.transform, "CardCounterStrip", new Color(0.06f, 0.12f, 0.11f, 0.78f));
@@ -1499,6 +1601,41 @@ namespace Doudizhu.Gameplay
             RefreshTableBackdrop();
             RefreshBottomCards(null);
 
+            // Wire all remaining Daoist UI panel/window/dialog/input/progress/toast skins from atlas.json
+            ApplyPanelSkin("LobbyRightPanel", "window-wide", new Color(1f, 1f, 1f, 0.94f));
+            ApplyPanelSkin("FeatureModal", "window-wide", new Color(1f, 1f, 1f, 0.97f));
+            ApplyPanelSkin("SettleModal", "dialog", new Color(1f, 1f, 1f, 0.97f));
+            ApplyPanelSkin("WaitingBar", "dialog", new Color(1f, 1f, 1f, 0.94f));
+            ApplyPanelSkin("ReconnectBanner", "dialog", new Color(1f, 1f, 1f, 0.96f));
+            ApplyPanelSkin("ToastBanner", "toast", new Color(1f, 1f, 1f, 0.95f));
+            ApplyPanelSkin("TopHud", "ui.controls.panel.png", new Color(1f, 1f, 1f, 0.90f));
+            ApplyPanelSkin("LobbyTopStrip", "ui.controls.panel.png", new Color(1f, 1f, 1f, 0.90f));
+            ApplyPanelSkin("LobbyDock", "ui.controls.panel.png", new Color(1f, 1f, 1f, 0.92f));
+            ApplyPanelSkin("CardCounterStrip", "ui.controls.panel.png", new Color(1f, 1f, 1f, 0.88f));
+            foreach (var w in _seatWidgets)
+            {
+                Transform plate = w?.Root?.transform.Find("InfoPlate");
+                Sprite panelSp = _art.GetAtlasSprite("ui.controls.panel.png");
+                if (plate != null && panelSp != null)
+                {
+                    var img = plate.GetComponent<Image>();
+                    if (img != null) { img.sprite = panelSp; img.color = new Color(1f, 1f, 1f, 0.92f); }
+                }
+            }
+            Sprite inputSp = _art.GetAtlasSprite("ui.controls.input-normal.png");
+            if (inputSp != null)
+            {
+                foreach (var inp in GetComponentsInChildren<InputField>(includeInactive: true))
+                {
+                    var img = inp.GetComponent<Image>();
+                    if (img != null) { img.sprite = inputSp; img.color = Color.white; }
+                }
+            }
+            Sprite progSp = _art.GetAtlasSprite("ui.controls.progress.png");
+            if (progSp != null && _loadingBarFill != null) { _loadingBarFill.sprite = progSp; _loadingBarFill.color = Color.white; }
+            Sprite ringSp = _art.GetAtlasSprite("loading-ring");
+            if (ringSp != null && _loadingRingImg != null) { _loadingRingImg.sprite = ringSp; _loadingRingImg.enabled = true; }
+
             foreach (var btn in GetComponentsInChildren<Button>(includeInactive: true))
             {
                 bool isPrimary = btn.name.StartsWith("Tier") || btn.name.Contains("Play") || btn.name.Contains("Fill") ||
@@ -1507,6 +1644,27 @@ namespace Doudizhu.Gameplay
                                  btn.name == "Bid_1" || btn.name == "Bid_2" || btn.name == "Bid_3";
                 ApplySingleButtonSkin(btn, isPrimary);
             }
+        }
+
+        private void ApplyPanelSkin(string objectName, string atlasId, Color tint)
+        {
+            Sprite sp = _art?.GetAtlasSprite(atlasId);
+            if (sp == null) return;
+            foreach (var img in GetComponentsInChildren<Image>(includeInactive: true))
+            {
+                if (img.gameObject.name == objectName)
+                {
+                    img.sprite = sp;
+                    img.type = Image.Type.Simple;
+                    img.color = tint;
+                }
+            }
+        }
+
+        private void SortMyHand()
+        {
+            if (_comboSortMode) DdzCardRules.SortCardsByCombo(_myHand);
+            else DdzCardRules.SortCardsDesc(_myHand);
         }
 
         private void ApplySingleButtonSkin(Button btn, bool isPrimary)

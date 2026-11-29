@@ -97,6 +97,8 @@ namespace Doudizhu.Editor
                     "ui.controls.primary-pressed.png", "ui.controls.primary-disabled.png",
                     "ui.controls.secondary-normal.png", "ui.controls.secondary-highlight.png",
                     "ui.controls.secondary-pressed.png", "ui.controls.secondary-disabled.png",
+                    "window-wide", "dialog", "toast", "list-row-normal",
+                    "ui.controls.panel.png", "ui.controls.input-normal.png", "ui.controls.progress.png",
                     "signin", "task", "rank", "shop", "wardrobe", "puzzle", "replay", "settings", "classic", "friend-room",
                     "deal-trail", "play-glow", "bomb-burst", "rocket-trail",
                     "spring-petals", "counter-spring-leaves", "win-gold", "lose-cloud",

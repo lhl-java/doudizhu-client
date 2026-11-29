@@ -54,6 +54,11 @@ namespace Doudizhu.Net
         [JsonProperty("beans")] public long Beans;
         [JsonProperty("games")] public int Games;
         [JsonProperty("wins")] public int Wins;
+        [JsonProperty("rank_points")] public int RankPoints;
+        [JsonProperty("rank_tier")] public int RankTier;
+        [JsonProperty("rank_title")] public string RankTitle;
+        [JsonProperty("win_streak")] public int WinStreak;
+        [JsonProperty("best_streak")] public int BestStreak;
         [JsonProperty("sign_in_streak")] public int SignInStreak;
         [JsonProperty("owned_characters")] public List<string> OwnedCharacters = new List<string>();
         [JsonProperty("owned_costumes")] public List<string> OwnedCostumes = new List<string>();
@@ -167,6 +172,14 @@ namespace Doudizhu.Net
         [JsonProperty("delta_beans")] public long DeltaBeans;
     }
 
+    public class ReplayActionDto
+    {
+        [JsonProperty("seat_index")] public int SeatIndex;
+        [JsonProperty("pass")] public bool Pass;
+        [JsonProperty("hand_type")] public string HandType;
+        [JsonProperty("cards")] public List<uint> Cards = new List<uint>();
+    }
+
     public class ReplayItemDto
     {
         [JsonProperty("id")] public string Id;
@@ -180,6 +193,7 @@ namespace Doudizhu.Net
         [JsonProperty("rocket_count")] public int RocketCount;
         [JsonProperty("final_multiplier")] public int FinalMultiplier;
         [JsonProperty("seats")] public List<ReplaySeatDto> Seats = new List<ReplaySeatDto>();
+        [JsonProperty("actions")] public List<ReplayActionDto> Actions = new List<ReplayActionDto>();
     }
 
     public class ReplaysResponse

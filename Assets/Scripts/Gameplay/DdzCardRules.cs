@@ -102,6 +102,39 @@ namespace Doudizhu.Gameplay
             });
         }
 
+        /// <summary>
+        /// Smart combo sort ("理牌: 炸弹置顶"): places Rocket & Bombs first, then Triples,
+        /// Pairs, and Singles (each group ordered by rank descending).
+        /// </summary>
+        public static void SortCardsByCombo(List<uint> cards)
+        {
+            if (cards == null || cards.Count <= 1) return;
+            int[] cnt = new int[15];
+            for (int i = 0; i < cards.Count; i++) cnt[Rank(cards[i])]++;
+            bool hasRocket = cnt[13] == 1 && cnt[14] == 1;
+
+            int GroupPriority(uint c)
+            {
+                int r = Rank(c);
+                if (hasRocket && (r == 13 || r == 14)) return 5;
+                if (cnt[r] == 4) return 4;
+                if (cnt[r] == 3) return 3;
+                if (cnt[r] == 2) return 2;
+                return 1;
+            }
+
+            cards.Sort((a, b) =>
+            {
+                int ga = GroupPriority(a);
+                int gb = GroupPriority(b);
+                if (ga != gb) return gb.CompareTo(ga);
+                int ra = Rank(a);
+                int rb = Rank(b);
+                if (ra != rb) return rb.CompareTo(ra);
+                return a.CompareTo(b);
+            });
+        }
+
         public static CardEvaluation Classify(IReadOnlyList<uint> cards)
         {
             int n = cards == null ? 0 : cards.Count;

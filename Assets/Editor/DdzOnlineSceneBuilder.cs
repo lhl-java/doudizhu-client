@@ -1,0 +1,183 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Doudizhu.Art;
+using Doudizhu.Gameplay;
+using Doudizhu.Net;
+using Doudizhu.Proto;
+using Newtonsoft.Json;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace Doudizhu.Editor
+{
+    public static class DdzOnlineSceneBuilder
+    {
+        public const string MainScenePath = "Assets/Scenes/DoudizhuOnlineMain.unity";
+
+        [MenuItem("Doudizhu/Create or Open Online Game Scene")]
+        public static void CreateOrOpenMainScene()
+        {
+            Directory.CreateDirectory(Path.Combine(Application.dataPath, "Scenes"));
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var camGo = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
+            var cam = camGo.GetComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.05f, 0.10f, 0.10f, 1f);
+            cam.orthographic = true;
+
+            new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+
+            var appGo = new GameObject("DoudizhuOnlineApp",
+                typeof(DdzArtLoader),
+                typeof(DdzTableSession),
+                typeof(DdzOnlineGameController));
+            appGo.GetComponent<DdzTableSession>().httpBaseUrl = "http://127.0.0.1:18082";
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, MainScenePath);
+
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(MainScenePath, true)
+            };
+
+            AssetDatabase.Refresh();
+            Debug.Log($"[Doudizhu] Created & registered 5-platform online scene: {MainScenePath}");
+        }
+
+        /// <summary>
+        /// Batchmode CI / local validation entrypoint:
+        ///   Unity.exe -batchmode -quit -nographics -projectPath <client>
+        ///     -executeMethod Doudizhu.Editor.DdzOnlineSceneBuilder.ValidateOnlineProject
+        /// </summary>
+        public static void ValidateOnlineProject()
+        {
+            try
+            {
+                CreateOrOpenMainScene();
+
+                string atlasPath = DdzArtLoader.ResolveLocalDiskPath("assets/game/atlas.json");
+                string indexPath = DdzArtLoader.ResolveLocalDiskPath("assets/game/runtime-index.json");
+                if (!File.Exists(atlasPath) || !File.Exists(indexPath))
+                {
+                    throw new FileNotFoundException("StreamingAssets/DdzArt manifests missing. Run scripts/sync-art.ps1 first.");
+                }
+
+                var atlas = JsonConvert.DeserializeObject<AtlasManifest>(File.ReadAllText(atlasPath));
+                var index = JsonConvert.DeserializeObject<RuntimeIndexManifest>(File.ReadAllText(indexPath));
+                if (atlas?.textures == null || atlas.textures.Count < 2)
+                    throw new InvalidDataException("Expected 2 production atlas textures.");
+
+                // 1. Verify atlas PNG files exist on disk
+                foreach (var t in atlas.textures)
+                {
+                    string p = DdzArtLoader.ResolveLocalDiskPath(t.file);
+                    if (!File.Exists(p)) throw new FileNotFoundException($"Missing atlas PNG: {t.file}", p);
+                }
+
+                var frameSet = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var f in atlas.frames) frameSet.Add(f.id);
+
+                // 2. Verify all 54 cards map cleanly into atlas.json
+                for (uint c = 0; c < 54; c++)
+                {
+                    string cid = DdzCardRules.CardAtlasId(c);
+                    if (!frameSet.Contains(cid))
+                        throw new InvalidDataException($"Card {c} atlas ID missing: {cid}");
+                }
+
+                // 3. Verify core UI controls, card back, selection glow, badges, and 12 FX
+                string[] requiredAtlasIds =
+                {
+                    "ui.cards-source.back-jade.png", "ui.cards-source.selection.png",
+                    "ui.cards-source.landlord.png", "ui.cards-source.farmer.png",
+                    "ui.controls.primary-normal.png", "ui.controls.secondary-normal.png",
+                    "deal-trail", "play-glow", "bomb-burst", "rocket-trail",
+                    "spring-petals", "counter-spring-leaves", "win-gold", "lose-cloud",
+                    "rank-up", "reward-sparkle", "turn-ring", "loading-ring"
+                };
+                foreach (string id in requiredAtlasIds)
+                {
+                    if (!frameSet.Contains(id))
+                        throw new InvalidDataException($"Required atlas sprite missing: {id}");
+                }
+
+                // 4. Verify standalone scenes, tables, brand logo, 3 actors & 6 costumes
+                int checkedStandalones = 0;
+                foreach (var kv in index.scenes) { RequireDiskFile(kv.Value); checkedStandalones++; }
+                foreach (var kv in index.tables) { RequireDiskFile(kv.Value); checkedStandalones++; }
+                RequireDiskFile(index.brand["title"]); checkedStandalones++;
+                foreach (var kv in index.actors)
+                {
+                    RequireDiskFile(kv.Value.master);
+                    RequireDiskFile(kv.Value.win);
+                    RequireDiskFile(kv.Value.lose);
+                    checkedStandalones += 3;
+                }
+                foreach (var c in index.costumes)
+                {
+                    if (c.poses != null)
+                    {
+                        RequireDiskFile(c.poses.master);
+                        RequireDiskFile(c.poses.win);
+                        RequireDiskFile(c.poses.lose);
+                        checkedStandalones += 3;
+                    }
+                    else
+                    {
+                        RequireDiskFile(c.file);
+                        checkedStandalones++;
+                    }
+                }
+
+                // 5. Verify 12 FX timelines & 15 actor animation clips
+                string[] fxIds = { "deal-trail", "play-glow", "bomb-burst", "rocket-trail", "spring-petals", "counter-spring-leaves", "win-gold", "lose-cloud", "rank-up", "reward-sparkle", "turn-ring", "loading-ring" };
+                foreach (string fx in fxIds) RequireDiskFile($"assets/fx/{fx}.timeline.json");
+
+                string[] actors = { "daotong", "taohua", "hulu" };
+                string[] actions = { "idle", "think", "play", "win", "lose" };
+                foreach (string a in actors)
+                    foreach (string act in actions)
+                        RequireDiskFile($"assets/animations/characters/{a}_{act}.json");
+
+                // 6. C# Rules & Muduo Wire Framing self-check
+                var rocketEval = DdzCardRules.Classify(new uint[] { 52, 53 });
+                var bombEval = DdzCardRules.Classify(new uint[] { 0, 1, 2, 3 });
+                if (rocketEval.Type != HandType.HandRocket || bombEval.Type != HandType.HandBomb || !DdzCardRules.CanBeat(bombEval, rocketEval))
+                    throw new InvalidDataException("DdzCardRules self-check failed.");
+
+                var sampleReq = new EnterTableReq { TableId = 10001, PlayerId = 1001, Nickname = "道友测试", Ticket = "demo" };
+                byte[] wire = MuduoWireFraming.Encode(sampleReq);
+                if (!MuduoWireFraming.TryDecode(wire, 0, wire.Length, out WireFrame decoded, out int consumed) ||
+                    consumed != wire.Length || decoded.TypeName != "doudizhu.EnterTableReq")
+                    throw new InvalidDataException("MuduoWireFraming round-trip check failed.");
+
+                string reportPath = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "DdzOnlineValidation.txt");
+                Directory.CreateDirectory(Path.GetDirectoryName(reportPath));
+                File.WriteAllText(reportPath,
+                    $"OK\nScene={MainScenePath}\nAtlasFrames={atlas.frames.Count}\nCardsVerified=54\nStandalonesVerified={checkedStandalones}\nFxTimelines=12\nActorClips=15\nRulesAndFramingCheck=PASS\n");
+                Debug.Log($"[Doudizhu] Online client validation PASSED (atlasFrames={atlas.frames.Count}, cards=54, standalones={checkedStandalones}).");
+                if (Application.isBatchMode)
+                {
+                    EditorApplication.Exit(0);
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+                EditorApplication.Exit(1);
+            }
+        }
+
+        private static void RequireDiskFile(string relPath)
+        {
+            string full = DdzArtLoader.ResolveLocalDiskPath(relPath);
+            if (!File.Exists(full))
+                throw new FileNotFoundException($"Missing runtime art/contract file: {relPath}", full);
+        }
+    }
+}

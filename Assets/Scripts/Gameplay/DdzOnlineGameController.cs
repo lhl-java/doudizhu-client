@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using Doudizhu.Art;
+using Doudizhu.Audio;
 using Doudizhu.Net;
 using Doudizhu.Proto;
 using Doudizhu.UI;
@@ -10,10 +12,10 @@ using UnityEngine.UI;
 namespace Doudizhu.Gameplay
 {
     /// <summary>
-    /// End-to-end 5-platform multiplayer Doudizhu client controller (《道友请出牌》).
-    /// Builds the full Daoist Q-style UI dynamically over a 1920x1080 safe-area Canvas,
-    /// binds real exported sprites/atlases/animations/FX from DdzArtLoader, and connects
-    /// to the independent Go multiplayer server (HTTP match/friend + TCP/WebSocket table).
+    /// Full-featured 5-platform multiplayer Doudizhu client controller (《道友请出牌》).
+    /// Wires real Daoist Q-style art, procedural SFX, Lobby (classic/ranked/friend/puzzles/
+    /// spectate/sign-in/tasks/shop-wardrobe/leaderboard/replays/settings), and 3-player
+    /// authoritative table (bid/double/open-hand/play/hint/card-counter/trusteeship/chat/reconnect).
     /// </summary>
     public sealed class DdzOnlineGameController : MonoBehaviour
     {
@@ -22,16 +24,6 @@ namespace Doudizhu.Gameplay
             ("daotong", "玉绿道童"),
             ("taohua", "桃花女修"),
             ("hulu", "葫芦长者")
-        };
-
-        private static readonly (string Id, string Label)[] Costumes =
-        {
-            ("daotong_base", "青云衣"),
-            ("daotong_spring", "桃花春衣"),
-            ("daotong_ink", "暮色墨衣"),
-            ("daotong_moon", "桂月金衣"),
-            ("daotong_snow", "雪色白衣"),
-            ("daotong_festival", "庆典红衣")
         };
 
         private static readonly (int Id, string Expr, string Text)[] QuickChats =
@@ -43,14 +35,18 @@ namespace Doudizhu.Gameplay
         };
 
         private DdzArtLoader _art;
+        private DdzSoundEngine _sfx;
         private DdzTableSession _session;
         private Font _font;
 
-        // Player local identity & preferences
+        // Player identity & preferences
         private ulong _playerId;
         private string _nickname;
         private string _characterId = "daotong";
         private string _costumeId = "daotong_base";
+        private long _myBeans = 10000;
+        private int _myGames;
+        private int _myWins;
         private bool _nightScene;
         private bool _peachTable;
 
@@ -66,6 +62,9 @@ namespace Doudizhu.Gameplay
         private int _currentTurnSeat = -1;
         private int _lastPlaySeat = -1;
         private int _highestBid;
+        private bool _isSpectator;
+        private bool _myOpenHand;
+        private string _activePuzzleId = "";
         private TablePhase _phase = TablePhase.PhaseWaiting;
         private CardEvaluation _lastPlayEval = new CardEvaluation(HandType.HandInvalid);
         private bool _myTrusteeship;
@@ -78,31 +77,42 @@ namespace Doudizhu.Gameplay
         private Text _loadingLabel;
         private Image _loadingBarFill;
 
+        // Lobby UI
         private GameObject _lobbyLayer;
         private Image _lobbyBg;
         private Image _lobbyLogo;
         private DdzActorRig _lobbyHeroRig;
+        private Text _profileBarText;
+        private Button _reliefBtn;
         private InputField _serverUrlInput;
         private InputField _nicknameInput;
         private InputField _roomCodeInput;
         private Text _lobbyStatusText;
-        private GameObject _wardrobeModal;
-        private Text _wardrobeHintText;
+        private readonly Dictionary<string, Image> _dockIcons = new Dictionary<string, Image>();
 
+        // Unified dynamic modal container for Lobby features (Tasks / Shop / Puzzles / Tables / Rank / Replays / Settings)
+        private GameObject _featureModal;
+        private Text _featureModalTitle;
+        private RectTransform _featureModalListRoot;
+        private Text _featureModalFooter;
+
+        // Table UI
         private GameObject _tableLayer;
         private Image _tableSceneBg;
         private Image _tableSurfaceImg;
         private DdzFxPlayer _fxPlayer;
+        private Image _splashBadgeImg;
+        private float _splashTimer;
 
-        // Table HUD
         private readonly Image[] _bottomCardImgs = new Image[3];
         private Text _tableMetaText;
         private Text _counterStripText;
         private Text _trusteeshipBtnText;
+        private GameObject _spectatorBanner;
+        private GameObject _reconnectBanner;
         private Text _bannerToastText;
         private float _toastTimer;
 
-        // 3 seat widgets: 0 = Me (bottom-left), 1 = Right (下家), 2 = Left (上家)
         private sealed class SeatWidget
         {
             public GameObject Root;
@@ -112,6 +122,7 @@ namespace Doudizhu.Gameplay
             public Text StatusText;
             public Text CountText;
             public Image CardBackIcon;
+            public RectTransform OpenHandZone;
             public RectTransform PlayedZone;
             public Text PlayedLabel;
         }
@@ -124,6 +135,7 @@ namespace Doudizhu.Gameplay
         private Text _readyBtnText;
         private GameObject _bidBar;
         private readonly Button[] _bidButtons = new Button[4];
+        private Button _openHandBtn;
         private GameObject _doubleBar;
         private GameObject _playBar;
         private Button _passBtn;
@@ -139,14 +151,27 @@ namespace Doudizhu.Gameplay
         private void Awake()
         {
             _art = GetComponent<DdzArtLoader>() ?? gameObject.AddComponent<DdzArtLoader>();
+            _sfx = GetComponent<DdzSoundEngine>() ?? gameObject.AddComponent<DdzSoundEngine>();
             _session = GetComponent<DdzTableSession>() ?? gameObject.AddComponent<DdzTableSession>();
 
             _font = ResolveCjkFont();
-            _playerId = (ulong)UnityEngine.Random.Range(100001, 999999);
-            _nickname = $"道友{_playerId % 10000}";
+            _playerId = LoadOrCreatePlayerId();
+            _nickname = PlayerPrefs.GetString("ddz_nick", $"道友{_playerId % 10000}");
+            _characterId = PlayerPrefs.GetString("ddz_char", "daotong");
+            _costumeId = PlayerPrefs.GetString("ddz_costume", "daotong_base");
 
             BuildCanvasHierarchy();
             BindSessionEvents();
+        }
+
+        private static ulong LoadOrCreatePlayerId()
+        {
+            string saved = PlayerPrefs.GetString("ddz_pid", "");
+            if (ulong.TryParse(saved, out ulong pid) && pid > 0) return pid;
+            pid = (ulong)UnityEngine.Random.Range(100001, 999999);
+            PlayerPrefs.SetString("ddz_pid", pid.ToString());
+            PlayerPrefs.Save();
+            return pid;
         }
 
         private void Start()
@@ -164,16 +189,29 @@ namespace Doudizhu.Gameplay
             });
             ApplyLoadedArtToUI();
             ShowLayer(loading: false, lobby: true, table: false);
+            RefreshLobbyProfile();
         }
 
         private void Update()
         {
+            float dt = Time.unscaledDeltaTime;
             if (_toastTimer > 0f)
             {
-                _toastTimer -= Time.unscaledDeltaTime;
+                _toastTimer -= dt;
                 if (_toastTimer <= 0f && _bannerToastText != null)
+                    _bannerToastText.transform.parent.gameObject.SetActive(false);
+            }
+            if (_splashTimer > 0f)
+            {
+                _splashTimer -= dt;
+                if (_splashBadgeImg != null)
                 {
-                    _bannerToastText.gameObject.SetActive(false);
+                    float s = _splashTimer > 1.1f ? Mathf.Lerp(1.25f, 1.0f, (1.4f - _splashTimer) / 0.3f) : 1f;
+                    _splashBadgeImg.rectTransform.localScale = Vector3.one * s;
+                    var col = _splashBadgeImg.color;
+                    col.a = Mathf.Clamp01(_splashTimer * 2.2f);
+                    _splashBadgeImg.color = col;
+                    if (_splashTimer <= 0f) _splashBadgeImg.enabled = false;
                 }
             }
             if (_tableLayer != null && _tableLayer.activeSelf && _turnDeadlineMs > 0 &&
@@ -183,8 +221,10 @@ namespace Doudizhu.Gameplay
                 int sec = Mathf.Max(0, Mathf.CeilToInt(remMs / 1000f));
                 if (_playHintLabel != null && _phase == TablePhase.PhasePlaying)
                 {
-                    bool myTurn = _currentTurnSeat == _mySeat;
-                    _playHintLabel.text = myTurn ? $"轮到你出牌 · 剩余 {sec}s" : $"等待道友出牌 · {sec}s";
+                    if (_isSpectator)
+                        _playHintLabel.text = $"观战中 · 当前回合剩余 {sec}s";
+                    else
+                        _playHintLabel.text = _currentTurnSeat == _mySeat ? $"轮到你出牌 · 剩余 {sec}s" : $"等待道友出牌 · {sec}s";
                 }
             }
         }
@@ -212,6 +252,7 @@ namespace Doudizhu.Gameplay
             _session.CardsDealt += OnCardsDealt;
             _session.BidUpdated += OnBidUpdated;
             _session.DoubleUpdated += OnDoubleUpdated;
+            _session.OpenHandUpdated += OnOpenHandUpdated;
             _session.PlayResponded += OnPlayResponded;
             _session.CardsPlayed += OnCardsPlayed;
             _session.RoundSettled += OnRoundSettled;
@@ -223,7 +264,11 @@ namespace Doudizhu.Gameplay
             };
             _session.Disconnected += () =>
             {
-                ShowToast("连接已断开");
+                ShowToast("与牌桌服连接断开");
+                if (_tableLayer != null && _tableLayer.activeSelf && _reconnectBanner != null && _session.CanReconnect)
+                {
+                    _reconnectBanner.SetActive(true);
+                }
             };
         }
 
@@ -237,19 +282,17 @@ namespace Doudizhu.Gameplay
                 return;
             }
             _mySeat = resp.SeatIndex;
-            ShowLayer(loading: false, lobby: false, table: true);
+            _isSpectator = resp.IsSpectator;
+            _myOpenHand = false;
+            if (_featureModal != null) _featureModal.SetActive(false);
+            if (_reconnectBanner != null) _reconnectBanner.SetActive(false);
             if (_settleModal != null) _settleModal.SetActive(false);
-            if (resp.Snapshot != null)
-            {
-                ApplySnapshot(resp.Snapshot);
-            }
-            ShowToast($"已进入牌桌 #{resp.TableId}");
+            ShowLayer(loading: false, lobby: false, table: true);
+            if (resp.Snapshot != null) ApplySnapshot(resp.Snapshot);
+            ShowToast(_isSpectator ? $"已进入观战：牌桌 #{resp.TableId}" : $"已进入牌桌 #{resp.TableId}");
         }
 
-        private void OnSnapshotUpdated(TableSnapshotNotify snap)
-        {
-            ApplySnapshot(snap);
-        }
+        private void OnSnapshotUpdated(TableSnapshotNotify snap) => ApplySnapshot(snap);
 
         private void OnCardsDealt(DealCardsNotify deal)
         {
@@ -257,6 +300,7 @@ namespace Doudizhu.Gameplay
             _phase = TablePhase.PhaseBidding;
             _landlordSeat = -1;
             _highestBid = 0;
+            _myOpenHand = false;
             _lastPlaySeat = -1;
             _lastPlayEval = new CardEvaluation(HandType.HandInvalid);
             _currentTurnSeat = deal.FirstBidSeat;
@@ -274,11 +318,13 @@ namespace Doudizhu.Gameplay
                 _seatWidgets[i].Rig.SetRole(false, false);
                 _seatWidgets[i].Rig.PlayAction("idle");
                 ClearPlayedZone(_seatWidgets[i]);
+                ClearOpenHandZone(_seatWidgets[i]);
             }
             RefreshBottomCards(null);
             RebuildHandCards();
             RefreshActionBars();
             RefreshCardCounter();
+            _sfx.Play(DdzSfx.Deal);
             _fxPlayer?.PlayFx("deal-trail", new Vector2(0f, -60f), 320f);
             ShowToast($"第 {deal.RoundNo} 局发牌完成 · 请叫地主");
         }
@@ -289,6 +335,7 @@ namespace Doudizhu.Gameplay
             _phase = bid.Phase;
             _currentTurnSeat = bid.NextTurnSeat;
             _turnDeadlineMs = bid.TurnDeadlineUnixMs;
+            _sfx.Play(bid.Score > 0 ? DdzSfx.Bid : DdzSfx.Pass);
 
             int rel = RelativeSlot(bid.SeatIndex);
             string bidText = bid.Score == 0 ? "不叫" : $"叫 {bid.Score} 分";
@@ -298,12 +345,10 @@ namespace Doudizhu.Gameplay
             {
                 _landlordSeat = bid.LandlordSeat;
                 RefreshBottomCards(bid.BottomCards);
-                if (_landlordSeat == _mySeat)
+                if (!_isSpectator && _landlordSeat == _mySeat)
                 {
                     foreach (uint c in bid.BottomCards)
-                    {
                         if (!_myHand.Contains(c)) _myHand.Add(c);
-                    }
                     DdzCardRules.SortCardsDesc(_myHand);
                     RebuildHandCards();
                 }
@@ -324,6 +369,7 @@ namespace Doudizhu.Gameplay
             _phase = dn.Phase;
             _currentTurnSeat = dn.NextTurnSeat;
             _turnDeadlineMs = dn.TurnDeadlineUnixMs;
+            _sfx.Play(dn.Choice != DoubleChoice.DoubleNone ? DdzSfx.Bid : DdzSfx.Click);
 
             int rel = RelativeSlot(dn.SeatIndex);
             string lbl = dn.Choice == DoubleChoice.DoubleSuperX4 ? "超级加倍 ×4！"
@@ -340,12 +386,19 @@ namespace Doudizhu.Gameplay
             RefreshActionBars();
         }
 
+        private void OnOpenHandUpdated(OpenHandNotify oh)
+        {
+            if (oh.SeatIndex == _mySeat) _myOpenHand = true;
+            int rel = RelativeSlot(oh.SeatIndex);
+            _seatWidgets[rel].Rig.ShowChatAndExpression("smug", $"明牌 ×2！（总倍 ×{oh.Multiplier}）", 2.6f);
+            ShowOpenHandCards(_seatWidgets[rel], oh.Cards);
+            _sfx.Play(DdzSfx.Bid);
+            RefreshActionBars();
+        }
+
         private void OnPlayResponded(PlayCardsResp resp)
         {
-            if (!resp.Ok)
-            {
-                ShowToast($"出牌无效：{resp.ErrMsg}");
-            }
+            if (!resp.Ok) ShowToast($"出牌无效：{resp.ErrMsg}");
         }
 
         private void OnCardsPlayed(PlayCardsNotify pn)
@@ -356,6 +409,7 @@ namespace Doudizhu.Gameplay
 
             if (pn.Pass)
             {
+                _sfx.Play(DdzSfx.Pass);
                 ShowPlayedPass(_seatWidgets[rel]);
                 _seatWidgets[rel].Rig.ShowChatAndExpression("calm", "不出", 1.5f);
                 if (pn.IsNewTrick)
@@ -372,7 +426,7 @@ namespace Doudizhu.Gameplay
                 _lastPlayEval = DdzCardRules.Classify(played);
                 _playedHistory.AddRange(played);
 
-                if (pn.SeatIndex == _mySeat)
+                if (!_isSpectator && pn.SeatIndex == _mySeat)
                 {
                     foreach (uint c in played)
                     {
@@ -383,21 +437,26 @@ namespace Doudizhu.Gameplay
                 }
 
                 ShowPlayedCards(_seatWidgets[rel], played, pn.HandType);
-                _seatWidgets[rel].CountText.text = $"{pn.RemainingCount} 张";
+                UpdateSeatCountLabel(_seatWidgets[rel], pn.RemainingCount);
                 _seatWidgets[rel].Rig.PlayAction("play");
 
                 if (pn.HandType == HandType.HandRocket)
                 {
+                    _sfx.Play(DdzSfx.Rocket);
                     _fxPlayer?.PlayFx("rocket-trail", Vector2.zero, 384f);
+                    TriggerSplashBadge("ui.cards-source.rocket.png");
                     ShowToast($"王炸！！倍数翻倍 → ×{pn.Multiplier}");
                 }
                 else if (pn.HandType == HandType.HandBomb)
                 {
+                    _sfx.Play(DdzSfx.Bomb);
                     _fxPlayer?.PlayFx("bomb-burst", Vector2.zero, 384f);
+                    TriggerSplashBadge("ui.cards-source.bomb.png");
                     ShowToast($"炸弹！倍数翻倍 → ×{pn.Multiplier}");
                 }
                 else
                 {
+                    _sfx.Play(DdzSfx.PlayCard);
                     _fxPlayer?.PlayFx("play-glow", new Vector2(0f, 10f), 260f);
                 }
             }
@@ -417,12 +476,21 @@ namespace Doudizhu.Gameplay
             RefreshActionBars();
 
             bool iWon = false;
-            var sb = new System.Text.StringBuilder();
-            sb.AppendLine($"第 {settle.RoundNo} 局 · 底分 {settle.BaseScore} · 终局倍数 ×{settle.FinalMultiplier}");
-            if (settle.Spring) sb.AppendLine("【春天 ×2】");
-            if (settle.AntiSpring) sb.AppendLine("【反春 ×2】");
-            if (settle.BombCount > 0 || settle.RocketCount > 0)
-                sb.AppendLine($"炸弹 {settle.BombCount} · 王炸 {settle.RocketCount}");
+            var sb = new StringBuilder();
+            if (!string.IsNullOrEmpty(settle.PuzzleId))
+            {
+                sb.AppendLine(settle.LandlordWon
+                    ? $"残局通关成功！首通奖励 +{settle.PuzzleBonusBeans} 欢乐豆"
+                    : "残局惜败，可重新挑战该残局！");
+            }
+            else
+            {
+                sb.AppendLine($"第 {settle.RoundNo} 局 · 底分 {settle.BaseScore} · 终局倍数 ×{settle.FinalMultiplier}");
+                if (settle.Spring) sb.AppendLine("【春天 ×2】");
+                if (settle.AntiSpring) sb.AppendLine("【反春 ×2】");
+                if (settle.BombCount > 0 || settle.RocketCount > 0)
+                    sb.AppendLine($"炸弹 {settle.BombCount} · 王炸 {settle.RocketCount}");
+            }
             sb.AppendLine();
 
             foreach (var r in settle.Results)
@@ -430,33 +498,51 @@ namespace Doudizhu.Gameplay
                 int rel = RelativeSlot(r.SeatIndex);
                 _seatWidgets[rel].Rig.PlayAction(r.IsWinner ? "win" : "lose");
                 _seatWidgets[rel].BeansText.text = $"豆 {r.FinalBeans}";
-                if (r.SeatIndex == _mySeat) iWon = r.IsWinner;
+                if (r.SeatIndex == _mySeat)
+                {
+                    iWon = r.IsWinner;
+                    _myBeans = r.FinalBeans;
+                }
                 string role = r.IsLandlord ? "地主" : "农民";
                 string sign = r.DeltaBeans >= 0 ? "+" : "";
                 sb.AppendLine($"{r.Nickname} [{role}]  {sign}{r.DeltaBeans} 豆  (余 {r.FinalBeans})");
             }
 
-            if (settle.Spring) _fxPlayer?.PlayFx("spring-petals", Vector2.zero, 384f);
-            else if (settle.AntiSpring) _fxPlayer?.PlayFx("counter-spring-leaves", Vector2.zero, 384f);
+            if (settle.Spring)
+            {
+                _sfx.Play(DdzSfx.Spring);
+                _fxPlayer?.PlayFx("spring-petals", Vector2.zero, 384f);
+                TriggerSplashBadge("ui.cards-source.spring.png");
+            }
+            else if (settle.AntiSpring)
+            {
+                _sfx.Play(DdzSfx.Spring);
+                _fxPlayer?.PlayFx("counter-spring-leaves", Vector2.zero, 384f);
+                TriggerSplashBadge("ui.cards-source.counter-spring.png");
+            }
+            _sfx.Play(iWon ? DdzSfx.Win : DdzSfx.Lose);
             _fxPlayer?.PlayFx(iWon ? "win-gold" : "lose-cloud", new Vector2(0f, 60f), 360f);
 
             if (_settleTitleText != null)
-                _settleTitleText.text = iWon ? "道友大胜！" : "惜败一局，再战！";
-            if (_settleDetailText != null)
-                _settleDetailText.text = sb.ToString();
-            if (_settleModal != null)
-                _settleModal.SetActive(true);
+                _settleTitleText.text = _isSpectator ? (settle.LandlordWon ? "观战结束：地主胜" : "观战结束：农民胜")
+                    : (iWon ? "道友大胜！" : "惜败一局，再战！");
+            if (_settleDetailText != null) _settleDetailText.text = sb.ToString();
+            if (_settleModal != null) _settleModal.SetActive(true);
+            RefreshLobbyProfile();
         }
 
         private void OnChatReceived(ChatNotify chat)
         {
             int rel = RelativeSlot(chat.SeatIndex);
             _seatWidgets[rel].Rig.ShowChatAndExpression(chat.Expression, chat.Text, 3.2f);
+            _sfx.Play(DdzSfx.Click);
         }
 
         private void ApplySnapshot(TableSnapshotNotify snap)
         {
             _mySeat = snap.MySeat;
+            _isSpectator = snap.IsSpectator;
+            _activePuzzleId = snap.PuzzleId ?? "";
             _phase = snap.Phase;
             _landlordSeat = snap.LandlordSeat;
             _currentTurnSeat = snap.CurrentTurnSeat;
@@ -467,22 +553,28 @@ namespace Doudizhu.Gameplay
                 : new CardEvaluation(HandType.HandInvalid);
 
             _myHand.Clear();
-            _myHand.AddRange(snap.MyHand);
-            DdzCardRules.SortCardsDesc(_myHand);
-            _selectedCards.IntersectWith(_myHand);
-
+            if (!_isSpectator)
+            {
+                _myHand.AddRange(snap.MyHand);
+                DdzCardRules.SortCardsDesc(_myHand);
+                _selectedCards.IntersectWith(_myHand);
+            }
             _playedHistory.Clear();
             _playedHistory.AddRange(snap.PlayedCardsHistory);
 
-            string roomTag = string.IsNullOrEmpty(snap.RoomCode) ? $"桌号 #{snap.TableId}" : $"好友房 {snap.RoomCode}";
+            string roomTag = !string.IsNullOrEmpty(snap.PuzzleId) ? $"残局 {snap.PuzzleId}"
+                : (!string.IsNullOrEmpty(snap.RoomCode) ? $"好友房 {snap.RoomCode}" : $"桌号 #{snap.TableId}");
+            string specTag = snap.SpectatorCount > 0 ? $"  |  观战 {snap.SpectatorCount}" : "";
             if (_tableMetaText != null)
-                _tableMetaText.text = $"{roomTag}  |  底分 {snap.BaseScore}  |  倍数 ×{snap.Multiplier}";
+                _tableMetaText.text = $"{roomTag}  |  底分 {snap.BaseScore}  |  倍数 ×{snap.Multiplier}{specTag}";
+            if (_spectatorBanner != null) _spectatorBanner.SetActive(_isSpectator);
 
             RefreshBottomCards(snap.BottomCards.Count == 3 ? snap.BottomCards : null);
 
             for (int i = 0; i < 3; i++)
             {
                 _seatWidgets[i].Root.SetActive(false);
+                ClearOpenHandZone(_seatWidgets[i]);
             }
             int highest = 0;
             foreach (var seat in snap.Seats)
@@ -493,15 +585,23 @@ namespace Doudizhu.Gameplay
                 w.Root.SetActive(true);
                 w.Rig.SetActor(seat.CharacterId, seat.CostumeId);
                 w.Rig.SetRole(_landlordSeat >= 0, seat.IsLandlord);
-                w.NameText.text = seat.IsBot ? $"{seat.Nickname} (补位)" : seat.Nickname;
+                w.NameText.text = seat.IsBot ? $"{seat.Nickname}" : seat.Nickname;
                 w.BeansText.text = $"豆 {seat.Beans}";
-                w.CountText.text = $"{seat.HandCount} 张";
-                w.StatusText.text = !seat.Online ? "离线托管" : (seat.Trusteeship ? "托管中" : (seat.Ready && _phase == TablePhase.PhaseWaiting ? "已准备" : ""));
+                UpdateSeatCountLabel(w, seat.HandCount);
+                w.StatusText.text = !seat.Online ? "离线托管"
+                    : (seat.Trusteeship ? "托管中" : (seat.OpenHand ? "明牌 ×2" : (seat.Ready && _phase == TablePhase.PhaseWaiting ? "已准备" : "")));
 
-                if (seat.SeatIndex == _mySeat)
+                if (seat.OpenHand && seat.OpenHandCards.Count > 0 && seat.SeatIndex != _mySeat)
+                {
+                    ShowOpenHandCards(w, seat.OpenHandCards);
+                }
+
+                if (!_isSpectator && seat.SeatIndex == _mySeat)
                 {
                     _myTrusteeship = seat.Trusteeship;
                     _myReady = seat.Ready;
+                    _myOpenHand = seat.OpenHand;
+                    _myBeans = seat.Beans;
                     if (_trusteeshipBtnText != null) _trusteeshipBtnText.text = _myTrusteeship ? "取消托管" : "托管";
                     if (_readyBtnText != null) _readyBtnText.text = _myReady ? "取消准备" : "准备";
                 }
@@ -515,6 +615,356 @@ namespace Doudizhu.Gameplay
             UpdateTurnRings();
             RefreshActionBars();
             RefreshCardCounter();
+        }
+
+        #endregion
+
+        #region Lobby HTTP Feature Modals
+
+        private DdzHttpClient CreateHttp()
+        {
+            SyncInputsToConfig();
+            return new DdzHttpClient(_session.httpBaseUrl);
+        }
+
+        private void RefreshLobbyProfile()
+        {
+            var http = CreateHttp();
+            StartCoroutine(http.GetProfile(_playerId, (prof, err) =>
+            {
+                if (prof != null)
+                {
+                    _myBeans = prof.Beans;
+                    _myGames = prof.Games;
+                    _myWins = prof.Wins;
+                    if (!string.IsNullOrEmpty(prof.CharacterId)) _characterId = prof.CharacterId;
+                    if (!string.IsNullOrEmpty(prof.CostumeId)) _costumeId = prof.CostumeId;
+                    _lobbyHeroRig?.SetActor(_characterId, _costumeId);
+                }
+                UpdateProfileBarText();
+            }));
+        }
+
+        private void UpdateProfileBarText()
+        {
+            if (_profileBarText != null)
+                _profileBarText.text = $"{_nickname}  |  欢乐豆：{_myBeans}  |  战绩：{_myWins}胜 / {_myGames}局";
+            if (_reliefBtn != null)
+                _reliefBtn.gameObject.SetActive(_myBeans < 1000);
+        }
+
+        private void TriggerDailySignIn()
+        {
+            _sfx.Play(DdzSfx.Click);
+            StartCoroutine(CreateHttp().ClaimSignIn(_playerId, (resp, err) =>
+            {
+                if (!string.IsNullOrEmpty(err) || resp == null) { ShowToast(err ?? "签到失败"); return; }
+                if (resp.Profile != null) { _myBeans = resp.Profile.Beans; UpdateProfileBarText(); }
+                if (resp.Ok)
+                {
+                    _sfx.Play(DdzSfx.Win);
+                    ShowToast($"第 {resp.Streak} 天道观签到成功！获得 +{resp.RewardBeans} 欢乐豆");
+                }
+                else ShowToast(resp.Err ?? "今日已签到");
+            }));
+        }
+
+        private void TriggerReliefBeans()
+        {
+            _sfx.Play(DdzSfx.Click);
+            StartCoroutine(CreateHttp().ClaimRelief(_playerId, (resp, err) =>
+            {
+                if (!string.IsNullOrEmpty(err) || resp == null) { ShowToast(err ?? "领取失败"); return; }
+                if (resp.Profile != null) { _myBeans = resp.Profile.Beans; UpdateProfileBarText(); }
+                if (resp.Ok)
+                {
+                    _sfx.Play(DdzSfx.Win);
+                    ShowToast($"已领取道观救济金 +{resp.GrantBeans} 豆（今日剩余 {resp.RemainingToday} 次）");
+                }
+                else ShowToast(resp.Err ?? "暂不满足救济条件");
+            }));
+        }
+
+        private void OpenTasksModal()
+        {
+            OpenFeatureModal("日常道观任务", "正在读取任务进度...");
+            StartCoroutine(CreateHttp().GetTasks(_playerId, (tasks, err) =>
+            {
+                ClearFeatureRows();
+                if (!string.IsNullOrEmpty(err) || tasks == null)
+                {
+                    _featureModalFooter.text = $"读取失败：{err}";
+                    return;
+                }
+                float y = 0.84f;
+                foreach (var t in tasks)
+                {
+                    string tid = t.TaskId;
+                    string status = t.Claimed ? "已领取" : (t.CanClaim ? $"领取 +{t.RewardBeans}豆" : $"{t.Progress}/{t.Target}");
+                    AddModalRow($"{t.Title}  （奖励 {t.RewardBeans} 豆）", status, t.CanClaim, () =>
+                    {
+                        StartCoroutine(CreateHttp().ClaimTask(_playerId, tid, (cr, cerr) =>
+                        {
+                            if (cr != null && cr.Ok)
+                            {
+                                _sfx.Play(DdzSfx.Win);
+                                if (cr.Profile != null) { _myBeans = cr.Profile.Beans; UpdateProfileBarText(); }
+                                ShowToast($"任务领奖 +{cr.RewardBeans} 欢乐豆！");
+                                OpenTasksModal();
+                            }
+                            else ShowToast(cr?.Err ?? cerr ?? "领取失败");
+                        }));
+                    }, y);
+                    y -= 0.19f;
+                }
+                _featureModalFooter.text = "每日零点刷新任务，完成联机对局与签到即可领取欢乐豆。";
+            }));
+        }
+
+        private void OpenShopWardrobeModal()
+        {
+            OpenFeatureModal("道观商城 & 角色装扮", "正在读取角色与 6 套道童装扮...");
+            StartCoroutine(CreateHttp().GetShop(_playerId, (items, err) =>
+            {
+                ClearFeatureRows();
+                float y = 0.88f;
+                // Quick 3-actor selector row
+                AddModalRow("切换基础角色：玉绿道童 / 桃花女修 / 葫芦长者", "切换下一位", true, () =>
+                {
+                    int idx = 0;
+                    for (int i = 0; i < Actors.Length; i++) if (Actors[i].Id == _characterId) idx = (i + 1) % Actors.Length;
+                    _characterId = Actors[idx].Id;
+                    if (_characterId != "daotong") _costumeId = "daotong_base";
+                    SaveCosmeticPrefs();
+                    _lobbyHeroRig.SetActor(_characterId, _costumeId);
+                    ShowToast($"已切换角色：{Actors[idx].Label}");
+                }, y);
+                y -= 0.13f;
+
+                if (items == null)
+                {
+                    _featureModalFooter.text = $"商城暂不可用：{err}";
+                    return;
+                }
+                foreach (var it in items)
+                {
+                    if (it.Kind != "costume") continue;
+                    var captured = it;
+                    string btnLabel = captured.Owned
+                        ? (_costumeId == captured.TargetId ? "已穿戴" : "穿戴")
+                        : $"购买 {captured.PriceBeans}豆";
+                    bool clickable = !captured.Owned || _costumeId != captured.TargetId;
+                    AddModalRow($"{captured.Name} — {captured.Description}", btnLabel, clickable, () =>
+                    {
+                        if (captured.Owned)
+                        {
+                            _characterId = "daotong";
+                            _costumeId = captured.TargetId;
+                            SaveCosmeticPrefs();
+                            _lobbyHeroRig.SetActor(_characterId, _costumeId);
+                            ShowToast($"已换上：{captured.Name}");
+                            OpenShopWardrobeModal();
+                        }
+                        else
+                        {
+                            StartCoroutine(CreateHttp().BuyShopItem(_playerId, captured.ItemId, (br, berr) =>
+                            {
+                                if (br != null && br.Ok)
+                                {
+                                    _sfx.Play(DdzSfx.Win);
+                                    _characterId = "daotong";
+                                    _costumeId = captured.TargetId;
+                                    if (br.Profile != null) { _myBeans = br.Profile.Beans; UpdateProfileBarText(); }
+                                    SaveCosmeticPrefs();
+                                    _lobbyHeroRig.SetActor(_characterId, _costumeId);
+                                    ShowToast($"购买并穿戴成功：{captured.Name}！");
+                                    OpenShopWardrobeModal();
+                                }
+                                else ShowToast(br?.Err ?? berr ?? "购买失败");
+                            }));
+                        }
+                    }, y);
+                    y -= 0.145f;
+                }
+                _featureModalFooter.text = $"当前欢乐豆：{_myBeans}（所有道童服装均带独立胜负姿势）";
+            }));
+        }
+
+        private void OpenPuzzlesModal()
+        {
+            OpenFeatureModal("道门残局挑战（5 关精选残局）", "正在读取残局关卡...");
+            StartCoroutine(CreateHttp().GetPuzzles(_playerId, (resp, err) =>
+            {
+                ClearFeatureRows();
+                if (!string.IsNullOrEmpty(err) || resp?.Puzzles == null)
+                {
+                    _featureModalFooter.text = $"读取残局失败：{err}";
+                    return;
+                }
+                float y = 0.86f;
+                foreach (var pz in resp.Puzzles)
+                {
+                    string pid = pz.PuzzleId;
+                    string tag = pz.Cleared ? "已通关 · 重玩" : $"挑战 (+{pz.RewardBeans}豆)";
+                    AddModalRow($"{pz.Title}（难度★×{pz.Difficulty}）— {pz.Description}", tag, true, () =>
+                    {
+                        SyncInputsToConfig();
+                        _session.StartPuzzleAndConnect(_playerId, _nickname, pid, _characterId, _costumeId);
+                    }, y);
+                    y -= 0.165f;
+                }
+                _featureModalFooter.text = "残局模式由服务端权威校验出牌，对手明牌守擂，首次通关自动发豆。";
+            }));
+        }
+
+        private void OpenActiveTablesModal()
+        {
+            OpenFeatureModal("在线实时牌桌 · 观战大厅", "正在扫描活跃联机牌桌...");
+            StartCoroutine(CreateHttp().GetActiveTables((tables, err) =>
+            {
+                ClearFeatureRows();
+                if (!string.IsNullOrEmpty(err) || tables == null)
+                {
+                    _featureModalFooter.text = $"读取失败：{err}";
+                    return;
+                }
+                if (tables.Count == 0)
+                {
+                    _featureModalFooter.text = "当前暂无进行中的牌桌，快去经典场或好友房开一桌吧！";
+                    return;
+                }
+                float y = 0.86f;
+                int shown = Math.Min(5, tables.Count);
+                for (int i = 0; i < shown; i++)
+                {
+                    var tbl = tables[i];
+                    ulong tid = tbl.TableId;
+                    string room = string.IsNullOrEmpty(tbl.RoomCode) ? $"桌 #{tbl.TableId}" : $"好友房 {tbl.RoomCode}";
+                    AddModalRow($"{room} | 底分 {tbl.BaseScore} | {tbl.PlayerCount}/3 人 | {tbl.Phase}", "实时观战", true, () =>
+                    {
+                        SyncInputsToConfig();
+                        _session.SpectateTableAndConnect(_playerId, _nickname, tid);
+                    }, y);
+                    y -= 0.165f;
+                }
+                _featureModalFooter.text = $"共 {tables.Count} 张在线牌桌（观战仅同步公开出牌与明牌，不泄露暗手牌）。";
+            }));
+        }
+
+        private void OpenLeaderboardModal()
+        {
+            OpenFeatureModal("仙榜排行（按欢乐豆实时排序）", "正在加载排行榜...");
+            StartCoroutine(CreateHttp().GetLeaderboard((entries, err) =>
+            {
+                ClearFeatureRows();
+                if (!string.IsNullOrEmpty(err) || entries == null || entries.Count == 0)
+                {
+                    _featureModalFooter.text = string.IsNullOrEmpty(err) ? "暂无上榜战绩，快去打一局！" : $"加载失败：{err}";
+                    return;
+                }
+                float y = 0.86f;
+                int count = Math.Min(5, entries.Count);
+                for (int i = 0; i < count; i++)
+                {
+                    var e = entries[i];
+                    AddModalRow($"第 {i + 1} 名  {e.Nickname}  |  {e.Beans} 欢乐豆  |  {e.Wins}胜 / {e.Games}局", e.PlayerId == _playerId ? "我" : "道友", false, null, y);
+                    y -= 0.165f;
+                }
+                _featureModalFooter.text = "服务端自动持久化战绩与榜单，重启不丢失。";
+            }));
+        }
+
+        private void OpenReplaysModal()
+        {
+            OpenFeatureModal("近期牌局战绩回放", "正在读取战绩记录...");
+            StartCoroutine(CreateHttp().GetReplays(5, (replays, err) =>
+            {
+                ClearFeatureRows();
+                if (!string.IsNullOrEmpty(err) || replays == null || replays.Count == 0)
+                {
+                    _featureModalFooter.text = string.IsNullOrEmpty(err) ? "暂无已结束牌局记录。" : $"加载失败：{err}";
+                    return;
+                }
+                float y = 0.86f;
+                foreach (var r in replays)
+                {
+                    string winSide = r.LandlordWon ? "地主胜" : "农民胜";
+                    string extra = (r.Spring ? " 春天" : "") + (r.AntiSpring ? " 反春" : "") + (r.BombCount + r.RocketCount > 0 ? $" 炸×{r.BombCount + r.RocketCount}" : "");
+                    AddModalRow($"桌 #{r.TableId} 第{r.RoundNo}局 · {winSide} · ×{r.FinalMultiplier}{extra}", $"{r.Seats.Count}人局", false, null, y);
+                    y -= 0.165f;
+                }
+                _featureModalFooter.text = "每局终局自动归档完整出牌流水至服务端持久化存储。";
+            }));
+        }
+
+        private void OpenSettingsModal()
+        {
+            OpenFeatureModal("系统设置 & 全平台偏好", "");
+            ClearFeatureRows();
+            AddModalRow("牌局音效（道家五声合成音效）", _sfx.muted ? "已静音（点此开启）" : "已开启（点此静音）", true, () =>
+            {
+                _sfx.muted = !_sfx.muted;
+                OpenSettingsModal();
+            }, 0.82f);
+            AddModalRow("庭院场景（日间庭院 / 月夜庭院）", _nightScene ? "当前：月夜庭院" : "当前：日间庭院", true, () =>
+            {
+                _nightScene = !_nightScene;
+                RefreshTableBackdrop();
+                OpenSettingsModal();
+            }, 0.62f);
+            AddModalRow("牌桌样式（玉绿牌桌 / 桃花牌桌）", _peachTable ? "当前：桃花牌桌" : "当前：玉绿牌桌", true, () =>
+            {
+                _peachTable = !_peachTable;
+                RefreshTableBackdrop();
+                OpenSettingsModal();
+            }, 0.42f);
+            AddModalRow("PC/手机传输协议（WebGL/微信固定走 WSS）", _session.preferWebSocketOnNative ? "当前：统一 WebSocket" : "当前：原生 TCP", true, () =>
+            {
+                _session.preferWebSocketOnNative = !_session.preferWebSocketOnNative;
+                OpenSettingsModal();
+            }, 0.22f);
+            _featureModalFooter.text = "微信小游戏与 WebGL 自动经 DdzWebSocket.jslib 走 443 WSS。";
+        }
+
+        private void OpenFeatureModal(string title, string footer)
+        {
+            _sfx.Play(DdzSfx.Click);
+            if (_featureModalTitle != null) _featureModalTitle.text = title;
+            if (_featureModalFooter != null) _featureModalFooter.text = footer;
+            ClearFeatureRows();
+            if (_featureModal != null) _featureModal.SetActive(true);
+        }
+
+        private void ClearFeatureRows()
+        {
+            if (_featureModalListRoot == null) return;
+            for (int i = _featureModalListRoot.childCount - 1; i >= 0; i--)
+                Destroy(_featureModalListRoot.GetChild(i).gameObject);
+        }
+
+        private void AddModalRow(string label, string btnText, bool interactable, Action onClick, float normY)
+        {
+            var row = CreatePanel(_featureModalListRoot, "Row", new Color(0.09f, 0.16f, 0.16f, 0.90f));
+            Place(row.GetComponent<RectTransform>(), new Vector2(0.5f, normY), new Vector2(960f, 64f), Vector2.zero);
+
+            var txt = CreateText(row.transform, "RowText", label, 20, TextAnchor.MiddleLeft, Color.white);
+            Place(txt.rectTransform, new Vector2(0.39f, 0.5f), new Vector2(690f, 52f), Vector2.zero);
+
+            var btn = CreateButton(row.transform, "RowBtn", btnText, 19, () =>
+            {
+                _sfx.Play(DdzSfx.Click);
+                onClick?.Invoke();
+            }, primary: interactable);
+            btn.interactable = interactable;
+            ApplySingleButtonSkin(btn, interactable);
+            Place(btn.GetComponent<RectTransform>(), new Vector2(0.87f, 0.5f), new Vector2(210f, 48f), Vector2.zero);
+        }
+
+        private void SaveCosmeticPrefs()
+        {
+            PlayerPrefs.SetString("ddz_char", _characterId);
+            PlayerPrefs.SetString("ddz_costume", _costumeId);
+            PlayerPrefs.Save();
         }
 
         #endregion
@@ -572,126 +1022,132 @@ namespace Doudizhu.Gameplay
             _lobbyLayer = CreatePanel(_safeRoot, "LobbyLayer", new Color(0.08f, 0.14f, 0.13f, 1f));
             _lobbyBg = _lobbyLayer.GetComponent<Image>();
 
-            // Brand logo top-center
+            // Top profile status strip
+            var topStrip = CreatePanel(_lobbyLayer.transform, "LobbyTopStrip", new Color(0.05f, 0.10f, 0.10f, 0.82f));
+            Place(topStrip.GetComponent<RectTransform>(), new Vector2(0.5f, 0.955f), new Vector2(1840f, 68f), Vector2.zero);
+            _profileBarText = CreateText(topStrip.transform, "ProfileBarText", "道友  |  欢乐豆：10000  |  战绩：0胜 / 0局", 22, TextAnchor.MiddleLeft, new Color(0.99f, 0.93f, 0.72f, 1f));
+            Place(_profileBarText.rectTransform, new Vector2(0.32f, 0.5f), new Vector2(880f, 44f), Vector2.zero);
+
+            _reliefBtn = CreateButton(topStrip.transform, "ReliefBtn", "领破产救济 (+2000豆)", 19, TriggerReliefBeans, primary: true);
+            Place(_reliefBtn.GetComponent<RectTransform>(), new Vector2(0.75f, 0.5f), new Vector2(230f, 46f), Vector2.zero);
+            _reliefBtn.gameObject.SetActive(false);
+
+            var refreshBtn = CreateButton(topStrip.transform, "RefreshProfile", "刷新资料", 19, RefreshLobbyProfile, primary: false);
+            Place(refreshBtn.GetComponent<RectTransform>(), new Vector2(0.92f, 0.5f), new Vector2(140f, 46f), Vector2.zero);
+
+            // Brand logo
             var logoGo = new GameObject("BrandLogo", typeof(RectTransform), typeof(Image));
             logoGo.transform.SetParent(_lobbyLayer.transform, false);
             _lobbyLogo = logoGo.GetComponent<Image>();
             _lobbyLogo.preserveAspect = true;
             _lobbyLogo.raycastTarget = false;
-            Place(_lobbyLogo.rectTransform, new Vector2(0.5f, 0.86f), new Vector2(560f, 210f), Vector2.zero);
+            Place(_lobbyLogo.rectTransform, new Vector2(0.24f, 0.78f), new Vector2(460f, 170f), Vector2.zero);
 
             // Hero showcase on left side
             var heroGo = new GameObject("LobbyHeroRig", typeof(RectTransform), typeof(DdzActorRig));
             heroGo.transform.SetParent(_lobbyLayer.transform, false);
-            Place(heroGo.GetComponent<RectTransform>(), new Vector2(0.22f, 0.44f), new Vector2(400f, 440f), Vector2.zero);
+            Place(heroGo.GetComponent<RectTransform>(), new Vector2(0.23f, 0.42f), new Vector2(390f, 420f), Vector2.zero);
             _lobbyHeroRig = heroGo.GetComponent<DdzActorRig>();
-            _lobbyHeroRig.Build(_art, _font, 380f);
+            _lobbyHeroRig.Build(_art, _font, 360f);
 
-            var wardrobeBtn = CreateButton(_lobbyLayer.transform, "WardrobeBtn", "角色装扮 (3角色/6服装)", 24, () =>
-            {
-                if (_wardrobeModal != null) _wardrobeModal.SetActive(true);
-            }, primary: false);
-            Place(wardrobeBtn.GetComponent<RectTransform>(), new Vector2(0.22f, 0.14f), new Vector2(310f, 64f), Vector2.zero);
+            // Right multiplayer card
+            var rightCard = CreatePanel(_lobbyLayer.transform, "LobbyRightPanel", new Color(0.06f, 0.12f, 0.12f, 0.86f));
+            Place(rightCard.GetComponent<RectTransform>(), new Vector2(0.68f, 0.53f), new Vector2(860f, 560f), Vector2.zero);
 
-            // Right side multiplayer match & friend room card
-            var rightCard = CreatePanel(_lobbyLayer.transform, "LobbyRightPanel", new Color(0.07f, 0.13f, 0.12f, 0.86f));
-            Place(rightCard.GetComponent<RectTransform>(), new Vector2(0.68f, 0.46f), new Vector2(780f, 620f), Vector2.zero);
-
-            var connTitle = CreateText(rightCard.transform, "ConnTitle", "全 5 端多人联机大厅（PC / Android / iOS / WebGL / 微信小游戏）", 24, TextAnchor.MiddleLeft, new Color(0.96f, 0.90f, 0.72f, 1f));
-            Place(connTitle.rectTransform, new Vector2(0.5f, 0.93f), new Vector2(720f, 40f), Vector2.zero);
+            var connTitle = CreateText(rightCard.transform, "ConnTitle", "全 5 端多人联机大厅（PC · Android · iOS · WebGL · 微信小游戏）", 23, TextAnchor.MiddleLeft, new Color(0.96f, 0.90f, 0.72f, 1f));
+            Place(connTitle.rectTransform, new Vector2(0.5f, 0.92f), new Vector2(790f, 40f), Vector2.zero);
 
             _nicknameInput = CreateInput(rightCard.transform, "NickInput", _nickname, "输入道友昵称");
-            Place(_nicknameInput.GetComponent<RectTransform>(), new Vector2(0.27f, 0.83f), new Vector2(320f, 50f), Vector2.zero);
+            Place(_nicknameInput.GetComponent<RectTransform>(), new Vector2(0.27f, 0.81f), new Vector2(360f, 48f), Vector2.zero);
 
             _serverUrlInput = CreateInput(rightCard.transform, "ServerInput", _session.httpBaseUrl, "服务端地址 http://127.0.0.1:18082");
-            Place(_serverUrlInput.GetComponent<RectTransform>(), new Vector2(0.72f, 0.83f), new Vector2(360f, 50f), Vector2.zero);
+            Place(_serverUrlInput.GetComponent<RectTransform>(), new Vector2(0.73f, 0.81f), new Vector2(380f, 48f), Vector2.zero);
 
             // 3 Classic/Ranked Tiers
             var t1 = CreateButton(rightCard.transform, "Tier1", "青云新手场\n底分 100 · 3人联机", 23, () => StartClassicMatch(1), primary: true);
-            Place(t1.GetComponent<RectTransform>(), new Vector2(0.19f, 0.62f), new Vector2(225f, 120f), Vector2.zero);
+            Place(t1.GetComponent<RectTransform>(), new Vector2(0.19f, 0.58f), new Vector2(248f, 128f), Vector2.zero);
 
             var t2 = CreateButton(rightCard.transform, "Tier2", "玉清进阶场\n底分 500 · 3人联机", 23, () => StartClassicMatch(2), primary: true);
-            Place(t2.GetComponent<RectTransform>(), new Vector2(0.50f, 0.62f), new Vector2(225f, 120f), Vector2.zero);
+            Place(t2.GetComponent<RectTransform>(), new Vector2(0.50f, 0.58f), new Vector2(248f, 128f), Vector2.zero);
 
             var t3 = CreateButton(rightCard.transform, "Tier3", "紫霄排位场\n底分 2000 · 排位", 23, () => StartClassicMatch(3), primary: true);
-            Place(t3.GetComponent<RectTransform>(), new Vector2(0.81f, 0.62f), new Vector2(225f, 120f), Vector2.zero);
+            Place(t3.GetComponent<RectTransform>(), new Vector2(0.81f, 0.58f), new Vector2(248f, 128f), Vector2.zero);
 
             // Friend Room row
-            var createFriend = CreateButton(rightCard.transform, "CreateFriend", "创建好友房", 23, StartCreateFriendRoom, primary: false);
-            Place(createFriend.GetComponent<RectTransform>(), new Vector2(0.20f, 0.38f), new Vector2(210f, 64f), Vector2.zero);
+            var createFriend = CreateButton(rightCard.transform, "CreateFriend", "创建好友房", 22, StartCreateFriendRoom, primary: false);
+            Place(createFriend.GetComponent<RectTransform>(), new Vector2(0.19f, 0.31f), new Vector2(225f, 64f), Vector2.zero);
 
             _roomCodeInput = CreateInput(rightCard.transform, "RoomCodeInput", "", "输入6位房号");
-            Place(_roomCodeInput.GetComponent<RectTransform>(), new Vector2(0.51f, 0.38f), new Vector2(220f, 56f), Vector2.zero);
+            Place(_roomCodeInput.GetComponent<RectTransform>(), new Vector2(0.50f, 0.31f), new Vector2(235f, 56f), Vector2.zero);
 
-            var joinFriend = CreateButton(rightCard.transform, "JoinFriend", "加入好友房", 23, StartJoinFriendRoom, primary: false);
-            Place(joinFriend.GetComponent<RectTransform>(), new Vector2(0.81f, 0.38f), new Vector2(210f, 64f), Vector2.zero);
+            var joinFriend = CreateButton(rightCard.transform, "JoinFriend", "加入好友房", 22, StartJoinFriendRoom, primary: false);
+            Place(joinFriend.GetComponent<RectTransform>(), new Vector2(0.81f, 0.31f), new Vector2(225f, 64f), Vector2.zero);
 
-            // Theme toggles
-            var sceneToggle = CreateButton(rightCard.transform, "SceneToggle", "切换日间 / 月夜庭院", 21, () =>
+            _lobbyStatusText = CreateText(rightCard.transform, "LobbyStatus", "三位道友，一桌好牌。点击场次即可跨端实时联机。", 20, TextAnchor.MiddleCenter, new Color(0.82f, 0.94f, 0.88f, 1f));
+            Place(_lobbyStatusText.rectTransform, new Vector2(0.5f, 0.11f), new Vector2(780f, 44f), Vector2.zero);
+
+            // Bottom Daoist Feature Dock (7 real modules with atlas icons!)
+            var dock = CreatePanel(_lobbyLayer.transform, "LobbyDock", new Color(0.05f, 0.10f, 0.10f, 0.86f));
+            Place(dock.GetComponent<RectTransform>(), new Vector2(0.5f, 0.10f), new Vector2(1800f, 112f), Vector2.zero);
+            (string Icon, string Label, Action Click)[] dockItems =
             {
-                _nightScene = !_nightScene;
-                RefreshTableBackdrop();
-                ShowToast(_nightScene ? "已切换：月夜庭院" : "已切换：日间庭院");
-            }, primary: false);
-            Place(sceneToggle.GetComponent<RectTransform>(), new Vector2(0.30f, 0.21f), new Vector2(300f, 54f), Vector2.zero);
-
-            var tableToggle = CreateButton(rightCard.transform, "TableToggle", "切换玉绿 / 桃花牌桌", 21, () =>
+                ("signin", "每日签到", TriggerDailySignIn),
+                ("task", "日常任务", OpenTasksModal),
+                ("shop", "商城装扮", OpenShopWardrobeModal),
+                ("puzzle", "残局挑战", OpenPuzzlesModal),
+                ("classic", "在线观战", OpenActiveTablesModal),
+                ("rank", "仙榜排行", OpenLeaderboardModal),
+                ("replay", "战绩回放", OpenReplaysModal),
+                ("settings", "系统设置", OpenSettingsModal)
+            };
+            for (int i = 0; i < dockItems.Length; i++)
             {
-                _peachTable = !_peachTable;
-                RefreshTableBackdrop();
-                ShowToast(_peachTable ? "已切换：桃花牌桌" : "已切换：玉绿牌桌");
-            }, primary: false);
-            Place(tableToggle.GetComponent<RectTransform>(), new Vector2(0.71f, 0.21f), new Vector2(300f, 54f), Vector2.zero);
+                var d = dockItems[i];
+                float nx = 0.075f + i * 0.121f;
+                var btn = CreateButton(dock.transform, $"Dock_{d.Icon}", d.Label, 18, d.Click, primary: false);
+                Place(btn.GetComponent<RectTransform>(), new Vector2(nx, 0.5f), new Vector2(204f, 84f), Vector2.zero);
+                var lbl = btn.GetComponentInChildren<Text>();
+                if (lbl != null)
+                {
+                    lbl.rectTransform.anchorMin = new Vector2(0.32f, 0f);
+                    lbl.rectTransform.anchorMax = new Vector2(0.96f, 1f);
+                }
+                var icGo = new GameObject($"Icon_{d.Icon}", typeof(RectTransform), typeof(Image));
+                icGo.transform.SetParent(btn.transform, false);
+                var icRt = icGo.GetComponent<RectTransform>();
+                Place(icRt, new Vector2(0.19f, 0.5f), new Vector2(52f, 52f), Vector2.zero);
+                var icImg = icGo.GetComponent<Image>();
+                icImg.preserveAspect = true;
+                icImg.raycastTarget = false;
+                _dockIcons[d.Icon] = icImg;
+            }
 
-            _lobbyStatusText = CreateText(rightCard.transform, "LobbyStatus", "三位道友，一桌好牌。点击场次进入实时多人联机。", 20, TextAnchor.MiddleCenter, new Color(0.82f, 0.94f, 0.88f, 1f));
-            Place(_lobbyStatusText.rectTransform, new Vector2(0.5f, 0.08f), new Vector2(720f, 44f), Vector2.zero);
-
-            BuildWardrobeModal();
+            BuildFeatureModal();
         }
 
-        private void BuildWardrobeModal()
+        private void BuildFeatureModal()
         {
-            _wardrobeModal = CreatePanel(_lobbyLayer.transform, "WardrobeModal", new Color(0.03f, 0.07f, 0.07f, 0.92f));
-            Place(_wardrobeModal.GetComponent<RectTransform>(), new Vector2(0.5f, 0.5f), new Vector2(920f, 560f), Vector2.zero);
+            _featureModal = CreatePanel(_lobbyLayer.transform, "FeatureModal", new Color(0.03f, 0.08f, 0.08f, 0.94f));
+            Place(_featureModal.GetComponent<RectTransform>(), new Vector2(0.5f, 0.52f), new Vector2(1060f, 680f), Vector2.zero);
 
-            var title = CreateText(_wardrobeModal.transform, "Title", "角色与道家装扮（3 位原创角色 · 6 套道童衣裳）", 28, TextAnchor.MiddleCenter, new Color(0.98f, 0.92f, 0.72f, 1f));
-            Place(title.rectTransform, new Vector2(0.5f, 0.90f), new Vector2(840f, 50f), Vector2.zero);
+            _featureModalTitle = CreateText(_featureModal.transform, "ModalTitle", "功能面板", 32, TextAnchor.MiddleCenter, new Color(0.98f, 0.92f, 0.72f, 1f));
+            Place(_featureModalTitle.rectTransform, new Vector2(0.5f, 0.93f), new Vector2(920f, 54f), Vector2.zero);
 
-            for (int i = 0; i < Actors.Length; i++)
+            var listGo = new GameObject("ListRoot", typeof(RectTransform));
+            listGo.transform.SetParent(_featureModal.transform, false);
+            _featureModalListRoot = listGo.GetComponent<RectTransform>();
+            Place(_featureModalListRoot, new Vector2(0.5f, 0.51f), new Vector2(980f, 470f), Vector2.zero);
+
+            _featureModalFooter = CreateText(_featureModal.transform, "ModalFooter", "", 19, TextAnchor.MiddleCenter, new Color(0.80f, 0.92f, 0.86f, 1f));
+            Place(_featureModalFooter.rectTransform, new Vector2(0.5f, 0.14f), new Vector2(960f, 38f), Vector2.zero);
+
+            var closeBtn = CreateButton(_featureModal.transform, "CloseModal", "关闭", 22, () =>
             {
-                string aid = Actors[i].Id;
-                string alabel = Actors[i].Label;
-                var btn = CreateButton(_wardrobeModal.transform, $"Actor_{aid}", alabel, 22, () =>
-                {
-                    _characterId = aid;
-                    _lobbyHeroRig.SetActor(_characterId, _costumeId);
-                    _wardrobeHintText.text = $"当前角色：{alabel} · 装扮：{_costumeId}";
-                }, primary: true);
-                Place(btn.GetComponent<RectTransform>(), new Vector2(0.22f + i * 0.28f, 0.72f), new Vector2(220f, 64f), Vector2.zero);
-            }
-
-            for (int i = 0; i < Costumes.Length; i++)
-            {
-                string cid = Costumes[i].Id;
-                string clabel = Costumes[i].Label;
-                int row = i / 3;
-                int col = i % 3;
-                var btn = CreateButton(_wardrobeModal.transform, $"Costume_{cid}", clabel, 20, () =>
-                {
-                    _characterId = "daotong";
-                    _costumeId = cid;
-                    _lobbyHeroRig.SetActor(_characterId, _costumeId);
-                    _wardrobeHintText.text = $"当前角色：玉绿道童 · 装扮：{clabel}";
-                }, primary: false);
-                Place(btn.GetComponent<RectTransform>(), new Vector2(0.22f + col * 0.28f, 0.50f - row * 0.16f), new Vector2(220f, 58f), Vector2.zero);
-            }
-
-            _wardrobeHintText = CreateText(_wardrobeModal.transform, "Hint", "当前角色：玉绿道童 · 装扮：青云衣", 21, TextAnchor.MiddleCenter, Color.white);
-            Place(_wardrobeHintText.rectTransform, new Vector2(0.5f, 0.21f), new Vector2(780f, 40f), Vector2.zero);
-
-            var closeBtn = CreateButton(_wardrobeModal.transform, "CloseWardrobe", "确认并返回大厅", 22, () => _wardrobeModal.SetActive(false), primary: true);
-            Place(closeBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0.09f), new Vector2(260f, 58f), Vector2.zero);
-            _wardrobeModal.SetActive(false);
+                _sfx.Play(DdzSfx.Click);
+                _featureModal.SetActive(false);
+            }, primary: false);
+            Place(closeBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0.06f), new Vector2(210f, 52f), Vector2.zero);
+            _featureModal.SetActive(false);
         }
 
         private void BuildTableLayer()
@@ -707,18 +1163,19 @@ namespace Doudizhu.Gameplay
             Place(_tableSurfaceImg.rectTransform, new Vector2(0.5f, 0.48f), new Vector2(1660f, 820f), Vector2.zero);
 
             // Top HUD bar
-            var topBar = CreatePanel(_tableLayer.transform, "TopHud", new Color(0.05f, 0.10f, 0.10f, 0.80f));
+            var topBar = CreatePanel(_tableLayer.transform, "TopHud", new Color(0.05f, 0.10f, 0.10f, 0.82f));
             Place(topBar.GetComponent<RectTransform>(), new Vector2(0.5f, 0.95f), new Vector2(1840f, 92f), Vector2.zero);
 
             var backBtn = CreateButton(topBar.transform, "BackLobby", "返回大厅", 20, () =>
             {
+                _sfx.Play(DdzSfx.Click);
                 _session.SendLeaveTable();
                 _session.Disconnect(notify: false);
                 ShowLayer(loading: false, lobby: true, table: false);
+                RefreshLobbyProfile();
             }, primary: false);
             Place(backBtn.GetComponent<RectTransform>(), new Vector2(0.06f, 0.5f), new Vector2(140f, 52f), Vector2.zero);
 
-            // 3 Bottom cards display
             for (int i = 0; i < 3; i++)
             {
                 var cGo = new GameObject($"BottomCard_{i}", typeof(RectTransform), typeof(Image));
@@ -728,31 +1185,57 @@ namespace Doudizhu.Gameplay
                 Place(_bottomCardImgs[i].rectTransform, new Vector2(0.46f + i * 0.04f, 0.5f), new Vector2(56f, 78f), Vector2.zero);
             }
 
-            _tableMetaText = CreateText(topBar.transform, "Meta", "桌号 #--  |  底分 100  |  倍数 ×1", 22, TextAnchor.MiddleLeft, new Color(0.97f, 0.90f, 0.72f, 1f));
-            Place(_tableMetaText.rectTransform, new Vector2(0.24f, 0.5f), new Vector2(420f, 44f), Vector2.zero);
+            _tableMetaText = CreateText(topBar.transform, "Meta", "桌号 #--  |  底分 100  |  倍数 ×1", 21, TextAnchor.MiddleLeft, new Color(0.97f, 0.90f, 0.72f, 1f));
+            Place(_tableMetaText.rectTransform, new Vector2(0.24f, 0.5f), new Vector2(440f, 44f), Vector2.zero);
 
-            var trustBtn = CreateButton(topBar.transform, "Trusteeship", "托管", 20, () => _session.SendTrusteeship(!_myTrusteeship), primary: false);
+            _openHandBtn = CreateButton(topBar.transform, "OpenHandBtn", "明牌 ×2", 20, () =>
+            {
+                _sfx.Play(DdzSfx.Click);
+                _session.SendOpenHand();
+            }, primary: true);
+            Place(_openHandBtn.GetComponent<RectTransform>(), new Vector2(0.67f, 0.5f), new Vector2(130f, 52f), Vector2.zero);
+
+            var trustBtn = CreateButton(topBar.transform, "Trusteeship", "托管", 20, () =>
+            {
+                _sfx.Play(DdzSfx.Click);
+                _session.SendTrusteeship(!_myTrusteeship);
+            }, primary: false);
             _trusteeshipBtnText = trustBtn.GetComponentInChildren<Text>();
             Place(trustBtn.GetComponent<RectTransform>(), new Vector2(0.76f, 0.5f), new Vector2(130f, 52f), Vector2.zero);
 
             var themeBtn = CreateButton(topBar.transform, "ThemeSwap", "日夜/牌桌", 20, () =>
             {
+                _sfx.Play(DdzSfx.Click);
                 _nightScene = !_nightScene;
                 _peachTable = !_peachTable;
                 RefreshTableBackdrop();
             }, primary: false);
-            Place(themeBtn.GetComponent<RectTransform>(), new Vector2(0.85f, 0.5f), new Vector2(140f, 52f), Vector2.zero);
+            Place(themeBtn.GetComponent<RectTransform>(), new Vector2(0.85f, 0.5f), new Vector2(138f, 52f), Vector2.zero);
+
+            var muteBtn = CreateButton(topBar.transform, "MuteBtn", "音效", 19, () =>
+            {
+                _sfx.muted = !_sfx.muted;
+                ShowToast(_sfx.muted ? "已静音" : "已开启音效");
+            }, primary: false);
+            Place(muteBtn.GetComponent<RectTransform>(), new Vector2(0.94f, 0.5f), new Vector2(105f, 52f), Vector2.zero);
 
             // Live Card Counter Strip (记牌器)
             var counterBg = CreatePanel(_tableLayer.transform, "CardCounterStrip", new Color(0.06f, 0.12f, 0.11f, 0.78f));
-            Place(counterBg.GetComponent<RectTransform>(), new Vector2(0.5f, 0.875f), new Vector2(1120f, 40f), Vector2.zero);
-            _counterStripText = CreateText(counterBg.transform, "CounterText", "记牌器：大王1 小王1 2:4 A:4 K:4 Q:4 J:4 10:4 9:4 8:4 7:4 6:4 5:4 4:4 3:4", 18, TextAnchor.MiddleCenter, new Color(0.84f, 0.95f, 0.88f, 1f));
+            Place(counterBg.GetComponent<RectTransform>(), new Vector2(0.5f, 0.875f), new Vector2(1140f, 40f), Vector2.zero);
+            _counterStripText = CreateText(counterBg.transform, "CounterText", "记牌器", 18, TextAnchor.MiddleCenter, new Color(0.84f, 0.95f, 0.88f, 1f));
             Stretch(_counterStripText.rectTransform);
 
-            // Build 3 Seat Widgets: 0=Me(bottom-left), 1=Right(下家), 2=Left(上家)
-            _seatWidgets[0] = BuildSeatWidget("Seat_Me", new Vector2(0.11f, 0.30f), new Vector2(0.50f, 0.43f));
-            _seatWidgets[1] = BuildSeatWidget("Seat_Right", new Vector2(0.89f, 0.64f), new Vector2(0.67f, 0.62f));
-            _seatWidgets[2] = BuildSeatWidget("Seat_Left", new Vector2(0.11f, 0.64f), new Vector2(0.33f, 0.62f));
+            // Spectator banner
+            _spectatorBanner = CreatePanel(_tableLayer.transform, "SpectatorBanner", new Color(0.12f, 0.25f, 0.30f, 0.88f));
+            Place(_spectatorBanner.GetComponent<RectTransform>(), new Vector2(0.5f, 0.12f), new Vector2(540f, 54f), Vector2.zero);
+            var spTxt = CreateText(_spectatorBanner.transform, "Text", "观战模式 · 实时同步三家公开出牌与明牌", 22, TextAnchor.MiddleCenter, Color.white);
+            Stretch(spTxt.rectTransform);
+            _spectatorBanner.SetActive(false);
+
+            // 3 Seat Widgets
+            _seatWidgets[0] = BuildSeatWidget("Seat_Me", new Vector2(0.11f, 0.30f), new Vector2(0.50f, 0.43f), new Vector2(0.50f, 0.28f));
+            _seatWidgets[1] = BuildSeatWidget("Seat_Right", new Vector2(0.89f, 0.64f), new Vector2(0.67f, 0.62f), new Vector2(0.76f, 0.78f));
+            _seatWidgets[2] = BuildSeatWidget("Seat_Left", new Vector2(0.11f, 0.64f), new Vector2(0.33f, 0.62f), new Vector2(0.24f, 0.78f));
 
             // Hand card fan container
             var handGo = new GameObject("HandContainer", typeof(RectTransform));
@@ -763,17 +1246,39 @@ namespace Doudizhu.Gameplay
             BuildActionBars();
             BuildQuickChatBar();
 
-            // Center FX overlay
+            // Center FX & Splash Badge overlay
             var fxGo = new GameObject("FxOverlay", typeof(RectTransform), typeof(DdzFxPlayer));
             fxGo.transform.SetParent(_tableLayer.transform, false);
             Stretch(fxGo.GetComponent<RectTransform>());
             _fxPlayer = fxGo.GetComponent<DdzFxPlayer>();
             _fxPlayer.Bind(_art);
 
+            var splashGo = new GameObject("SplashBadge", typeof(RectTransform), typeof(Image));
+            splashGo.transform.SetParent(_tableLayer.transform, false);
+            _splashBadgeImg = splashGo.GetComponent<Image>();
+            _splashBadgeImg.preserveAspect = true;
+            _splashBadgeImg.raycastTarget = false;
+            _splashBadgeImg.enabled = false;
+            Place(_splashBadgeImg.rectTransform, new Vector2(0.5f, 0.56f), new Vector2(440f, 210f), Vector2.zero);
+
+            // Reconnect Banner
+            _reconnectBanner = CreatePanel(_tableLayer.transform, "ReconnectBanner", new Color(0.22f, 0.08f, 0.08f, 0.92f));
+            Place(_reconnectBanner.GetComponent<RectTransform>(), new Vector2(0.5f, 0.55f), new Vector2(560f, 130f), Vector2.zero);
+            var recTxt = CreateText(_reconnectBanner.transform, "RecTxt", "网络已断开，点击立即恢复牌桌座位与手牌", 22, TextAnchor.MiddleCenter, Color.white);
+            Place(recTxt.rectTransform, new Vector2(0.5f, 0.72f), new Vector2(520f, 40f), Vector2.zero);
+            var recBtn = CreateButton(_reconnectBanner.transform, "RecBtn", "立即断线重连", 22, () =>
+            {
+                _sfx.Play(DdzSfx.Click);
+                _reconnectBanner.SetActive(false);
+                _session.ReconnectLastTable();
+            }, primary: true);
+            Place(recBtn.GetComponent<RectTransform>(), new Vector2(0.5f, 0.28f), new Vector2(230f, 52f), Vector2.zero);
+            _reconnectBanner.SetActive(false);
+
             BuildSettleModal();
         }
 
-        private SeatWidget BuildSeatWidget(string name, Vector2 anchorPos, Vector2 playedZonePos)
+        private SeatWidget BuildSeatWidget(string name, Vector2 anchorPos, Vector2 playedZonePos, Vector2 openHandPos)
         {
             var w = new SeatWidget();
             w.Root = new GameObject(name, typeof(RectTransform));
@@ -787,19 +1292,31 @@ namespace Doudizhu.Gameplay
             w.Rig.Build(_art, _font, 195f);
 
             var plate = CreatePanel(w.Root.transform, "InfoPlate", new Color(0.05f, 0.11f, 0.10f, 0.85f));
-            Place(plate.GetComponent<RectTransform>(), new Vector2(0.5f, 0.16f), new Vector2(220f, 92f), Vector2.zero);
+            Place(plate.GetComponent<RectTransform>(), new Vector2(0.5f, 0.16f), new Vector2(226f, 92f), Vector2.zero);
 
             w.NameText = CreateText(plate.transform, "Name", "道友", 20, TextAnchor.MiddleCenter, Color.white);
-            Place(w.NameText.rectTransform, new Vector2(0.5f, 0.78f), new Vector2(205f, 28f), Vector2.zero);
+            Place(w.NameText.rectTransform, new Vector2(0.5f, 0.78f), new Vector2(210f, 28f), Vector2.zero);
 
-            w.BeansText = CreateText(plate.transform, "Beans", "豆 10000", 18, TextAnchor.MiddleLeft, new Color(0.98f, 0.86f, 0.45f, 1f));
-            Place(w.BeansText.rectTransform, new Vector2(0.36f, 0.44f), new Vector2(130f, 26f), Vector2.zero);
+            w.BeansText = CreateText(plate.transform, "Beans", "豆 10000", 17, TextAnchor.MiddleLeft, new Color(0.98f, 0.86f, 0.45f, 1f));
+            Place(w.BeansText.rectTransform, new Vector2(0.32f, 0.44f), new Vector2(124f, 26f), Vector2.zero);
 
-            w.CountText = CreateText(plate.transform, "Count", "17 张", 18, TextAnchor.MiddleRight, new Color(0.68f, 0.96f, 0.84f, 1f));
-            Place(w.CountText.rectTransform, new Vector2(0.76f, 0.44f), new Vector2(90f, 26f), Vector2.zero);
+            var backGo = new GameObject("CardBackIcon", typeof(RectTransform), typeof(Image));
+            backGo.transform.SetParent(plate.transform, false);
+            w.CardBackIcon = backGo.GetComponent<Image>();
+            w.CardBackIcon.preserveAspect = true;
+            w.CardBackIcon.raycastTarget = false;
+            Place(w.CardBackIcon.rectTransform, new Vector2(0.64f, 0.44f), new Vector2(22f, 30f), Vector2.zero);
+
+            w.CountText = CreateText(plate.transform, "Count", "17 张", 17, TextAnchor.MiddleRight, new Color(0.68f, 0.96f, 0.84f, 1f));
+            Place(w.CountText.rectTransform, new Vector2(0.84f, 0.44f), new Vector2(66f, 26f), Vector2.zero);
 
             w.StatusText = CreateText(plate.transform, "Status", "", 16, TextAnchor.MiddleCenter, new Color(0.95f, 0.75f, 0.45f, 1f));
-            Place(w.StatusText.rectTransform, new Vector2(0.5f, 0.14f), new Vector2(200f, 24f), Vector2.zero);
+            Place(w.StatusText.rectTransform, new Vector2(0.5f, 0.14f), new Vector2(204f, 24f), Vector2.zero);
+
+            var ohz = new GameObject($"{name}_OpenHandZone", typeof(RectTransform));
+            ohz.transform.SetParent(_tableLayer.transform, false);
+            w.OpenHandZone = ohz.GetComponent<RectTransform>();
+            Place(w.OpenHandZone, openHandPos, new Vector2(460f, 82f), Vector2.zero);
 
             var pz = new GameObject($"{name}_PlayedZone", typeof(RectTransform));
             pz.transform.SetParent(_tableLayer.transform, false);
@@ -814,21 +1331,27 @@ namespace Doudizhu.Gameplay
 
         private void BuildActionBars()
         {
-            // Waiting Bar
-            _waitingBar = CreatePanel(_tableLayer.transform, "WaitingBar", new Color(0.05f, 0.11f, 0.10f, 0.82f));
+            _waitingBar = CreatePanel(_tableLayer.transform, "WaitingBar", new Color(0.05f, 0.11f, 0.10f, 0.84f));
             Place(_waitingBar.GetComponent<RectTransform>(), new Vector2(0.5f, 0.40f), new Vector2(680f, 140f), Vector2.zero);
 
             _waitingStatusText = CreateText(_waitingBar.transform, "WaitStatus", "等待三位道友入座 (1/3)", 24, TextAnchor.MiddleCenter, Color.white);
             Place(_waitingStatusText.rectTransform, new Vector2(0.5f, 0.74f), new Vector2(640f, 40f), Vector2.zero);
 
-            var readyBtn = CreateButton(_waitingBar.transform, "ReadyBtn", "取消准备", 22, () => _session.SendReady(!_myReady), primary: false);
+            var readyBtn = CreateButton(_waitingBar.transform, "ReadyBtn", "取消准备", 22, () =>
+            {
+                _sfx.Play(DdzSfx.Click);
+                _session.SendReady(!_myReady);
+            }, primary: false);
             _readyBtnText = readyBtn.GetComponentInChildren<Text>();
             Place(readyBtn.GetComponent<RectTransform>(), new Vector2(0.30f, 0.28f), new Vector2(210f, 56f), Vector2.zero);
 
-            var fillBtn = CreateButton(_waitingBar.transform, "FillBotsBtn", "一键补位开桌", 22, () => _session.SendFillBots(), primary: true);
+            var fillBtn = CreateButton(_waitingBar.transform, "FillBotsBtn", "一键补位开桌", 22, () =>
+            {
+                _sfx.Play(DdzSfx.Click);
+                _session.SendFillBots();
+            }, primary: true);
             Place(fillBtn.GetComponent<RectTransform>(), new Vector2(0.70f, 0.28f), new Vector2(230f, 56f), Vector2.zero);
 
-            // Bid Bar
             _bidBar = new GameObject("BidBar", typeof(RectTransform));
             _bidBar.transform.SetParent(_tableLayer.transform, false);
             Place(_bidBar.GetComponent<RectTransform>(), new Vector2(0.5f, 0.31f), new Vector2(780f, 76f), Vector2.zero);
@@ -840,7 +1363,6 @@ namespace Doudizhu.Gameplay
                 Place(_bidButtons[s].GetComponent<RectTransform>(), new Vector2(0.14f + s * 0.24f, 0.5f), new Vector2(165f, 64f), Vector2.zero);
             }
 
-            // Double Bar
             _doubleBar = new GameObject("DoubleBar", typeof(RectTransform));
             _doubleBar.transform.SetParent(_tableLayer.transform, false);
             Place(_doubleBar.GetComponent<RectTransform>(), new Vector2(0.5f, 0.31f), new Vector2(720f, 76f), Vector2.zero);
@@ -851,7 +1373,6 @@ namespace Doudizhu.Gameplay
             var d4 = CreateButton(_doubleBar.transform, "Double4", "超级加倍 ×4", 23, () => _session.SendDouble(DoubleChoice.DoubleSuperX4), primary: true);
             Place(d4.GetComponent<RectTransform>(), new Vector2(0.82f, 0.5f), new Vector2(210f, 64f), Vector2.zero);
 
-            // Play Bar
             _playBar = new GameObject("PlayBar", typeof(RectTransform));
             _playBar.transform.SetParent(_tableLayer.transform, false);
             Place(_playBar.GetComponent<RectTransform>(), new Vector2(0.5f, 0.32f), new Vector2(760f, 106f), Vector2.zero);
@@ -866,7 +1387,11 @@ namespace Doudizhu.Gameplay
             }, primary: false);
             Place(_passBtn.GetComponent<RectTransform>(), new Vector2(0.20f, 0.32f), new Vector2(180f, 62f), Vector2.zero);
 
-            _hintBtn = CreateButton(_playBar.transform, "HintBtn", "提示", 24, ApplyNextHint, primary: false);
+            _hintBtn = CreateButton(_playBar.transform, "HintBtn", "提示", 24, () =>
+            {
+                _sfx.Play(DdzSfx.CardSelect);
+                ApplyNextHint();
+            }, primary: false);
             Place(_hintBtn.GetComponent<RectTransform>(), new Vector2(0.50f, 0.32f), new Vector2(180f, 62f), Vector2.zero);
 
             _playBtn = CreateButton(_playBar.transform, "PlayBtn", "出牌", 24, SubmitSelectedCards, primary: true);
@@ -889,7 +1414,7 @@ namespace Doudizhu.Gameplay
 
         private void BuildSettleModal()
         {
-            _settleModal = CreatePanel(_tableLayer.transform, "SettleModal", new Color(0.04f, 0.09f, 0.09f, 0.92f));
+            _settleModal = CreatePanel(_tableLayer.transform, "SettleModal", new Color(0.04f, 0.09f, 0.09f, 0.93f));
             Place(_settleModal.GetComponent<RectTransform>(), new Vector2(0.5f, 0.52f), new Vector2(780f, 480f), Vector2.zero);
 
             _settleTitleText = CreateText(_settleModal.transform, "SettleTitle", "对局结算", 40, TextAnchor.MiddleCenter, new Color(0.99f, 0.89f, 0.55f, 1f));
@@ -900,17 +1425,23 @@ namespace Doudizhu.Gameplay
 
             var againBtn = CreateButton(_settleModal.transform, "PlayAgain", "再来一局", 24, () =>
             {
+                _sfx.Play(DdzSfx.Click);
                 _settleModal.SetActive(false);
-                _session.SendReady(true);
+                if (!string.IsNullOrEmpty(_activePuzzleId))
+                    _session.StartPuzzleAndConnect(_playerId, _nickname, _activePuzzleId, _characterId, _costumeId);
+                else
+                    _session.SendReady(true);
             }, primary: true);
             Place(againBtn.GetComponent<RectTransform>(), new Vector2(0.32f, 0.13f), new Vector2(220f, 60f), Vector2.zero);
 
             var exitBtn = CreateButton(_settleModal.transform, "ExitToLobby", "返回大厅", 24, () =>
             {
+                _sfx.Play(DdzSfx.Click);
                 _settleModal.SetActive(false);
                 _session.SendLeaveTable();
                 _session.Disconnect(notify: false);
                 ShowLayer(loading: false, lobby: true, table: false);
+                RefreshLobbyProfile();
             }, primary: false);
             Place(exitBtn.GetComponent<RectTransform>(), new Vector2(0.68f, 0.13f), new Vector2(220f, 60f), Vector2.zero);
 
@@ -920,7 +1451,7 @@ namespace Doudizhu.Gameplay
         private void BuildToastBanner()
         {
             var go = CreatePanel(_safeRoot, "ToastBanner", new Color(0.05f, 0.11f, 0.10f, 0.90f));
-            Place(go.GetComponent<RectTransform>(), new Vector2(0.5f, 0.78f), new Vector2(760f, 52f), Vector2.zero);
+            Place(go.GetComponent<RectTransform>(), new Vector2(0.5f, 0.78f), new Vector2(780f, 52f), Vector2.zero);
             _bannerToastText = CreateText(go.transform, "ToastText", "", 22, TextAnchor.MiddleCenter, new Color(0.99f, 0.92f, 0.70f, 1f));
             Stretch(_bannerToastText.rectTransform);
             go.SetActive(false);
@@ -938,27 +1469,54 @@ namespace Doudizhu.Gameplay
                 var sp = _art.GetCachedStandaloneSprite(logoPath);
                 if (sp != null && _lobbyLogo != null) _lobbyLogo.sprite = sp;
             }
+            foreach (var kv in _dockIcons)
+            {
+                Sprite sp = _art.GetAtlasSprite(kv.Key);
+                if (sp != null && kv.Value != null) { kv.Value.sprite = sp; kv.Value.color = Color.white; }
+            }
+            Sprite backJade = _art.GetAtlasSprite("ui.cards-source.back-jade.png");
+            for (int i = 0; i < 3; i++)
+            {
+                if (_seatWidgets[i]?.CardBackIcon != null && backJade != null)
+                    _seatWidgets[i].CardBackIcon.sprite = backJade;
+            }
+
             _lobbyHeroRig?.SetActor(_characterId, _costumeId);
             RefreshTableBackdrop();
             RefreshBottomCards(null);
 
-            // Skin all buttons with Daoist atlas controls if loaded
-            Sprite pri = _art.GetAtlasSprite("ui.controls.primary-normal.png");
-            Sprite sec = _art.GetAtlasSprite("ui.controls.secondary-normal.png");
             foreach (var btn in GetComponentsInChildren<Button>(includeInactive: true))
             {
-                var img = btn.GetComponent<Image>();
-                if (img == null) continue;
-                bool isPrimary = btn.name.StartsWith("Tier") || btn.name.Contains("Play") || btn.name.Contains("Fill") || btn.name.Contains("Double2") || btn.name.Contains("Double4") || btn.name.Contains("CloseWardrobe") || btn.name.StartsWith("Actor_") || btn.name == "Bid_1" || btn.name == "Bid_2" || btn.name == "Bid_3";
-                Sprite target = isPrimary ? pri : sec;
-                if (target != null)
-                {
-                    img.sprite = target;
-                    img.type = Image.Type.Simple;
-                    img.preserveAspect = false;
-                    img.color = Color.white;
-                }
+                bool isPrimary = btn.name.StartsWith("Tier") || btn.name.Contains("Play") || btn.name.Contains("Fill") ||
+                                 btn.name.Contains("Double2") || btn.name.Contains("Double4") || btn.name.Contains("OpenHand") ||
+                                 btn.name.Contains("Relief") || btn.name.Contains("RecBtn") ||
+                                 btn.name == "Bid_1" || btn.name == "Bid_2" || btn.name == "Bid_3";
+                ApplySingleButtonSkin(btn, isPrimary);
             }
+        }
+
+        private void ApplySingleButtonSkin(Button btn, bool isPrimary)
+        {
+            if (btn == null || _art == null) return;
+            var img = btn.GetComponent<Image>();
+            if (img == null) return;
+            string prefix = isPrimary ? "ui.controls.primary" : "ui.controls.secondary";
+            Sprite norm = _art.GetAtlasSprite($"{prefix}-normal.png");
+            if (norm == null) return;
+
+            img.sprite = norm;
+            img.type = Image.Type.Simple;
+            img.preserveAspect = false;
+            img.color = Color.white;
+
+            btn.transition = Selectable.Transition.SpriteSwap;
+            btn.spriteState = new SpriteState
+            {
+                highlightedSprite = _art.GetAtlasSprite($"{prefix}-highlight.png") ?? norm,
+                pressedSprite = _art.GetAtlasSprite($"{prefix}-pressed.png") ?? norm,
+                selectedSprite = _art.GetAtlasSprite($"{prefix}-highlight.png") ?? norm,
+                disabledSprite = _art.GetAtlasSprite($"{prefix}-disabled.png") ?? norm
+            };
         }
 
         private void RefreshTableBackdrop()
@@ -978,6 +1536,17 @@ namespace Doudizhu.Gameplay
             }
         }
 
+        private void TriggerSplashBadge(string atlasId)
+        {
+            if (_splashBadgeImg == null || _art == null) return;
+            Sprite sp = _art.GetAtlasSprite(atlasId);
+            if (sp == null) return;
+            _splashBadgeImg.sprite = sp;
+            _splashBadgeImg.color = Color.white;
+            _splashBadgeImg.enabled = true;
+            _splashTimer = 1.4f;
+        }
+
         #endregion
 
         #region Gameplay Actions & Card Rendering
@@ -987,11 +1556,15 @@ namespace Doudizhu.Gameplay
             if (_serverUrlInput != null && !string.IsNullOrWhiteSpace(_serverUrlInput.text))
                 _session.httpBaseUrl = _serverUrlInput.text.Trim();
             if (_nicknameInput != null && !string.IsNullOrWhiteSpace(_nicknameInput.text))
+            {
                 _nickname = _nicknameInput.text.Trim();
+                PlayerPrefs.SetString("ddz_nick", _nickname);
+            }
         }
 
         private void StartClassicMatch(uint tierId)
         {
+            _sfx.Play(DdzSfx.Click);
             SyncInputsToConfig();
             if (_lobbyStatusText != null) _lobbyStatusText.text = "正在连接联机牌桌服...";
             _session.QuickMatchAndConnect(_playerId, _nickname, tierId, _characterId, _costumeId);
@@ -999,6 +1572,7 @@ namespace Doudizhu.Gameplay
 
         private void StartCreateFriendRoom()
         {
+            _sfx.Play(DdzSfx.Click);
             SyncInputsToConfig();
             if (_lobbyStatusText != null) _lobbyStatusText.text = "正在创建 6 位房号好友房...";
             _session.CreateFriendRoomAndConnect(_playerId, _nickname, 100, _characterId, _costumeId);
@@ -1006,13 +1580,10 @@ namespace Doudizhu.Gameplay
 
         private void StartJoinFriendRoom()
         {
+            _sfx.Play(DdzSfx.Click);
             SyncInputsToConfig();
             string code = _roomCodeInput != null ? _roomCodeInput.text.Trim() : string.Empty;
-            if (code.Length != 6)
-            {
-                ShowToast("请输入 6 位好友房号");
-                return;
-            }
+            if (code.Length != 6) { ShowToast("请输入 6 位好友房号"); return; }
             if (_lobbyStatusText != null) _lobbyStatusText.text = $"正在加入好友房 {code}...";
             _session.JoinFriendRoomAndConnect(_playerId, _nickname, code, _characterId, _costumeId);
         }
@@ -1021,13 +1592,11 @@ namespace Doudizhu.Gameplay
         {
             DdzCardView.ResetSwipeState();
             for (int i = 0; i < _handViews.Count; i++)
-            {
                 if (_handViews[i] != null) Destroy(_handViews[i].gameObject);
-            }
             _handViews.Clear();
 
             int n = _myHand.Count;
-            if (n == 0 || _handContainer == null) return;
+            if (_isSpectator || n == 0 || _handContainer == null) return;
 
             float cardW = 132f;
             float cardH = 186f;
@@ -1042,10 +1611,7 @@ namespace Doudizhu.Gameplay
                 go.transform.SetParent(_handContainer, false);
                 var cv = go.GetComponent<DdzCardView>();
                 cv.Setup(cid, _art.GetCardSprite(cid), glow, new Vector2(cardW, cardH), new Vector2(startX + i * step, 10f), OnCardSelectionToggled);
-                if (_selectedCards.Contains(cid))
-                {
-                    cv.SetSelected(true, notify: false);
-                }
+                if (_selectedCards.Contains(cid)) cv.SetSelected(true, notify: false);
                 _handViews.Add(cv);
             }
             ValidatePlayButton();
@@ -1053,6 +1619,7 @@ namespace Doudizhu.Gameplay
 
         private void OnCardSelectionToggled(DdzCardView view)
         {
+            _sfx.Play(DdzSfx.CardSelect);
             if (view.Selected) _selectedCards.Add(view.CardId);
             else _selectedCards.Remove(view.CardId);
             ValidatePlayButton();
@@ -1061,18 +1628,14 @@ namespace Doudizhu.Gameplay
         private void ClearSelection()
         {
             _selectedCards.Clear();
-            for (int i = 0; i < _handViews.Count; i++)
-            {
-                _handViews[i].SetSelected(false, notify: false);
-            }
+            for (int i = 0; i < _handViews.Count; i++) _handViews[i].SetSelected(false, notify: false);
             ValidatePlayButton();
         }
 
         private void ApplyNextHint()
         {
             CardEvaluation prev = (_lastPlaySeat == -1 || _lastPlaySeat == _mySeat)
-                ? new CardEvaluation(HandType.HandInvalid)
-                : _lastPlayEval;
+                ? new CardEvaluation(HandType.HandInvalid) : _lastPlayEval;
 
             if (_currentHints.Count == 0)
             {
@@ -1086,13 +1649,10 @@ namespace Doudizhu.Gameplay
             }
             var pick = _currentHints[_hintCursor % _currentHints.Count];
             _hintCursor++;
-
             _selectedCards.Clear();
             foreach (uint c in pick) _selectedCards.Add(c);
             for (int i = 0; i < _handViews.Count; i++)
-            {
                 _handViews[i].SetSelected(_selectedCards.Contains(_handViews[i].CardId), notify: false);
-            }
             ValidatePlayButton();
         }
 
@@ -1107,18 +1667,14 @@ namespace Doudizhu.Gameplay
         private void ValidatePlayButton()
         {
             if (_playBtn == null) return;
-            if (_phase != TablePhase.PhasePlaying || _currentTurnSeat != _mySeat)
+            if (_isSpectator || _phase != TablePhase.PhasePlaying || _currentTurnSeat != _mySeat)
             {
                 _playBtn.interactable = false;
                 return;
             }
             bool freeLead = _lastPlaySeat == -1 || _lastPlaySeat == _mySeat;
             if (_passBtn != null) _passBtn.interactable = !freeLead;
-            if (_selectedCards.Count == 0)
-            {
-                _playBtn.interactable = false;
-                return;
-            }
+            if (_selectedCards.Count == 0) { _playBtn.interactable = false; return; }
             var eval = DdzCardRules.Classify(new List<uint>(_selectedCards));
             CardEvaluation prev = freeLead ? new CardEvaluation(HandType.HandInvalid) : _lastPlayEval;
             _playBtn.interactable = DdzCardRules.CanBeat(prev, eval);
@@ -1126,8 +1682,15 @@ namespace Doudizhu.Gameplay
 
         private void RefreshActionBars()
         {
-            if (_waitingBar != null) _waitingBar.SetActive(_phase == TablePhase.PhaseWaiting);
-            bool myBid = _phase == TablePhase.PhaseBidding && _currentTurnSeat == _mySeat;
+            if (_openHandBtn != null)
+            {
+                bool canOpen = !_isSpectator && !_myOpenHand &&
+                               (_phase == TablePhase.PhaseBidding || _phase == TablePhase.PhaseDoubling || _phase == TablePhase.PhasePlaying);
+                _openHandBtn.gameObject.SetActive(canOpen);
+            }
+            if (_waitingBar != null) _waitingBar.SetActive(!_isSpectator && _phase == TablePhase.PhaseWaiting);
+
+            bool myBid = !_isSpectator && _phase == TablePhase.PhaseBidding && _currentTurnSeat == _mySeat;
             if (_bidBar != null)
             {
                 _bidBar.SetActive(myBid);
@@ -1137,8 +1700,8 @@ namespace Doudizhu.Gameplay
                     for (int s = 1; s <= 3; s++) _bidButtons[s].interactable = s > _highestBid;
                 }
             }
-            if (_doubleBar != null) _doubleBar.SetActive(_phase == TablePhase.PhaseDoubling);
-            bool myPlay = _phase == TablePhase.PhasePlaying && _currentTurnSeat == _mySeat;
+            if (_doubleBar != null) _doubleBar.SetActive(!_isSpectator && _phase == TablePhase.PhaseDoubling);
+            bool myPlay = !_isSpectator && _phase == TablePhase.PhasePlaying && _currentTurnSeat == _mySeat;
             if (_playBar != null)
             {
                 _playBar.SetActive(_phase == TablePhase.PhasePlaying);
@@ -1163,12 +1726,19 @@ namespace Doudizhu.Gameplay
         {
             if (_counterStripText == null) return;
             int[] rem = DdzCardRules.ComputeRemainingCounter(_myHand, _playedHistory);
-            var sb = new System.Text.StringBuilder("记牌器  ");
+            var sb = new StringBuilder("记牌器  ");
             for (int i = 0; i < 15; i++)
-            {
                 sb.Append(DdzCardRules.CounterRankLabels[i]).Append(':').Append(rem[i]).Append("  ");
-            }
             _counterStripText.text = sb.ToString();
+        }
+
+        private void UpdateSeatCountLabel(SeatWidget w, int count)
+        {
+            if (w?.CountText == null) return;
+            w.CountText.text = $"{count} 张";
+            w.CountText.color = count > 0 && count <= 2
+                ? new Color(1f, 0.35f, 0.30f, 1f)
+                : new Color(0.68f, 0.96f, 0.84f, 1f);
         }
 
         private void UpdateTurnRings()
@@ -1192,8 +1762,7 @@ namespace Doudizhu.Gameplay
             ClearPlayedZone(w);
             if (w.PlayedLabel != null) w.PlayedLabel.text = DdzCardRules.HandTypeDisplayName(handType);
             int n = cards.Count;
-            float cw = 84f;
-            float ch = 118f;
+            float cw = 84f, ch = 118f;
             float step = Mathf.Min(36f, n > 1 ? 360f / (n - 1) : 36f);
             float startX = -0.5f * step * (n - 1);
             for (int i = 0; i < n; i++)
@@ -1210,6 +1779,37 @@ namespace Doudizhu.Gameplay
                 img.preserveAspect = true;
                 img.raycastTarget = false;
             }
+        }
+
+        private void ShowOpenHandCards(SeatWidget w, IList<uint> cards)
+        {
+            ClearOpenHandZone(w);
+            if (cards == null || cards.Count == 0 || w.OpenHandZone == null) return;
+            int n = cards.Count;
+            float cw = 52f, ch = 74f;
+            float step = Mathf.Min(22f, n > 1 ? 360f / (n - 1) : 22f);
+            float startX = -0.5f * step * (n - 1);
+            for (int i = 0; i < n; i++)
+            {
+                var go = new GameObject($"Open_{cards[i]}", typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(w.OpenHandZone, false);
+                var rt = go.GetComponent<RectTransform>();
+                rt.anchorMin = new Vector2(0.5f, 0.5f);
+                rt.anchorMax = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = new Vector2(cw, ch);
+                rt.anchoredPosition = new Vector2(startX + i * step, 0f);
+                var img = go.GetComponent<Image>();
+                img.sprite = _art.GetCardSprite(cards[i]);
+                img.preserveAspect = true;
+                img.raycastTarget = false;
+            }
+        }
+
+        private static void ClearOpenHandZone(SeatWidget w)
+        {
+            if (w.OpenHandZone == null) return;
+            for (int i = w.OpenHandZone.childCount - 1; i >= 0; i--)
+                Destroy(w.OpenHandZone.GetChild(i).gameObject);
         }
 
         private static void ClearPlayedZone(SeatWidget w)

@@ -1,14 +1,15 @@
 using System;
 using System.Collections.Generic;
 using Doudizhu.Proto;
+using Google.Protobuf;
 using UnityEngine;
 
 namespace Doudizhu.Net
 {
     /// <summary>
     /// High-level multiplayer Doudizhu table session MonoBehaviour.
-    /// Automatically selects WebSocketFramedTransport on WebGL / WeChat Mini-Game
-    /// (and optionally across all 5 platforms for a unified WSS network path).
+    /// Supports classic matchmaking, friend rooms, spectating, endgame puzzles,
+    /// open-hand (明牌), quick chat, and 1-click mid-round reconnect across all 5 platforms.
     /// </summary>
     public sealed class DdzTableSession : MonoBehaviour
     {
@@ -17,18 +18,21 @@ namespace Doudizhu.Net
         public bool preferWebSocketOnNative = true;
 
         private IFramedTransport _transport;
-        private EnterTableReq _pendingEnter;
+        private IMessage _pendingHandshake;
+        private string _lastEndpoint;
+        private bool _lastUseWs;
         private float _heartbeatAccum;
 
         public bool IsConnected => _transport != null && _transport.IsConnected;
+        public bool CanReconnect => _pendingHandshake != null && !string.IsNullOrEmpty(_lastEndpoint);
         public TableSnapshotNotify LatestSnapshot { get; private set; }
-        public ulong CurrentPlayerId => _pendingEnter?.PlayerId ?? 0;
 
         public event Action<EnterTableResp> EnteredTable;
         public event Action<TableSnapshotNotify> SnapshotUpdated;
         public event Action<DealCardsNotify> CardsDealt;
         public event Action<BidNotify> BidUpdated;
         public event Action<DoubleNotify> DoubleUpdated;
+        public event Action<OpenHandNotify> OpenHandUpdated;
         public event Action<PlayCardsResp> PlayResponded;
         public event Action<PlayCardsNotify> CardsPlayed;
         public event Action<RoundSettleNotify> RoundSettled;
@@ -78,10 +82,46 @@ namespace Doudizhu.Net
             }));
         }
 
+        public void SpectateTableAndConnect(ulong playerId, string nickname, ulong tableId)
+        {
+            var http = new DdzHttpClient(httpBaseUrl);
+            StartCoroutine(http.JoinSpectate(playerId, tableId, (ticket, err) =>
+            {
+                if (!string.IsNullOrEmpty(err) || ticket == null)
+                {
+                    SessionError?.Invoke(err ?? "进入观战失败");
+                    return;
+                }
+                ticket.IsSpectator = true;
+                ConnectWithTicket(ticket, playerId, nickname, "daotong", "daotong_base", 0);
+            }));
+        }
+
+        public void StartPuzzleAndConnect(ulong playerId, string nickname, string puzzleId, string characterId = "daotong", string costumeId = "daotong_base")
+        {
+            var http = new DdzHttpClient(httpBaseUrl);
+            StartCoroutine(http.GetPuzzles(playerId, (resp, err) =>
+            {
+                if (!string.IsNullOrEmpty(err) || resp == null)
+                {
+                    SessionError?.Invoke(err ?? "获取残局入口失败");
+                    return;
+                }
+                var req = new StartPuzzleReq
+                {
+                    PuzzleId = puzzleId ?? "puzzle_1",
+                    PlayerId = playerId,
+                    Nickname = nickname ?? string.Empty,
+                    CharacterId = string.IsNullOrEmpty(characterId) ? "daotong" : characterId,
+                    CostumeId = string.IsNullOrEmpty(costumeId) ? "daotong_base" : costumeId
+                };
+                OpenTransport(resp.TcpAddr, resp.WsUrl, req);
+            }));
+        }
+
         public void ConnectWithTicket(MatchTicketResponse ticket, ulong playerId, string nickname, string characterId, string costumeId, uint tierId = 1)
         {
-            Disconnect(notify: false);
-            _pendingEnter = new EnterTableReq
+            var enterReq = new EnterTableReq
             {
                 TableId = ticket.TableId,
                 RoomCode = ticket.RoomCode ?? string.Empty,
@@ -90,34 +130,57 @@ namespace Doudizhu.Net
                 CharacterId = string.IsNullOrEmpty(characterId) ? "daotong" : characterId,
                 CostumeId = string.IsNullOrEmpty(costumeId) ? "daotong_base" : costumeId,
                 Ticket = ticket.Ticket ?? string.Empty,
-                TierId = tierId
+                TierId = tierId,
+                IsSpectator = ticket.IsSpectator
             };
+            OpenTransport(ticket.TcpAddr, ticket.WsUrl, enterReq);
+        }
 
-            string endpoint;
+        public void ReconnectLastTable()
+        {
+            if (!CanReconnect) return;
+            Disconnect(notify: false);
+            _transport = CreateTransport(_lastUseWs);
+            WireTransport(_transport);
+            _transport.Connect(_lastEndpoint);
+        }
+
+        private void OpenTransport(string tcpAddr, string wsUrl, IMessage handshake)
+        {
+            Disconnect(notify: false);
+            _pendingHandshake = handshake;
 #if UNITY_WEBGL && !UNITY_EDITOR
-            _transport = new WebSocketFramedTransport();
-            endpoint = ticket.WsUrl;
+            _lastUseWs = true;
+            _lastEndpoint = wsUrl;
 #else
-            if (preferWebSocketOnNative || string.IsNullOrEmpty(ticket.TcpAddr))
-            {
-                _transport = new WebSocketFramedTransport();
-                endpoint = ticket.WsUrl;
-            }
-            else
-            {
-                _transport = new TcpFramedTransport();
-                endpoint = ticket.TcpAddr;
-            }
+            _lastUseWs = preferWebSocketOnNative || string.IsNullOrEmpty(tcpAddr);
+            _lastEndpoint = _lastUseWs ? wsUrl : tcpAddr;
 #endif
-            _transport.Connected += OnTransportConnected;
-            _transport.FrameReceived += OnFrameReceived;
-            _transport.ErrorOccurred += err => SessionError?.Invoke(err);
-            _transport.Closed += () => Disconnected?.Invoke();
-            _transport.Connect(endpoint);
+            _transport = CreateTransport(_lastUseWs);
+            WireTransport(_transport);
+            _transport.Connect(_lastEndpoint);
+        }
+
+        private static IFramedTransport CreateTransport(bool useWs)
+        {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return new WebSocketFramedTransport();
+#else
+            return useWs ? (IFramedTransport)new WebSocketFramedTransport() : new TcpFramedTransport();
+#endif
+        }
+
+        private void WireTransport(IFramedTransport t)
+        {
+            t.Connected += OnTransportConnected;
+            t.FrameReceived += OnFrameReceived;
+            t.ErrorOccurred += err => SessionError?.Invoke(err);
+            t.Closed += () => Disconnected?.Invoke();
         }
 
         public void SendBid(int score) => _transport?.Send(new BidReq { Score = score });
         public void SendDouble(DoubleChoice choice) => _transport?.Send(new DoubleReq { Choice = choice });
+        public void SendOpenHand() => _transport?.Send(new OpenHandReq());
         public void SendPass() => _transport?.Send(new PlayCardsReq { Pass = true });
         public void SendReady(bool ready) => _transport?.Send(new ReadyReq { Ready = ready });
         public void SendLeaveTable() => _transport?.Send(new LeaveTableReq());
@@ -184,9 +247,9 @@ namespace Doudizhu.Net
         private void OnTransportConnected()
         {
             _heartbeatAccum = 0f;
-            if (_pendingEnter != null)
+            if (_pendingHandshake != null)
             {
-                _transport?.Send(_pendingEnter);
+                _transport?.Send(_pendingHandshake);
             }
         }
 
@@ -211,6 +274,9 @@ namespace Doudizhu.Net
                     break;
                 case "doudizhu.DoubleNotify":
                     DoubleUpdated?.Invoke(DoubleNotify.Parser.ParseFrom(frame.Payload));
+                    break;
+                case "doudizhu.OpenHandNotify":
+                    OpenHandUpdated?.Invoke(OpenHandNotify.Parser.ParseFrom(frame.Payload));
                     break;
                 case "doudizhu.PlayCardsResp":
                     PlayResponded?.Invoke(PlayCardsResp.Parser.ParseFrom(frame.Payload));

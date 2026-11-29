@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using Doudizhu.Art;
+using Doudizhu.Audio;
 using Doudizhu.Gameplay;
 using Doudizhu.Net;
 using Doudizhu.Proto;
@@ -33,6 +34,7 @@ namespace Doudizhu.Editor
 
             var appGo = new GameObject("DoudizhuOnlineApp",
                 typeof(DdzArtLoader),
+                typeof(DdzSoundEngine),
                 typeof(DdzTableSession),
                 typeof(DdzOnlineGameController));
             appGo.GetComponent<DdzTableSession>().httpBaseUrl = "http://127.0.0.1:18082";
@@ -49,11 +51,6 @@ namespace Doudizhu.Editor
             Debug.Log($"[Doudizhu] Created & registered 5-platform online scene: {MainScenePath}");
         }
 
-        /// <summary>
-        /// Batchmode CI / local validation entrypoint:
-        ///   Unity.exe -batchmode -quit -nographics -projectPath <client>
-        ///     -executeMethod Doudizhu.Editor.DdzOnlineSceneBuilder.ValidateOnlineProject
-        /// </summary>
         public static void ValidateOnlineProject()
         {
             try
@@ -72,7 +69,6 @@ namespace Doudizhu.Editor
                 if (atlas?.textures == null || atlas.textures.Count < 2)
                     throw new InvalidDataException("Expected 2 production atlas textures.");
 
-                // 1. Verify atlas PNG files exist on disk
                 foreach (var t in atlas.textures)
                 {
                     string p = DdzArtLoader.ResolveLocalDiskPath(t.file);
@@ -82,7 +78,7 @@ namespace Doudizhu.Editor
                 var frameSet = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var f in atlas.frames) frameSet.Add(f.id);
 
-                // 2. Verify all 54 cards map cleanly into atlas.json
+                // Verify all 54 cards
                 for (uint c = 0; c < 54; c++)
                 {
                     string cid = DdzCardRules.CardAtlasId(c);
@@ -90,12 +86,18 @@ namespace Doudizhu.Editor
                         throw new InvalidDataException($"Card {c} atlas ID missing: {cid}");
                 }
 
-                // 3. Verify core UI controls, card back, selection glow, badges, and 12 FX
+                // Verify UI controls, button states, splash badges, lobby icons, and 12 FX
                 string[] requiredAtlasIds =
                 {
                     "ui.cards-source.back-jade.png", "ui.cards-source.selection.png",
                     "ui.cards-source.landlord.png", "ui.cards-source.farmer.png",
-                    "ui.controls.primary-normal.png", "ui.controls.secondary-normal.png",
+                    "ui.cards-source.bomb.png", "ui.cards-source.rocket.png",
+                    "ui.cards-source.spring.png", "ui.cards-source.counter-spring.png",
+                    "ui.controls.primary-normal.png", "ui.controls.primary-highlight.png",
+                    "ui.controls.primary-pressed.png", "ui.controls.primary-disabled.png",
+                    "ui.controls.secondary-normal.png", "ui.controls.secondary-highlight.png",
+                    "ui.controls.secondary-pressed.png", "ui.controls.secondary-disabled.png",
+                    "signin", "task", "rank", "shop", "wardrobe", "puzzle", "replay", "settings", "classic", "friend-room",
                     "deal-trail", "play-glow", "bomb-burst", "rocket-trail",
                     "spring-petals", "counter-spring-leaves", "win-gold", "lose-cloud",
                     "rank-up", "reward-sparkle", "turn-ring", "loading-ring"
@@ -106,7 +108,6 @@ namespace Doudizhu.Editor
                         throw new InvalidDataException($"Required atlas sprite missing: {id}");
                 }
 
-                // 4. Verify standalone scenes, tables, brand logo, 3 actors & 6 costumes
                 int checkedStandalones = 0;
                 foreach (var kv in index.scenes) { RequireDiskFile(kv.Value); checkedStandalones++; }
                 foreach (var kv in index.tables) { RequireDiskFile(kv.Value); checkedStandalones++; }
@@ -134,7 +135,6 @@ namespace Doudizhu.Editor
                     }
                 }
 
-                // 5. Verify 12 FX timelines & 15 actor animation clips
                 string[] fxIds = { "deal-trail", "play-glow", "bomb-burst", "rocket-trail", "spring-petals", "counter-spring-leaves", "win-gold", "lose-cloud", "rank-up", "reward-sparkle", "turn-ring", "loading-ring" };
                 foreach (string fx in fxIds) RequireDiskFile($"assets/fx/{fx}.timeline.json");
 
@@ -144,13 +144,13 @@ namespace Doudizhu.Editor
                     foreach (string act in actions)
                         RequireDiskFile($"assets/animations/characters/{a}_{act}.json");
 
-                // 6. C# Rules & Muduo Wire Framing self-check
+                // C# Rules & Muduo Wire Framing self-check
                 var rocketEval = DdzCardRules.Classify(new uint[] { 52, 53 });
                 var bombEval = DdzCardRules.Classify(new uint[] { 0, 1, 2, 3 });
                 if (rocketEval.Type != HandType.HandRocket || bombEval.Type != HandType.HandBomb || !DdzCardRules.CanBeat(bombEval, rocketEval))
                     throw new InvalidDataException("DdzCardRules self-check failed.");
 
-                var sampleReq = new EnterTableReq { TableId = 10001, PlayerId = 1001, Nickname = "道友测试", Ticket = "demo" };
+                var sampleReq = new EnterTableReq { TableId = 10001, PlayerId = 1001, Nickname = "道友测试", Ticket = "demo", IsSpectator = false };
                 byte[] wire = MuduoWireFraming.Encode(sampleReq);
                 if (!MuduoWireFraming.TryDecode(wire, 0, wire.Length, out WireFrame decoded, out int consumed) ||
                     consumed != wire.Length || decoded.TypeName != "doudizhu.EnterTableReq")
@@ -159,8 +159,8 @@ namespace Doudizhu.Editor
                 string reportPath = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "DdzOnlineValidation.txt");
                 Directory.CreateDirectory(Path.GetDirectoryName(reportPath));
                 File.WriteAllText(reportPath,
-                    $"OK\nScene={MainScenePath}\nAtlasFrames={atlas.frames.Count}\nCardsVerified=54\nStandalonesVerified={checkedStandalones}\nFxTimelines=12\nActorClips=15\nRulesAndFramingCheck=PASS\n");
-                Debug.Log($"[Doudizhu] Online client validation PASSED (atlasFrames={atlas.frames.Count}, cards=54, standalones={checkedStandalones}).");
+                    $"OK\nScene={MainScenePath}\nAtlasFrames={atlas.frames.Count}\nCardsVerified=54\nIconsAndControlsVerified={requiredAtlasIds.Length}\nStandalonesVerified={checkedStandalones}\nFxTimelines=12\nActorClips=15\nRulesAndFramingCheck=PASS\n");
+                Debug.Log($"[Doudizhu] Online client validation PASSED (atlasFrames={atlas.frames.Count}, cards=54, controlsAndIcons={requiredAtlasIds.Length}, standalones={checkedStandalones}).");
                 if (Application.isBatchMode)
                 {
                     EditorApplication.Exit(0);

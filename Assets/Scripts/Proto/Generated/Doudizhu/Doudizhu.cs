@@ -24,7 +24,7 @@ namespace Doudizhu.Proto {
     static DoudizhuReflection() {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
-            "Chdkb3VkaXpodS9kb3VkaXpodS5wcm90bxIIZG91ZGl6aHUi9gIKCFNlYXRJ",
+            "Chdkb3VkaXpodS9kb3VkaXpodS5wcm90bxIIZG91ZGl6aHUiogMKCFNlYXRJ",
             "bmZvEhIKCnNlYXRfaW5kZXgYASABKAUSEQoJcGxheWVyX2lkGAIgASgEEhAK",
             "CG5pY2tuYW1lGAMgASgJEhQKDGNoYXJhY3Rlcl9pZBgEIAEoCRISCgpjb3N0",
             "dW1lX2lkGAUgASgJEg0KBWJlYW5zGAYgASgDEg0KBXJlYWR5GAcgASgIEg4K",
@@ -33,92 +33,105 @@ namespace Doudizhu.Proto {
             "IAEoBRItCg1kb3VibGVfY2hvaWNlGA0gASgOMhYuZG91ZGl6aHUuRG91Ymxl",
             "Q2hvaWNlEhQKDGRvdWJsZV9hY3RlZBgOIAEoCBIZChFsYXN0X2FjdGlvbl9j",
             "YXJkcxgPIAMoDRIYChBsYXN0X2FjdGlvbl9wYXNzGBAgASgIEg4KBmlzX2Jv",
-            "dBgRIAEoCCKkAQoNRW50ZXJUYWJsZVJlcRIQCgh0YWJsZV9pZBgBIAEoBBIR",
-            "Cglyb29tX2NvZGUYAiABKAkSEQoJcGxheWVyX2lkGAMgASgEEhAKCG5pY2tu",
-            "YW1lGAQgASgJEhQKDGNoYXJhY3Rlcl9pZBgFIAEoCRISCgpjb3N0dW1lX2lk",
-            "GAYgASgJEg4KBnRpY2tldBgHIAEoCRIPCgd0aWVyX2lkGAggASgNIoQBCg5F",
-            "bnRlclRhYmxlUmVzcBIKCgJvaxgBIAEoCBIPCgdlcnJfbXNnGAIgASgJEhAK",
-            "CHRhYmxlX2lkGAMgASgEEhIKCnNlYXRfaW5kZXgYBCABKAUSLwoIc25hcHNo",
-            "b3QYBSABKAsyHS5kb3VkaXpodS5UYWJsZVNuYXBzaG90Tm90aWZ5IhkKCFJl",
-            "YWR5UmVxEg0KBXJlYWR5GAEgASgIIg8KDUxlYXZlVGFibGVSZXEiJwoUVG9n",
-            "Z2xlVHJ1c3RlZXNoaXBSZXESDwoHZW5hYmxlZBgBIAEoCCINCgtGaWxsQm90",
-            "c1JlcSI9ChFVcGRhdGVDb3NtZXRpY1JlcRIUCgxjaGFyYWN0ZXJfaWQYASAB",
-            "KAkSEgoKY29zdHVtZV9pZBgCIAEoCSI+CgdDaGF0UmVxEhEKCXByZXNldF9p",
-            "ZBgBIAEoBRISCgpleHByZXNzaW9uGAIgASgJEgwKBHRleHQYAyABKAkipAEK",
-            "CkNoYXROb3RpZnkSEAoIdGFibGVfaWQYASABKAQSEgoKc2VhdF9pbmRleBgC",
-            "IAEoBRIRCglwbGF5ZXJfaWQYAyABKAQSEAoIbmlja25hbWUYBCABKAkSEQoJ",
-            "cHJlc2V0X2lkGAUgASgFEhIKCmV4cHJlc3Npb24YBiABKAkSDAoEdGV4dBgH",
-            "IAEoCRIWCg5zZXJ2ZXJfdW5peF9tcxgIIAEoAyIXCgZCaWRSZXESDQoFc2Nv",
-            "cmUYASABKAUiMwoJRG91YmxlUmVxEiYKBmNob2ljZRgBIAEoDjIWLmRvdWRp",
-            "emh1LkRvdWJsZUNob2ljZSIrCgxQbGF5Q2FyZHNSZXESDAoEcGFzcxgBIAEo",
-            "CBINCgVjYXJkcxgCIAMoDSJTCg1QbGF5Q2FyZHNSZXNwEgoKAm9rGAEgASgI",
-            "Eg8KB2Vycl9tc2cYAiABKAkSJQoJaGFuZF90eXBlGAMgASgOMhIuZG91ZGl6",
-            "aHUuSGFuZFR5cGUiiwQKE1RhYmxlU25hcHNob3ROb3RpZnkSEAoIdGFibGVf",
-            "aWQYASABKAQSEQoJcm9vbV9jb2RlGAIgASgJEiAKBG1vZGUYAyABKA4yEi5k",
-            "b3VkaXpodS5Sb29tTW9kZRIPCgd0aWVyX2lkGAQgASgNEhAKCHJvdW5kX25v",
-            "GAUgASgNEiMKBXBoYXNlGAYgASgOMhQuZG91ZGl6aHUuVGFibGVQaGFzZRIS",
-            "CgpiYXNlX3Njb3JlGAcgASgDEhIKCm11bHRpcGxpZXIYCCABKAUSFQoNbGFu",
-            "ZGxvcmRfc2VhdBgJIAEoBRIZChFjdXJyZW50X3R1cm5fc2VhdBgKIAEoBRIW",
-            "Cg5sYXN0X3BsYXlfc2VhdBgLIAEoBRIqCg5sYXN0X3BsYXlfdHlwZRgMIAEo",
-            "DjISLmRvdWRpemh1LkhhbmRUeXBlEhcKD2xhc3RfcGxheV9jYXJkcxgNIAMo",
-            "DRIUCgxib3R0b21fY2FyZHMYDiADKA0SDwoHbXlfc2VhdBgPIAEoBRIPCgdt",
-            "eV9oYW5kGBAgAygNEiEKBXNlYXRzGBEgAygLMhIuZG91ZGl6aHUuU2VhdElu",
-            "Zm8SHQoVdHVybl9kZWFkbGluZV91bml4X21zGBIgASgDEhYKDnNlcnZlcl91",
-            "bml4X21zGBMgASgDEhwKFHBsYXllZF9jYXJkc19oaXN0b3J5GBQgAygNIqIB",
-            "Cg9EZWFsQ2FyZHNOb3RpZnkSEAoIdGFibGVfaWQYASABKAQSEAoIcm91bmRf",
-            "bm8YAiABKA0SDwoHbXlfc2VhdBgDIAEoBRIPCgdteV9oYW5kGAQgAygNEhYK",
-            "DmZpcnN0X2JpZF9zZWF0GAUgASgFEhIKCmJhc2Vfc2NvcmUYBiABKAMSHQoV",
-            "dHVybl9kZWFkbGluZV91bml4X21zGAcgASgDIo4CCglCaWROb3RpZnkSEAoI",
-            "dGFibGVfaWQYASABKAQSEgoKc2VhdF9pbmRleBgCIAEoBRINCgVzY29yZRgD",
-            "IAEoBRITCgtoaWdoZXN0X2JpZBgEIAEoBRIaChJsYW5kbG9yZF9jb25maXJt",
-            "ZWQYBSABKAgSFQoNbGFuZGxvcmRfc2VhdBgGIAEoBRIUCgxib3R0b21fY2Fy",
-            "ZHMYByADKA0SEgoKbXVsdGlwbGllchgIIAEoBRIWCg5uZXh0X3R1cm5fc2Vh",
-            "dBgJIAEoBRIjCgVwaGFzZRgKIAEoDjIULmRvdWRpemh1LlRhYmxlUGhhc2US",
-            "HQoVdHVybl9kZWFkbGluZV91bml4X21zGAsgASgDIt4BCgxEb3VibGVOb3Rp",
-            "ZnkSEAoIdGFibGVfaWQYASABKAQSEgoKc2VhdF9pbmRleBgCIAEoBRImCgZj",
-            "aG9pY2UYAyABKA4yFi5kb3VkaXpodS5Eb3VibGVDaG9pY2USEgoKbXVsdGlw",
-            "bGllchgEIAEoBRIQCghhbGxfZG9uZRgFIAEoCBIWCg5uZXh0X3R1cm5fc2Vh",
-            "dBgGIAEoBRIjCgVwaGFzZRgHIAEoDjIULmRvdWRpemh1LlRhYmxlUGhhc2US",
-            "HQoVdHVybl9kZWFkbGluZV91bml4X21zGAggASgDIvUBCg9QbGF5Q2FyZHNO",
-            "b3RpZnkSEAoIdGFibGVfaWQYASABKAQSEgoKc2VhdF9pbmRleBgCIAEoBRIM",
-            "CgRwYXNzGAMgASgIEg0KBWNhcmRzGAQgAygNEiUKCWhhbmRfdHlwZRgFIAEo",
-            "DjISLmRvdWRpemh1LkhhbmRUeXBlEhcKD3JlbWFpbmluZ19jb3VudBgGIAEo",
-            "BRISCgptdWx0aXBsaWVyGAcgASgFEhYKDm5leHRfdHVybl9zZWF0GAggASgF",
-            "EhQKDGlzX25ld190cmljaxgJIAEoCBIdChV0dXJuX2RlYWRsaW5lX3VuaXhf",
-            "bXMYCiABKAMitgEKEFNlYXRTZXR0bGVSZXN1bHQSEgoKc2VhdF9pbmRleBgB",
-            "IAEoBRIRCglwbGF5ZXJfaWQYAiABKAQSEAoIbmlja25hbWUYAyABKAkSEwoL",
-            "aXNfbGFuZGxvcmQYBCABKAgSEQoJaXNfd2lubmVyGAUgASgIEhMKC2RlbHRh",
-            "X2JlYW5zGAYgASgDEhMKC2ZpbmFsX2JlYW5zGAcgASgDEhcKD3JlbWFpbmlu",
-            "Z19jYXJkcxgIIAMoDSL3AQoRUm91bmRTZXR0bGVOb3RpZnkSEAoIdGFibGVf",
-            "aWQYASABKAQSEAoIcm91bmRfbm8YAiABKA0SFAoMbGFuZGxvcmRfd29uGAMg",
-            "ASgIEg4KBnNwcmluZxgEIAEoCBITCgthbnRpX3NwcmluZxgFIAEoCBISCgpi",
-            "b21iX2NvdW50GAYgASgFEhQKDHJvY2tldF9jb3VudBgHIAEoBRISCgpiYXNl",
-            "X3Njb3JlGAggASgDEhgKEGZpbmFsX211bHRpcGxpZXIYCSABKAUSKwoHcmVz",
-            "dWx0cxgKIAMoCzIaLmRvdWRpemh1LlNlYXRTZXR0bGVSZXN1bHQiIQoHUGlu",
-            "Z1JlcRIWCg5jbGllbnRfdW5peF9tcxgBIAEoAyI6CghQb25nUmVzcBIWCg5j",
-            "bGllbnRfdW5peF9tcxgBIAEoAxIWCg5zZXJ2ZXJfdW5peF9tcxgCIAEoAyIs",
-            "CgtFcnJvck5vdGlmeRIMCgRjb2RlGAEgASgFEg8KB21lc3NhZ2UYAiABKAkq",
-            "TQoIUm9vbU1vZGUSFQoRUk9PTV9NT0RFX0NMQVNTSUMQABIUChBST09NX01P",
-            "REVfUkFOS0VEEAESFAoQUk9PTV9NT0RFX0ZSSUVORBACKmwKClRhYmxlUGhh",
-            "c2USEQoNUEhBU0VfV0FJVElORxAAEhEKDVBIQVNFX0JJRERJTkcQARISCg5Q",
-            "SEFTRV9ET1VCTElORxACEhEKDVBIQVNFX1BMQVlJTkcQAxIRCg1QSEFTRV9T",
-            "RVRUTEVEEAQqQwoMRG91YmxlQ2hvaWNlEg8KC0RPVUJMRV9OT05FEAASDQoJ",
-            "RE9VQkxFX1gyEAESEwoPRE9VQkxFX1NVUEVSX1g0EAIq0gIKCEhhbmRUeXBl",
-            "EhAKDEhBTkRfSU5WQUxJRBAAEg0KCUhBTkRfUEFTUxABEg8KC0hBTkRfU0lO",
-            "R0xFEAISDQoJSEFORF9QQUlSEAMSDwoLSEFORF9UUklQTEUQBBIWChJIQU5E",
-            "X1RSSVBMRV9TSU5HTEUQBRIUChBIQU5EX1RSSVBMRV9QQUlSEAYSEQoNSEFO",
-            "RF9TVFJBSUdIVBAHEhgKFEhBTkRfRE9VQkxFX1NUUkFJR0hUEAgSEQoNSEFO",
-            "RF9BSVJQTEFORRAJEhkKFUhBTkRfQUlSUExBTkVfU0lOR0xFUxAKEhcKE0hB",
-            "TkRfQUlSUExBTkVfUEFJUlMQCxIZChVIQU5EX0ZPVVJfVFdPX1NJTkdMRVMQ",
-            "DBIXChNIQU5EX0ZPVVJfVFdPX1BBSVJTEA0SDQoJSEFORF9CT01CEA4SDwoL",
-            "SEFORF9ST0NLRVQQD0IoWhVkb3VkaXpodV9zZXJ2ZXIvcGI7cGKqAg5Eb3Vk",
-            "aXpodS5Qcm90b2IGcHJvdG8z"));
+            "dBgRIAEoCBIRCglvcGVuX2hhbmQYEiABKAgSFwoPb3Blbl9oYW5kX2NhcmRz",
+            "GBMgAygNIroBCg1FbnRlclRhYmxlUmVxEhAKCHRhYmxlX2lkGAEgASgEEhEK",
+            "CXJvb21fY29kZRgCIAEoCRIRCglwbGF5ZXJfaWQYAyABKAQSEAoIbmlja25h",
+            "bWUYBCABKAkSFAoMY2hhcmFjdGVyX2lkGAUgASgJEhIKCmNvc3R1bWVfaWQY",
+            "BiABKAkSDgoGdGlja2V0GAcgASgJEg8KB3RpZXJfaWQYCCABKA0SFAoMaXNf",
+            "c3BlY3RhdG9yGAkgASgIIpoBCg5FbnRlclRhYmxlUmVzcBIKCgJvaxgBIAEo",
+            "CBIPCgdlcnJfbXNnGAIgASgJEhAKCHRhYmxlX2lkGAMgASgEEhIKCnNlYXRf",
+            "aW5kZXgYBCABKAUSLwoIc25hcHNob3QYBSABKAsyHS5kb3VkaXpodS5UYWJs",
+            "ZVNuYXBzaG90Tm90aWZ5EhQKDGlzX3NwZWN0YXRvchgGIAEoCCJyCg5TdGFy",
+            "dFB1enpsZVJlcRIRCglwdXp6bGVfaWQYASABKAkSEQoJcGxheWVyX2lkGAIg",
+            "ASgEEhAKCG5pY2tuYW1lGAMgASgJEhQKDGNoYXJhY3Rlcl9pZBgEIAEoCRIS",
+            "Cgpjb3N0dW1lX2lkGAUgASgJIg0KC09wZW5IYW5kUmVxIlkKDk9wZW5IYW5k",
+            "Tm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhIKCnNlYXRfaW5kZXgYAiABKAUS",
+            "DQoFY2FyZHMYAyADKA0SEgoKbXVsdGlwbGllchgEIAEoBSIZCghSZWFkeVJl",
+            "cRINCgVyZWFkeRgBIAEoCCIPCg1MZWF2ZVRhYmxlUmVxIicKFFRvZ2dsZVRy",
+            "dXN0ZWVzaGlwUmVxEg8KB2VuYWJsZWQYASABKAgiDQoLRmlsbEJvdHNSZXEi",
+            "PQoRVXBkYXRlQ29zbWV0aWNSZXESFAoMY2hhcmFjdGVyX2lkGAEgASgJEhIK",
+            "CmNvc3R1bWVfaWQYAiABKAkiPgoHQ2hhdFJlcRIRCglwcmVzZXRfaWQYASAB",
+            "KAUSEgoKZXhwcmVzc2lvbhgCIAEoCRIMCgR0ZXh0GAMgASgJIqQBCgpDaGF0",
+            "Tm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhIKCnNlYXRfaW5kZXgYAiABKAUS",
+            "EQoJcGxheWVyX2lkGAMgASgEEhAKCG5pY2tuYW1lGAQgASgJEhEKCXByZXNl",
+            "dF9pZBgFIAEoBRISCgpleHByZXNzaW9uGAYgASgJEgwKBHRleHQYByABKAkS",
+            "FgoOc2VydmVyX3VuaXhfbXMYCCABKAMiFwoGQmlkUmVxEg0KBXNjb3JlGAEg",
+            "ASgFIjMKCURvdWJsZVJlcRImCgZjaG9pY2UYASABKA4yFi5kb3VkaXpodS5E",
+            "b3VibGVDaG9pY2UiKwoMUGxheUNhcmRzUmVxEgwKBHBhc3MYASABKAgSDQoF",
+            "Y2FyZHMYAiADKA0iUwoNUGxheUNhcmRzUmVzcBIKCgJvaxgBIAEoCBIPCgdl",
+            "cnJfbXNnGAIgASgJEiUKCWhhbmRfdHlwZRgDIAEoDjISLmRvdWRpemh1Lkhh",
+            "bmRUeXBlIs0EChNUYWJsZVNuYXBzaG90Tm90aWZ5EhAKCHRhYmxlX2lkGAEg",
+            "ASgEEhEKCXJvb21fY29kZRgCIAEoCRIgCgRtb2RlGAMgASgOMhIuZG91ZGl6",
+            "aHUuUm9vbU1vZGUSDwoHdGllcl9pZBgEIAEoDRIQCghyb3VuZF9ubxgFIAEo",
+            "DRIjCgVwaGFzZRgGIAEoDjIULmRvdWRpemh1LlRhYmxlUGhhc2USEgoKYmFz",
+            "ZV9zY29yZRgHIAEoAxISCgptdWx0aXBsaWVyGAggASgFEhUKDWxhbmRsb3Jk",
+            "X3NlYXQYCSABKAUSGQoRY3VycmVudF90dXJuX3NlYXQYCiABKAUSFgoObGFz",
+            "dF9wbGF5X3NlYXQYCyABKAUSKgoObGFzdF9wbGF5X3R5cGUYDCABKA4yEi5k",
+            "b3VkaXpodS5IYW5kVHlwZRIXCg9sYXN0X3BsYXlfY2FyZHMYDSADKA0SFAoM",
+            "Ym90dG9tX2NhcmRzGA4gAygNEg8KB215X3NlYXQYDyABKAUSDwoHbXlfaGFu",
+            "ZBgQIAMoDRIhCgVzZWF0cxgRIAMoCzISLmRvdWRpemh1LlNlYXRJbmZvEh0K",
+            "FXR1cm5fZGVhZGxpbmVfdW5peF9tcxgSIAEoAxIWCg5zZXJ2ZXJfdW5peF9t",
+            "cxgTIAEoAxIcChRwbGF5ZWRfY2FyZHNfaGlzdG9yeRgUIAMoDRIUCgxpc19z",
+            "cGVjdGF0b3IYFSABKAgSEQoJcHV6emxlX2lkGBYgASgJEhcKD3NwZWN0YXRv",
+            "cl9jb3VudBgXIAEoBSKiAQoPRGVhbENhcmRzTm90aWZ5EhAKCHRhYmxlX2lk",
+            "GAEgASgEEhAKCHJvdW5kX25vGAIgASgNEg8KB215X3NlYXQYAyABKAUSDwoH",
+            "bXlfaGFuZBgEIAMoDRIWCg5maXJzdF9iaWRfc2VhdBgFIAEoBRISCgpiYXNl",
+            "X3Njb3JlGAYgASgDEh0KFXR1cm5fZGVhZGxpbmVfdW5peF9tcxgHIAEoAyKO",
+            "AgoJQmlkTm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhIKCnNlYXRfaW5kZXgY",
+            "AiABKAUSDQoFc2NvcmUYAyABKAUSEwoLaGlnaGVzdF9iaWQYBCABKAUSGgoS",
+            "bGFuZGxvcmRfY29uZmlybWVkGAUgASgIEhUKDWxhbmRsb3JkX3NlYXQYBiAB",
+            "KAUSFAoMYm90dG9tX2NhcmRzGAcgAygNEhIKCm11bHRpcGxpZXIYCCABKAUS",
+            "FgoObmV4dF90dXJuX3NlYXQYCSABKAUSIwoFcGhhc2UYCiABKA4yFC5kb3Vk",
+            "aXpodS5UYWJsZVBoYXNlEh0KFXR1cm5fZGVhZGxpbmVfdW5peF9tcxgLIAEo",
+            "AyLeAQoMRG91YmxlTm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhIKCnNlYXRf",
+            "aW5kZXgYAiABKAUSJgoGY2hvaWNlGAMgASgOMhYuZG91ZGl6aHUuRG91Ymxl",
+            "Q2hvaWNlEhIKCm11bHRpcGxpZXIYBCABKAUSEAoIYWxsX2RvbmUYBSABKAgS",
+            "FgoObmV4dF90dXJuX3NlYXQYBiABKAUSIwoFcGhhc2UYByABKA4yFC5kb3Vk",
+            "aXpodS5UYWJsZVBoYXNlEh0KFXR1cm5fZGVhZGxpbmVfdW5peF9tcxgIIAEo",
+            "AyL1AQoPUGxheUNhcmRzTm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhIKCnNl",
+            "YXRfaW5kZXgYAiABKAUSDAoEcGFzcxgDIAEoCBINCgVjYXJkcxgEIAMoDRIl",
+            "CgloYW5kX3R5cGUYBSABKA4yEi5kb3VkaXpodS5IYW5kVHlwZRIXCg9yZW1h",
+            "aW5pbmdfY291bnQYBiABKAUSEgoKbXVsdGlwbGllchgHIAEoBRIWCg5uZXh0",
+            "X3R1cm5fc2VhdBgIIAEoBRIUCgxpc19uZXdfdHJpY2sYCSABKAgSHQoVdHVy",
+            "bl9kZWFkbGluZV91bml4X21zGAogASgDIrYBChBTZWF0U2V0dGxlUmVzdWx0",
+            "EhIKCnNlYXRfaW5kZXgYASABKAUSEQoJcGxheWVyX2lkGAIgASgEEhAKCG5p",
+            "Y2tuYW1lGAMgASgJEhMKC2lzX2xhbmRsb3JkGAQgASgIEhEKCWlzX3dpbm5l",
+            "chgFIAEoCBITCgtkZWx0YV9iZWFucxgGIAEoAxITCgtmaW5hbF9iZWFucxgH",
+            "IAEoAxIXCg9yZW1haW5pbmdfY2FyZHMYCCADKA0ipgIKEVJvdW5kU2V0dGxl",
+            "Tm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhAKCHJvdW5kX25vGAIgASgNEhQK",
+            "DGxhbmRsb3JkX3dvbhgDIAEoCBIOCgZzcHJpbmcYBCABKAgSEwoLYW50aV9z",
+            "cHJpbmcYBSABKAgSEgoKYm9tYl9jb3VudBgGIAEoBRIUCgxyb2NrZXRfY291",
+            "bnQYByABKAUSEgoKYmFzZV9zY29yZRgIIAEoAxIYChBmaW5hbF9tdWx0aXBs",
+            "aWVyGAkgASgFEisKB3Jlc3VsdHMYCiADKAsyGi5kb3VkaXpodS5TZWF0U2V0",
+            "dGxlUmVzdWx0EhEKCXB1enpsZV9pZBgLIAEoCRIaChJwdXp6bGVfYm9udXNf",
+            "YmVhbnMYDCABKAMiIQoHUGluZ1JlcRIWCg5jbGllbnRfdW5peF9tcxgBIAEo",
+            "AyI6CghQb25nUmVzcBIWCg5jbGllbnRfdW5peF9tcxgBIAEoAxIWCg5zZXJ2",
+            "ZXJfdW5peF9tcxgCIAEoAyIsCgtFcnJvck5vdGlmeRIMCgRjb2RlGAEgASgF",
+            "Eg8KB21lc3NhZ2UYAiABKAkqYwoIUm9vbU1vZGUSFQoRUk9PTV9NT0RFX0NM",
+            "QVNTSUMQABIUChBST09NX01PREVfUkFOS0VEEAESFAoQUk9PTV9NT0RFX0ZS",
+            "SUVORBACEhQKEFJPT01fTU9ERV9QVVpaTEUQAypsCgpUYWJsZVBoYXNlEhEK",
+            "DVBIQVNFX1dBSVRJTkcQABIRCg1QSEFTRV9CSURESU5HEAESEgoOUEhBU0Vf",
+            "RE9VQkxJTkcQAhIRCg1QSEFTRV9QTEFZSU5HEAMSEQoNUEhBU0VfU0VUVExF",
+            "RBAEKkMKDERvdWJsZUNob2ljZRIPCgtET1VCTEVfTk9ORRAAEg0KCURPVUJM",
+            "RV9YMhABEhMKD0RPVUJMRV9TVVBFUl9YNBACKtICCghIYW5kVHlwZRIQCgxI",
+            "QU5EX0lOVkFMSUQQABINCglIQU5EX1BBU1MQARIPCgtIQU5EX1NJTkdMRRAC",
+            "Eg0KCUhBTkRfUEFJUhADEg8KC0hBTkRfVFJJUExFEAQSFgoSSEFORF9UUklQ",
+            "TEVfU0lOR0xFEAUSFAoQSEFORF9UUklQTEVfUEFJUhAGEhEKDUhBTkRfU1RS",
+            "QUlHSFQQBxIYChRIQU5EX0RPVUJMRV9TVFJBSUdIVBAIEhEKDUhBTkRfQUlS",
+            "UExBTkUQCRIZChVIQU5EX0FJUlBMQU5FX1NJTkdMRVMQChIXChNIQU5EX0FJ",
+            "UlBMQU5FX1BBSVJTEAsSGQoVSEFORF9GT1VSX1RXT19TSU5HTEVTEAwSFwoT",
+            "SEFORF9GT1VSX1RXT19QQUlSUxANEg0KCUhBTkRfQk9NQhAOEg8KC0hBTkRf",
+            "Uk9DS0VUEA9CKFoVZG91ZGl6aHVfc2VydmVyL3BiO3BiqgIORG91ZGl6aHUu",
+            "UHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Doudizhu.Proto.RoomMode), typeof(global::Doudizhu.Proto.TablePhase), typeof(global::Doudizhu.Proto.DoubleChoice), typeof(global::Doudizhu.Proto.HandType), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.SeatInfo), global::Doudizhu.Proto.SeatInfo.Parser, new[]{ "SeatIndex", "PlayerId", "Nickname", "CharacterId", "CostumeId", "Beans", "Ready", "Online", "Trusteeship", "IsLandlord", "HandCount", "BidScore", "DoubleChoice", "DoubleActed", "LastActionCards", "LastActionPass", "IsBot" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.EnterTableReq), global::Doudizhu.Proto.EnterTableReq.Parser, new[]{ "TableId", "RoomCode", "PlayerId", "Nickname", "CharacterId", "CostumeId", "Ticket", "TierId" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.EnterTableResp), global::Doudizhu.Proto.EnterTableResp.Parser, new[]{ "Ok", "ErrMsg", "TableId", "SeatIndex", "Snapshot" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.SeatInfo), global::Doudizhu.Proto.SeatInfo.Parser, new[]{ "SeatIndex", "PlayerId", "Nickname", "CharacterId", "CostumeId", "Beans", "Ready", "Online", "Trusteeship", "IsLandlord", "HandCount", "BidScore", "DoubleChoice", "DoubleActed", "LastActionCards", "LastActionPass", "IsBot", "OpenHand", "OpenHandCards" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.EnterTableReq), global::Doudizhu.Proto.EnterTableReq.Parser, new[]{ "TableId", "RoomCode", "PlayerId", "Nickname", "CharacterId", "CostumeId", "Ticket", "TierId", "IsSpectator" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.EnterTableResp), global::Doudizhu.Proto.EnterTableResp.Parser, new[]{ "Ok", "ErrMsg", "TableId", "SeatIndex", "Snapshot", "IsSpectator" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.StartPuzzleReq), global::Doudizhu.Proto.StartPuzzleReq.Parser, new[]{ "PuzzleId", "PlayerId", "Nickname", "CharacterId", "CostumeId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.OpenHandReq), global::Doudizhu.Proto.OpenHandReq.Parser, null, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.OpenHandNotify), global::Doudizhu.Proto.OpenHandNotify.Parser, new[]{ "TableId", "SeatIndex", "Cards", "Multiplier" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.ReadyReq), global::Doudizhu.Proto.ReadyReq.Parser, new[]{ "Ready" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.LeaveTableReq), global::Doudizhu.Proto.LeaveTableReq.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.ToggleTrusteeshipReq), global::Doudizhu.Proto.ToggleTrusteeshipReq.Parser, new[]{ "Enabled" }, null, null, null, null),
@@ -130,13 +143,13 @@ namespace Doudizhu.Proto {
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.DoubleReq), global::Doudizhu.Proto.DoubleReq.Parser, new[]{ "Choice" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PlayCardsReq), global::Doudizhu.Proto.PlayCardsReq.Parser, new[]{ "Pass", "Cards" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PlayCardsResp), global::Doudizhu.Proto.PlayCardsResp.Parser, new[]{ "Ok", "ErrMsg", "HandType" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.TableSnapshotNotify), global::Doudizhu.Proto.TableSnapshotNotify.Parser, new[]{ "TableId", "RoomCode", "Mode", "TierId", "RoundNo", "Phase", "BaseScore", "Multiplier", "LandlordSeat", "CurrentTurnSeat", "LastPlaySeat", "LastPlayType", "LastPlayCards", "BottomCards", "MySeat", "MyHand", "Seats", "TurnDeadlineUnixMs", "ServerUnixMs", "PlayedCardsHistory" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.TableSnapshotNotify), global::Doudizhu.Proto.TableSnapshotNotify.Parser, new[]{ "TableId", "RoomCode", "Mode", "TierId", "RoundNo", "Phase", "BaseScore", "Multiplier", "LandlordSeat", "CurrentTurnSeat", "LastPlaySeat", "LastPlayType", "LastPlayCards", "BottomCards", "MySeat", "MyHand", "Seats", "TurnDeadlineUnixMs", "ServerUnixMs", "PlayedCardsHistory", "IsSpectator", "PuzzleId", "SpectatorCount" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.DealCardsNotify), global::Doudizhu.Proto.DealCardsNotify.Parser, new[]{ "TableId", "RoundNo", "MySeat", "MyHand", "FirstBidSeat", "BaseScore", "TurnDeadlineUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.BidNotify), global::Doudizhu.Proto.BidNotify.Parser, new[]{ "TableId", "SeatIndex", "Score", "HighestBid", "LandlordConfirmed", "LandlordSeat", "BottomCards", "Multiplier", "NextTurnSeat", "Phase", "TurnDeadlineUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.DoubleNotify), global::Doudizhu.Proto.DoubleNotify.Parser, new[]{ "TableId", "SeatIndex", "Choice", "Multiplier", "AllDone", "NextTurnSeat", "Phase", "TurnDeadlineUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PlayCardsNotify), global::Doudizhu.Proto.PlayCardsNotify.Parser, new[]{ "TableId", "SeatIndex", "Pass", "Cards", "HandType", "RemainingCount", "Multiplier", "NextTurnSeat", "IsNewTrick", "TurnDeadlineUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.SeatSettleResult), global::Doudizhu.Proto.SeatSettleResult.Parser, new[]{ "SeatIndex", "PlayerId", "Nickname", "IsLandlord", "IsWinner", "DeltaBeans", "FinalBeans", "RemainingCards" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.RoundSettleNotify), global::Doudizhu.Proto.RoundSettleNotify.Parser, new[]{ "TableId", "RoundNo", "LandlordWon", "Spring", "AntiSpring", "BombCount", "RocketCount", "BaseScore", "FinalMultiplier", "Results" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.RoundSettleNotify), global::Doudizhu.Proto.RoundSettleNotify.Parser, new[]{ "TableId", "RoundNo", "LandlordWon", "Spring", "AntiSpring", "BombCount", "RocketCount", "BaseScore", "FinalMultiplier", "Results", "PuzzleId", "PuzzleBonusBeans" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PingReq), global::Doudizhu.Proto.PingReq.Parser, new[]{ "ClientUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PongResp), global::Doudizhu.Proto.PongResp.Parser, new[]{ "ClientUnixMs", "ServerUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.ErrorNotify), global::Doudizhu.Proto.ErrorNotify.Parser, new[]{ "Code", "Message" }, null, null, null, null)
@@ -150,6 +163,7 @@ namespace Doudizhu.Proto {
     [pbr::OriginalName("ROOM_MODE_CLASSIC")] Classic = 0,
     [pbr::OriginalName("ROOM_MODE_RANKED")] Ranked = 1,
     [pbr::OriginalName("ROOM_MODE_FRIEND")] Friend = 2,
+    [pbr::OriginalName("ROOM_MODE_PUZZLE")] Puzzle = 3,
   }
 
   public enum TablePhase {
@@ -240,6 +254,8 @@ namespace Doudizhu.Proto {
       lastActionCards_ = other.lastActionCards_.Clone();
       lastActionPass_ = other.lastActionPass_;
       isBot_ = other.isBot_;
+      openHand_ = other.openHand_;
+      openHandCards_ = other.openHandCards_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -461,6 +477,35 @@ namespace Doudizhu.Proto {
       }
     }
 
+    /// <summary>Field number for the "open_hand" field.</summary>
+    public const int OpenHandFieldNumber = 18;
+    private bool openHand_;
+    /// <summary>
+    /// true when player activated 明牌
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool OpenHand {
+      get { return openHand_; }
+      set {
+        openHand_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "open_hand_cards" field.</summary>
+    public const int OpenHandCardsFieldNumber = 19;
+    private static readonly pb::FieldCodec<uint> _repeated_openHandCards_codec
+        = pb::FieldCodec.ForUInt32(154);
+    private readonly pbc::RepeatedField<uint> openHandCards_ = new pbc::RepeatedField<uint>();
+    /// <summary>
+    /// populated only when open_hand == true
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<uint> OpenHandCards {
+      get { return openHandCards_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -493,6 +538,8 @@ namespace Doudizhu.Proto {
       if(!lastActionCards_.Equals(other.lastActionCards_)) return false;
       if (LastActionPass != other.LastActionPass) return false;
       if (IsBot != other.IsBot) return false;
+      if (OpenHand != other.OpenHand) return false;
+      if(!openHandCards_.Equals(other.openHandCards_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -517,6 +564,8 @@ namespace Doudizhu.Proto {
       hash ^= lastActionCards_.GetHashCode();
       if (LastActionPass != false) hash ^= LastActionPass.GetHashCode();
       if (IsBot != false) hash ^= IsBot.GetHashCode();
+      if (OpenHand != false) hash ^= OpenHand.GetHashCode();
+      hash ^= openHandCards_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -600,6 +649,11 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(136, 1);
         output.WriteBool(IsBot);
       }
+      if (OpenHand != false) {
+        output.WriteRawTag(144, 1);
+        output.WriteBool(OpenHand);
+      }
+      openHandCards_.WriteTo(output, _repeated_openHandCards_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -675,6 +729,11 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(136, 1);
         output.WriteBool(IsBot);
       }
+      if (OpenHand != false) {
+        output.WriteRawTag(144, 1);
+        output.WriteBool(OpenHand);
+      }
+      openHandCards_.WriteTo(ref output, _repeated_openHandCards_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -734,6 +793,10 @@ namespace Doudizhu.Proto {
       if (IsBot != false) {
         size += 2 + 1;
       }
+      if (OpenHand != false) {
+        size += 2 + 1;
+      }
+      size += openHandCards_.CalculateSize(_repeated_openHandCards_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -795,6 +858,10 @@ namespace Doudizhu.Proto {
       if (other.IsBot != false) {
         IsBot = other.IsBot;
       }
+      if (other.OpenHand != false) {
+        OpenHand = other.OpenHand;
+      }
+      openHandCards_.Add(other.openHandCards_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -881,6 +948,15 @@ namespace Doudizhu.Proto {
           }
           case 136: {
             IsBot = input.ReadBool();
+            break;
+          }
+          case 144: {
+            OpenHand = input.ReadBool();
+            break;
+          }
+          case 154:
+          case 152: {
+            openHandCards_.AddEntriesFrom(input, _repeated_openHandCards_codec);
             break;
           }
         }
@@ -971,6 +1047,15 @@ namespace Doudizhu.Proto {
             IsBot = input.ReadBool();
             break;
           }
+          case 144: {
+            OpenHand = input.ReadBool();
+            break;
+          }
+          case 154:
+          case 152: {
+            openHandCards_.AddEntriesFrom(ref input, _repeated_openHandCards_codec);
+            break;
+          }
         }
       }
     }
@@ -1021,6 +1106,7 @@ namespace Doudizhu.Proto {
       costumeId_ = other.costumeId_;
       ticket_ = other.ticket_;
       tierId_ = other.tierId_;
+      isSpectator_ = other.isSpectator_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1126,6 +1212,18 @@ namespace Doudizhu.Proto {
       }
     }
 
+    /// <summary>Field number for the "is_spectator" field.</summary>
+    public const int IsSpectatorFieldNumber = 9;
+    private bool isSpectator_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool IsSpectator {
+      get { return isSpectator_; }
+      set {
+        isSpectator_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1149,6 +1247,7 @@ namespace Doudizhu.Proto {
       if (CostumeId != other.CostumeId) return false;
       if (Ticket != other.Ticket) return false;
       if (TierId != other.TierId) return false;
+      if (IsSpectator != other.IsSpectator) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1164,6 +1263,7 @@ namespace Doudizhu.Proto {
       if (CostumeId.Length != 0) hash ^= CostumeId.GetHashCode();
       if (Ticket.Length != 0) hash ^= Ticket.GetHashCode();
       if (TierId != 0) hash ^= TierId.GetHashCode();
+      if (IsSpectator != false) hash ^= IsSpectator.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1214,6 +1314,10 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(64);
         output.WriteUInt32(TierId);
       }
+      if (IsSpectator != false) {
+        output.WriteRawTag(72);
+        output.WriteBool(IsSpectator);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1256,6 +1360,10 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(64);
         output.WriteUInt32(TierId);
       }
+      if (IsSpectator != false) {
+        output.WriteRawTag(72);
+        output.WriteBool(IsSpectator);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1289,6 +1397,9 @@ namespace Doudizhu.Proto {
       }
       if (TierId != 0) {
         size += 1 + pb::CodedOutputStream.ComputeUInt32Size(TierId);
+      }
+      if (IsSpectator != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1325,6 +1436,9 @@ namespace Doudizhu.Proto {
       }
       if (other.TierId != 0) {
         TierId = other.TierId;
+      }
+      if (other.IsSpectator != false) {
+        IsSpectator = other.IsSpectator;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1375,6 +1489,10 @@ namespace Doudizhu.Proto {
           }
           case 64: {
             TierId = input.ReadUInt32();
+            break;
+          }
+          case 72: {
+            IsSpectator = input.ReadBool();
             break;
           }
         }
@@ -1428,6 +1546,10 @@ namespace Doudizhu.Proto {
             TierId = input.ReadUInt32();
             break;
           }
+          case 72: {
+            IsSpectator = input.ReadBool();
+            break;
+          }
         }
       }
     }
@@ -1475,6 +1597,7 @@ namespace Doudizhu.Proto {
       tableId_ = other.tableId_;
       seatIndex_ = other.seatIndex_;
       snapshot_ = other.snapshot_ != null ? other.snapshot_.Clone() : null;
+      isSpectator_ = other.isSpectator_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1544,6 +1667,18 @@ namespace Doudizhu.Proto {
       }
     }
 
+    /// <summary>Field number for the "is_spectator" field.</summary>
+    public const int IsSpectatorFieldNumber = 6;
+    private bool isSpectator_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool IsSpectator {
+      get { return isSpectator_; }
+      set {
+        isSpectator_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -1564,6 +1699,7 @@ namespace Doudizhu.Proto {
       if (TableId != other.TableId) return false;
       if (SeatIndex != other.SeatIndex) return false;
       if (!object.Equals(Snapshot, other.Snapshot)) return false;
+      if (IsSpectator != other.IsSpectator) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -1576,6 +1712,7 @@ namespace Doudizhu.Proto {
       if (TableId != 0UL) hash ^= TableId.GetHashCode();
       if (SeatIndex != 0) hash ^= SeatIndex.GetHashCode();
       if (snapshot_ != null) hash ^= Snapshot.GetHashCode();
+      if (IsSpectator != false) hash ^= IsSpectator.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -1614,6 +1751,10 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(42);
         output.WriteMessage(Snapshot);
       }
+      if (IsSpectator != false) {
+        output.WriteRawTag(48);
+        output.WriteBool(IsSpectator);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1644,6 +1785,10 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(42);
         output.WriteMessage(Snapshot);
       }
+      if (IsSpectator != false) {
+        output.WriteRawTag(48);
+        output.WriteBool(IsSpectator);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1668,6 +1813,9 @@ namespace Doudizhu.Proto {
       }
       if (snapshot_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Snapshot);
+      }
+      if (IsSpectator != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1698,6 +1846,9 @@ namespace Doudizhu.Proto {
           Snapshot = new global::Doudizhu.Proto.TableSnapshotNotify();
         }
         Snapshot.MergeFrom(other.Snapshot);
+      }
+      if (other.IsSpectator != false) {
+        IsSpectator = other.IsSpectator;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1739,6 +1890,10 @@ namespace Doudizhu.Proto {
               Snapshot = new global::Doudizhu.Proto.TableSnapshotNotify();
             }
             input.ReadMessage(Snapshot);
+            break;
+          }
+          case 48: {
+            IsSpectator = input.ReadBool();
             break;
           }
         }
@@ -1783,6 +1938,817 @@ namespace Doudizhu.Proto {
             input.ReadMessage(Snapshot);
             break;
           }
+          case 48: {
+            IsSpectator = input.ReadBool();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class StartPuzzleReq : pb::IMessage<StartPuzzleReq>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<StartPuzzleReq> _parser = new pb::MessageParser<StartPuzzleReq>(() => new StartPuzzleReq());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<StartPuzzleReq> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[3]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public StartPuzzleReq() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public StartPuzzleReq(StartPuzzleReq other) : this() {
+      puzzleId_ = other.puzzleId_;
+      playerId_ = other.playerId_;
+      nickname_ = other.nickname_;
+      characterId_ = other.characterId_;
+      costumeId_ = other.costumeId_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public StartPuzzleReq Clone() {
+      return new StartPuzzleReq(this);
+    }
+
+    /// <summary>Field number for the "puzzle_id" field.</summary>
+    public const int PuzzleIdFieldNumber = 1;
+    private string puzzleId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string PuzzleId {
+      get { return puzzleId_; }
+      set {
+        puzzleId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "player_id" field.</summary>
+    public const int PlayerIdFieldNumber = 2;
+    private ulong playerId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong PlayerId {
+      get { return playerId_; }
+      set {
+        playerId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "nickname" field.</summary>
+    public const int NicknameFieldNumber = 3;
+    private string nickname_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Nickname {
+      get { return nickname_; }
+      set {
+        nickname_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "character_id" field.</summary>
+    public const int CharacterIdFieldNumber = 4;
+    private string characterId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string CharacterId {
+      get { return characterId_; }
+      set {
+        characterId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "costume_id" field.</summary>
+    public const int CostumeIdFieldNumber = 5;
+    private string costumeId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string CostumeId {
+      get { return costumeId_; }
+      set {
+        costumeId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as StartPuzzleReq);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(StartPuzzleReq other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (PuzzleId != other.PuzzleId) return false;
+      if (PlayerId != other.PlayerId) return false;
+      if (Nickname != other.Nickname) return false;
+      if (CharacterId != other.CharacterId) return false;
+      if (CostumeId != other.CostumeId) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (PuzzleId.Length != 0) hash ^= PuzzleId.GetHashCode();
+      if (PlayerId != 0UL) hash ^= PlayerId.GetHashCode();
+      if (Nickname.Length != 0) hash ^= Nickname.GetHashCode();
+      if (CharacterId.Length != 0) hash ^= CharacterId.GetHashCode();
+      if (CostumeId.Length != 0) hash ^= CostumeId.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (PuzzleId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(PuzzleId);
+      }
+      if (PlayerId != 0UL) {
+        output.WriteRawTag(16);
+        output.WriteUInt64(PlayerId);
+      }
+      if (Nickname.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(Nickname);
+      }
+      if (CharacterId.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(CharacterId);
+      }
+      if (CostumeId.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(CostumeId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (PuzzleId.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(PuzzleId);
+      }
+      if (PlayerId != 0UL) {
+        output.WriteRawTag(16);
+        output.WriteUInt64(PlayerId);
+      }
+      if (Nickname.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(Nickname);
+      }
+      if (CharacterId.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(CharacterId);
+      }
+      if (CostumeId.Length != 0) {
+        output.WriteRawTag(42);
+        output.WriteString(CostumeId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (PuzzleId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(PuzzleId);
+      }
+      if (PlayerId != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(PlayerId);
+      }
+      if (Nickname.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Nickname);
+      }
+      if (CharacterId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(CharacterId);
+      }
+      if (CostumeId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(CostumeId);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(StartPuzzleReq other) {
+      if (other == null) {
+        return;
+      }
+      if (other.PuzzleId.Length != 0) {
+        PuzzleId = other.PuzzleId;
+      }
+      if (other.PlayerId != 0UL) {
+        PlayerId = other.PlayerId;
+      }
+      if (other.Nickname.Length != 0) {
+        Nickname = other.Nickname;
+      }
+      if (other.CharacterId.Length != 0) {
+        CharacterId = other.CharacterId;
+      }
+      if (other.CostumeId.Length != 0) {
+        CostumeId = other.CostumeId;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            PuzzleId = input.ReadString();
+            break;
+          }
+          case 16: {
+            PlayerId = input.ReadUInt64();
+            break;
+          }
+          case 26: {
+            Nickname = input.ReadString();
+            break;
+          }
+          case 34: {
+            CharacterId = input.ReadString();
+            break;
+          }
+          case 42: {
+            CostumeId = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            PuzzleId = input.ReadString();
+            break;
+          }
+          case 16: {
+            PlayerId = input.ReadUInt64();
+            break;
+          }
+          case 26: {
+            Nickname = input.ReadString();
+            break;
+          }
+          case 34: {
+            CharacterId = input.ReadString();
+            break;
+          }
+          case 42: {
+            CostumeId = input.ReadString();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class OpenHandReq : pb::IMessage<OpenHandReq>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<OpenHandReq> _parser = new pb::MessageParser<OpenHandReq>(() => new OpenHandReq());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<OpenHandReq> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[4]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public OpenHandReq() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public OpenHandReq(OpenHandReq other) : this() {
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public OpenHandReq Clone() {
+      return new OpenHandReq(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as OpenHandReq);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(OpenHandReq other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(OpenHandReq other) {
+      if (other == null) {
+        return;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class OpenHandNotify : pb::IMessage<OpenHandNotify>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<OpenHandNotify> _parser = new pb::MessageParser<OpenHandNotify>(() => new OpenHandNotify());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<OpenHandNotify> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[5]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public OpenHandNotify() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public OpenHandNotify(OpenHandNotify other) : this() {
+      tableId_ = other.tableId_;
+      seatIndex_ = other.seatIndex_;
+      cards_ = other.cards_.Clone();
+      multiplier_ = other.multiplier_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public OpenHandNotify Clone() {
+      return new OpenHandNotify(this);
+    }
+
+    /// <summary>Field number for the "table_id" field.</summary>
+    public const int TableIdFieldNumber = 1;
+    private ulong tableId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong TableId {
+      get { return tableId_; }
+      set {
+        tableId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "seat_index" field.</summary>
+    public const int SeatIndexFieldNumber = 2;
+    private int seatIndex_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int SeatIndex {
+      get { return seatIndex_; }
+      set {
+        seatIndex_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "cards" field.</summary>
+    public const int CardsFieldNumber = 3;
+    private static readonly pb::FieldCodec<uint> _repeated_cards_codec
+        = pb::FieldCodec.ForUInt32(26);
+    private readonly pbc::RepeatedField<uint> cards_ = new pbc::RepeatedField<uint>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<uint> Cards {
+      get { return cards_; }
+    }
+
+    /// <summary>Field number for the "multiplier" field.</summary>
+    public const int MultiplierFieldNumber = 4;
+    private int multiplier_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int Multiplier {
+      get { return multiplier_; }
+      set {
+        multiplier_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as OpenHandNotify);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(OpenHandNotify other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (TableId != other.TableId) return false;
+      if (SeatIndex != other.SeatIndex) return false;
+      if(!cards_.Equals(other.cards_)) return false;
+      if (Multiplier != other.Multiplier) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (TableId != 0UL) hash ^= TableId.GetHashCode();
+      if (SeatIndex != 0) hash ^= SeatIndex.GetHashCode();
+      hash ^= cards_.GetHashCode();
+      if (Multiplier != 0) hash ^= Multiplier.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (TableId != 0UL) {
+        output.WriteRawTag(8);
+        output.WriteUInt64(TableId);
+      }
+      if (SeatIndex != 0) {
+        output.WriteRawTag(16);
+        output.WriteInt32(SeatIndex);
+      }
+      cards_.WriteTo(output, _repeated_cards_codec);
+      if (Multiplier != 0) {
+        output.WriteRawTag(32);
+        output.WriteInt32(Multiplier);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (TableId != 0UL) {
+        output.WriteRawTag(8);
+        output.WriteUInt64(TableId);
+      }
+      if (SeatIndex != 0) {
+        output.WriteRawTag(16);
+        output.WriteInt32(SeatIndex);
+      }
+      cards_.WriteTo(ref output, _repeated_cards_codec);
+      if (Multiplier != 0) {
+        output.WriteRawTag(32);
+        output.WriteInt32(Multiplier);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (TableId != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(TableId);
+      }
+      if (SeatIndex != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(SeatIndex);
+      }
+      size += cards_.CalculateSize(_repeated_cards_codec);
+      if (Multiplier != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeInt32Size(Multiplier);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(OpenHandNotify other) {
+      if (other == null) {
+        return;
+      }
+      if (other.TableId != 0UL) {
+        TableId = other.TableId;
+      }
+      if (other.SeatIndex != 0) {
+        SeatIndex = other.SeatIndex;
+      }
+      cards_.Add(other.cards_);
+      if (other.Multiplier != 0) {
+        Multiplier = other.Multiplier;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            TableId = input.ReadUInt64();
+            break;
+          }
+          case 16: {
+            SeatIndex = input.ReadInt32();
+            break;
+          }
+          case 26:
+          case 24: {
+            cards_.AddEntriesFrom(input, _repeated_cards_codec);
+            break;
+          }
+          case 32: {
+            Multiplier = input.ReadInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            TableId = input.ReadUInt64();
+            break;
+          }
+          case 16: {
+            SeatIndex = input.ReadInt32();
+            break;
+          }
+          case 26:
+          case 24: {
+            cards_.AddEntriesFrom(ref input, _repeated_cards_codec);
+            break;
+          }
+          case 32: {
+            Multiplier = input.ReadInt32();
+            break;
+          }
         }
       }
     }
@@ -1805,7 +2771,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[3]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[6]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2003,7 +2969,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[4]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[7]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2164,7 +3130,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[5]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[8]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2347,10 +3313,6 @@ namespace Doudizhu.Proto {
 
   }
 
-  /// <summary>
-  /// Explicitly request server-driven companion seats for open slots in a waiting table.
-  /// Default matchmaking and friend rooms wait for real human players unless this is sent.
-  /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class FillBotsReq : pb::IMessage<FillBotsReq>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -2366,7 +3328,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[6]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[9]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2527,7 +3489,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[7]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[10]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2762,7 +3724,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[8]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[11]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2809,9 +3771,6 @@ namespace Doudizhu.Proto {
     /// <summary>Field number for the "expression" field.</summary>
     public const int ExpressionFieldNumber = 2;
     private string expression_ = "";
-    /// <summary>
-    /// calm/smile/laugh/thinking/surprise/smug/sad/angry
-    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public string Expression {
@@ -3037,7 +3996,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[9]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[12]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3494,7 +4453,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[10]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[13]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3527,9 +4486,6 @@ namespace Doudizhu.Proto {
     /// <summary>Field number for the "score" field.</summary>
     public const int ScoreFieldNumber = 1;
     private int score_;
-    /// <summary>
-    /// 0 = pass (不叫), 1/2/3 = score bid (1分/2分/3分)
-    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int Score {
@@ -3695,7 +4651,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[11]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[14]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3893,7 +4849,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[12]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[15]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4119,7 +5075,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[13]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[16]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4391,7 +5347,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[14]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[17]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4431,6 +5387,9 @@ namespace Doudizhu.Proto {
       turnDeadlineUnixMs_ = other.turnDeadlineUnixMs_;
       serverUnixMs_ = other.serverUnixMs_;
       playedCardsHistory_ = other.playedCardsHistory_.Clone();
+      isSpectator_ = other.isSpectator_;
+      puzzleId_ = other.puzzleId_;
+      spectatorCount_ = other.spectatorCount_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -4539,9 +5498,6 @@ namespace Doudizhu.Proto {
     /// <summary>Field number for the "landlord_seat" field.</summary>
     public const int LandlordSeatFieldNumber = 9;
     private int landlordSeat_;
-    /// <summary>
-    /// -1 before landlord is confirmed
-    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int LandlordSeat {
@@ -4554,9 +5510,6 @@ namespace Doudizhu.Proto {
     /// <summary>Field number for the "current_turn_seat" field.</summary>
     public const int CurrentTurnSeatFieldNumber = 10;
     private int currentTurnSeat_;
-    /// <summary>
-    /// -1 when waiting/doubling/settled
-    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int CurrentTurnSeat {
@@ -4569,9 +5522,6 @@ namespace Doudizhu.Proto {
     /// <summary>Field number for the "last_play_seat" field.</summary>
     public const int LastPlaySeatFieldNumber = 11;
     private int lastPlaySeat_;
-    /// <summary>
-    /// -1 when trick is open
-    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int LastPlaySeat {
@@ -4609,9 +5559,6 @@ namespace Doudizhu.Proto {
     private static readonly pb::FieldCodec<uint> _repeated_bottomCards_codec
         = pb::FieldCodec.ForUInt32(114);
     private readonly pbc::RepeatedField<uint> bottomCards_ = new pbc::RepeatedField<uint>();
-    /// <summary>
-    /// revealed only after landlord is confirmed
-    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<uint> BottomCards {
@@ -4635,9 +5582,6 @@ namespace Doudizhu.Proto {
     private static readonly pb::FieldCodec<uint> _repeated_myHand_codec
         = pb::FieldCodec.ForUInt32(130);
     private readonly pbc::RepeatedField<uint> myHand_ = new pbc::RepeatedField<uint>();
-    /// <summary>
-    /// private to receiver seat
-    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<uint> MyHand {
@@ -4684,13 +5628,46 @@ namespace Doudizhu.Proto {
     private static readonly pb::FieldCodec<uint> _repeated_playedCardsHistory_codec
         = pb::FieldCodec.ForUInt32(162);
     private readonly pbc::RepeatedField<uint> playedCardsHistory_ = new pbc::RepeatedField<uint>();
-    /// <summary>
-    /// for card counter (记牌器) &amp; reconnect recovery
-    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public pbc::RepeatedField<uint> PlayedCardsHistory {
       get { return playedCardsHistory_; }
+    }
+
+    /// <summary>Field number for the "is_spectator" field.</summary>
+    public const int IsSpectatorFieldNumber = 21;
+    private bool isSpectator_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool IsSpectator {
+      get { return isSpectator_; }
+      set {
+        isSpectator_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "puzzle_id" field.</summary>
+    public const int PuzzleIdFieldNumber = 22;
+    private string puzzleId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string PuzzleId {
+      get { return puzzleId_; }
+      set {
+        puzzleId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "spectator_count" field.</summary>
+    public const int SpectatorCountFieldNumber = 23;
+    private int spectatorCount_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int SpectatorCount {
+      get { return spectatorCount_; }
+      set {
+        spectatorCount_ = value;
+      }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4728,6 +5705,9 @@ namespace Doudizhu.Proto {
       if (TurnDeadlineUnixMs != other.TurnDeadlineUnixMs) return false;
       if (ServerUnixMs != other.ServerUnixMs) return false;
       if(!playedCardsHistory_.Equals(other.playedCardsHistory_)) return false;
+      if (IsSpectator != other.IsSpectator) return false;
+      if (PuzzleId != other.PuzzleId) return false;
+      if (SpectatorCount != other.SpectatorCount) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -4755,6 +5735,9 @@ namespace Doudizhu.Proto {
       if (TurnDeadlineUnixMs != 0L) hash ^= TurnDeadlineUnixMs.GetHashCode();
       if (ServerUnixMs != 0L) hash ^= ServerUnixMs.GetHashCode();
       hash ^= playedCardsHistory_.GetHashCode();
+      if (IsSpectator != false) hash ^= IsSpectator.GetHashCode();
+      if (PuzzleId.Length != 0) hash ^= PuzzleId.GetHashCode();
+      if (SpectatorCount != 0) hash ^= SpectatorCount.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -4838,6 +5821,18 @@ namespace Doudizhu.Proto {
         output.WriteInt64(ServerUnixMs);
       }
       playedCardsHistory_.WriteTo(output, _repeated_playedCardsHistory_codec);
+      if (IsSpectator != false) {
+        output.WriteRawTag(168, 1);
+        output.WriteBool(IsSpectator);
+      }
+      if (PuzzleId.Length != 0) {
+        output.WriteRawTag(178, 1);
+        output.WriteString(PuzzleId);
+      }
+      if (SpectatorCount != 0) {
+        output.WriteRawTag(184, 1);
+        output.WriteInt32(SpectatorCount);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -4913,6 +5908,18 @@ namespace Doudizhu.Proto {
         output.WriteInt64(ServerUnixMs);
       }
       playedCardsHistory_.WriteTo(ref output, _repeated_playedCardsHistory_codec);
+      if (IsSpectator != false) {
+        output.WriteRawTag(168, 1);
+        output.WriteBool(IsSpectator);
+      }
+      if (PuzzleId.Length != 0) {
+        output.WriteRawTag(178, 1);
+        output.WriteString(PuzzleId);
+      }
+      if (SpectatorCount != 0) {
+        output.WriteRawTag(184, 1);
+        output.WriteInt32(SpectatorCount);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -4973,6 +5980,15 @@ namespace Doudizhu.Proto {
         size += 2 + pb::CodedOutputStream.ComputeInt64Size(ServerUnixMs);
       }
       size += playedCardsHistory_.CalculateSize(_repeated_playedCardsHistory_codec);
+      if (IsSpectator != false) {
+        size += 2 + 1;
+      }
+      if (PuzzleId.Length != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeStringSize(PuzzleId);
+      }
+      if (SpectatorCount != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeInt32Size(SpectatorCount);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -5035,6 +6051,15 @@ namespace Doudizhu.Proto {
         ServerUnixMs = other.ServerUnixMs;
       }
       playedCardsHistory_.Add(other.playedCardsHistory_);
+      if (other.IsSpectator != false) {
+        IsSpectator = other.IsSpectator;
+      }
+      if (other.PuzzleId.Length != 0) {
+        PuzzleId = other.PuzzleId;
+      }
+      if (other.SpectatorCount != 0) {
+        SpectatorCount = other.SpectatorCount;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -5136,6 +6161,18 @@ namespace Doudizhu.Proto {
           case 162:
           case 160: {
             playedCardsHistory_.AddEntriesFrom(input, _repeated_playedCardsHistory_codec);
+            break;
+          }
+          case 168: {
+            IsSpectator = input.ReadBool();
+            break;
+          }
+          case 178: {
+            PuzzleId = input.ReadString();
+            break;
+          }
+          case 184: {
+            SpectatorCount = input.ReadInt32();
             break;
           }
         }
@@ -5241,6 +6278,18 @@ namespace Doudizhu.Proto {
             playedCardsHistory_.AddEntriesFrom(ref input, _repeated_playedCardsHistory_codec);
             break;
           }
+          case 168: {
+            IsSpectator = input.ReadBool();
+            break;
+          }
+          case 178: {
+            PuzzleId = input.ReadString();
+            break;
+          }
+          case 184: {
+            SpectatorCount = input.ReadInt32();
+            break;
+          }
         }
       }
     }
@@ -5263,7 +6312,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[15]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[18]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5674,7 +6723,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[16]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[19]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6233,7 +7282,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[17]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[20]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -6690,7 +7739,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[18]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[21]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7212,7 +8261,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[19]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[22]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7660,7 +8709,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[20]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[23]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -7690,6 +8739,8 @@ namespace Doudizhu.Proto {
       baseScore_ = other.baseScore_;
       finalMultiplier_ = other.finalMultiplier_;
       results_ = other.results_.Clone();
+      puzzleId_ = other.puzzleId_;
+      puzzleBonusBeans_ = other.puzzleBonusBeans_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -7818,6 +8869,30 @@ namespace Doudizhu.Proto {
       get { return results_; }
     }
 
+    /// <summary>Field number for the "puzzle_id" field.</summary>
+    public const int PuzzleIdFieldNumber = 11;
+    private string puzzleId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string PuzzleId {
+      get { return puzzleId_; }
+      set {
+        puzzleId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "puzzle_bonus_beans" field.</summary>
+    public const int PuzzleBonusBeansFieldNumber = 12;
+    private long puzzleBonusBeans_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long PuzzleBonusBeans {
+      get { return puzzleBonusBeans_; }
+      set {
+        puzzleBonusBeans_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -7843,6 +8918,8 @@ namespace Doudizhu.Proto {
       if (BaseScore != other.BaseScore) return false;
       if (FinalMultiplier != other.FinalMultiplier) return false;
       if(!results_.Equals(other.results_)) return false;
+      if (PuzzleId != other.PuzzleId) return false;
+      if (PuzzleBonusBeans != other.PuzzleBonusBeans) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -7860,6 +8937,8 @@ namespace Doudizhu.Proto {
       if (BaseScore != 0L) hash ^= BaseScore.GetHashCode();
       if (FinalMultiplier != 0) hash ^= FinalMultiplier.GetHashCode();
       hash ^= results_.GetHashCode();
+      if (PuzzleId.Length != 0) hash ^= PuzzleId.GetHashCode();
+      if (PuzzleBonusBeans != 0L) hash ^= PuzzleBonusBeans.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -7915,6 +8994,14 @@ namespace Doudizhu.Proto {
         output.WriteInt32(FinalMultiplier);
       }
       results_.WriteTo(output, _repeated_results_codec);
+      if (PuzzleId.Length != 0) {
+        output.WriteRawTag(90);
+        output.WriteString(PuzzleId);
+      }
+      if (PuzzleBonusBeans != 0L) {
+        output.WriteRawTag(96);
+        output.WriteInt64(PuzzleBonusBeans);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -7962,6 +9049,14 @@ namespace Doudizhu.Proto {
         output.WriteInt32(FinalMultiplier);
       }
       results_.WriteTo(ref output, _repeated_results_codec);
+      if (PuzzleId.Length != 0) {
+        output.WriteRawTag(90);
+        output.WriteString(PuzzleId);
+      }
+      if (PuzzleBonusBeans != 0L) {
+        output.WriteRawTag(96);
+        output.WriteInt64(PuzzleBonusBeans);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -8000,6 +9095,12 @@ namespace Doudizhu.Proto {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(FinalMultiplier);
       }
       size += results_.CalculateSize(_repeated_results_codec);
+      if (PuzzleId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(PuzzleId);
+      }
+      if (PuzzleBonusBeans != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(PuzzleBonusBeans);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -8040,6 +9141,12 @@ namespace Doudizhu.Proto {
         FinalMultiplier = other.FinalMultiplier;
       }
       results_.Add(other.results_);
+      if (other.PuzzleId.Length != 0) {
+        PuzzleId = other.PuzzleId;
+      }
+      if (other.PuzzleBonusBeans != 0L) {
+        PuzzleBonusBeans = other.PuzzleBonusBeans;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -8097,6 +9204,14 @@ namespace Doudizhu.Proto {
           }
           case 82: {
             results_.AddEntriesFrom(input, _repeated_results_codec);
+            break;
+          }
+          case 90: {
+            PuzzleId = input.ReadString();
+            break;
+          }
+          case 96: {
+            PuzzleBonusBeans = input.ReadInt64();
             break;
           }
         }
@@ -8158,6 +9273,14 @@ namespace Doudizhu.Proto {
             results_.AddEntriesFrom(ref input, _repeated_results_codec);
             break;
           }
+          case 90: {
+            PuzzleId = input.ReadString();
+            break;
+          }
+          case 96: {
+            PuzzleBonusBeans = input.ReadInt64();
+            break;
+          }
         }
       }
     }
@@ -8180,7 +9303,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[21]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[24]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8378,7 +9501,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[22]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[25]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -8613,7 +9736,7 @@ namespace Doudizhu.Proto {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[23]; }
+      get { return global::Doudizhu.Proto.DoudizhuReflection.Descriptor.MessageTypes[26]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

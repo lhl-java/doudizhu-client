@@ -79,6 +79,10 @@ namespace Doudizhu.Editor
                 throw new InvalidOperationException($"Build {target} failed: {report.summary.result}");
             }
             Debug.Log($"[Doudizhu] Build {target} SUCCEEDED -> {locationPathName} ({report.summary.totalSize / (1024f * 1024f):F2} MiB)");
+            if (Application.isBatchMode)
+            {
+                EditorApplication.Exit(0);
+            }
         }
     }
 }

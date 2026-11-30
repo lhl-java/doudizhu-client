@@ -28,10 +28,10 @@ namespace Doudizhu.Gameplay
 
         private static readonly (int Id, string Expr, string Text)[] QuickChats =
         {
-            (1, "smile", "三位道友，一桌好牌！"),
+            (1, "smile", "恭喜发财，三位道友一桌好牌！"),
             (2, "thinking", "快些出牌吧~"),
-            (3, "laugh", "炸得漂亮！"),
-            (4, "smug", "这局贫道赢定了！")
+            (3, "laugh", "招财进宝，炸得漂亮！"),
+            (4, "smug", "福星高照，这局贫道赢定了！")
         };
 
         private DdzArtLoader _art;
@@ -124,6 +124,10 @@ namespace Doudizhu.Gameplay
         private Image _modeNoShuffleBadgeImg;
         private GameObject _spectatorTopBadge;
         private Image _spectatorTopBadgeImg;
+        private GameObject _potBadge;
+        private Image _potBadgeBg;
+        private Image _potIconImg;
+        private Text _potText;
         private GameObject _spectatorBanner;
         private GameObject _reconnectBanner;
         private Image _reconnectIconImg;
@@ -360,6 +364,7 @@ namespace Doudizhu.Gameplay
                 ClearOpenHandZone(_seatWidgets[i]);
             }
             RefreshBottomCards(null);
+            UpdatePotDisplay(0);
             RebuildHandCards();
             RefreshActionBars();
             RefreshCardCounter();
@@ -437,6 +442,7 @@ namespace Doudizhu.Gameplay
             }
             _seatWidgets[rel].Rig.ShowChatAndExpression("smug", $"明牌 ×2！（总倍 ×{oh.Multiplier}）", 2.6f);
             ShowOpenHandCards(_seatWidgets[rel], oh.Cards);
+            UpdatePotDisplay(oh.PotBeans);
             TriggerSplashBadge("badge-openhand-banner");
             _sfx.Play(DdzSfx.Bid);
             RefreshActionBars();
@@ -509,6 +515,7 @@ namespace Doudizhu.Gameplay
 
             _currentHints.Clear();
             _hintCursor = 0;
+            UpdatePotDisplay(pn.PotBeans);
             UpdateTurnRings();
             RefreshActionBars();
             RefreshCardCounter();
@@ -538,9 +545,12 @@ namespace Doudizhu.Gameplay
                 if (settle.AntiSpring) sb.AppendLine("【反春 ×2】");
                 if (settle.BombCount > 0 || settle.RocketCount > 0)
                     sb.AppendLine($"炸弹 {settle.BombCount} · 王炸 {settle.RocketCount}");
+                if (settle.PotBeans > 0)
+                    sb.AppendLine($"【新春聚宝盆彩金 +{settle.PotBeans} 豆】");
             }
             sb.AppendLine();
 
+            long myPotBonus = 0;
             foreach (var r in settle.Results)
             {
                 int rel = RelativeSlot(r.SeatIndex);
@@ -550,6 +560,7 @@ namespace Doudizhu.Gameplay
                 {
                     iWon = r.IsWinner;
                     _myBeans = r.FinalBeans;
+                    myPotBonus = r.PotBonusBeans;
                     if (!string.IsNullOrEmpty(r.NewRankTitle)) _myRankTitle = r.NewRankTitle;
                     _myRankPoints = r.RankPoints;
                     _myWinStreak = r.WinStreak;
@@ -561,9 +572,14 @@ namespace Doudizhu.Gameplay
                 }
                 string role = r.IsLandlord ? "地主" : "农民";
                 string sign = r.DeltaBeans >= 0 ? "+" : "";
+                string potTxt = r.PotBonusBeans > 0 ? $" +聚宝盆{r.PotBonusBeans}" : "";
                 string streakTxt = r.WinStreak >= 2 ? $" · {r.WinStreak}连胜" : "";
                 string realmTxt = string.IsNullOrEmpty(r.NewRankTitle) ? "" : $" ({r.NewRankTitle})";
-                sb.AppendLine($"{r.Nickname} [{role}]{realmTxt}  {sign}{r.DeltaBeans} 豆  (余 {r.FinalBeans}){streakTxt}");
+                sb.AppendLine($"{r.Nickname} [{role}]{realmTxt}  {sign}{r.DeltaBeans}{potTxt} 豆  (余 {r.FinalBeans}){streakTxt}");
+            }
+            if (myPotBonus > 0)
+            {
+                _fxPlayer?.PlayFx("reward-sparkle", new Vector2(0f, 30f), 360f);
             }
             if (iRankedUp)
             {
@@ -642,6 +658,7 @@ namespace Doudizhu.Gameplay
             if (_modeNoShuffleBadge != null) _modeNoShuffleBadge.SetActive(snap.Mode == RoomMode.NoShuffle);
             if (_spectatorTopBadge != null) _spectatorTopBadge.SetActive(_isSpectator);
             if (_spectatorBanner != null) _spectatorBanner.SetActive(_isSpectator);
+            UpdatePotDisplay(snap.PotBeans);
 
             RefreshBottomCards(snap.BottomCards.Count == 3 ? snap.BottomCards : null);
 
@@ -1523,6 +1540,20 @@ namespace Doudizhu.Gameplay
             spTopLbl.rectTransform.offsetMax = Vector2.zero;
             _spectatorTopBadge.SetActive(false);
 
+            // Live Treasure Bowl (聚宝盆) Pot Display below CardCounterStrip
+            _potBadge = CreatePanel(_tableLayer.transform, "TreasurePotBadge", new Color(0.14f, 0.08f, 0.05f, 0.88f));
+            _potBadgeBg = _potBadge.GetComponent<Image>();
+            Place(_potBadge.GetComponent<RectTransform>(), new Vector2(0.5f, 0.82f), new Vector2(310f, 44f), Vector2.zero);
+            var potIcGo = new GameObject("PotIcon", typeof(RectTransform), typeof(Image));
+            potIcGo.transform.SetParent(_potBadge.transform, false);
+            _potIconImg = potIcGo.GetComponent<Image>();
+            _potIconImg.preserveAspect = true;
+            _potIconImg.raycastTarget = false;
+            Place(_potIconImg.rectTransform, new Vector2(0.13f, 0.5f), new Vector2(38f, 36f), Vector2.zero);
+            _potText = CreateText(_potBadge.transform, "PotText", "聚宝盆彩金：+0 豆", 18, TextAnchor.MiddleLeft, new Color(0.99f, 0.88f, 0.48f, 1f));
+            Place(_potText.rectTransform, new Vector2(0.58f, 0.5f), new Vector2(236f, 34f), Vector2.zero);
+            _potBadge.SetActive(false);
+
             // Spectator banner
             _spectatorBanner = CreatePanel(_tableLayer.transform, "SpectatorBanner", new Color(0.12f, 0.25f, 0.30f, 0.88f));
             Place(_spectatorBanner.GetComponent<RectTransform>(), new Vector2(0.5f, 0.12f), new Vector2(540f, 54f), Vector2.zero);
@@ -1829,6 +1860,21 @@ namespace Doudizhu.Gameplay
                 Sprite sp = _art.GetAtlasSprite("icon-reconnect");
                 if (sp != null) { _reconnectIconImg.sprite = sp; _reconnectIconImg.color = Color.white; }
             }
+            if (_potIconImg != null)
+            {
+                Sprite sp = _art.GetAtlasSprite("icon-cny-treasure-bowl") ?? _art.GetAtlasSprite("icon-relief-beans");
+                if (sp != null) { _potIconImg.sprite = sp; _potIconImg.color = Color.white; }
+            }
+            if (_potBadgeBg != null)
+            {
+                Sprite sp = _art.GetAtlasSprite("badge-cny-pot") ?? _art.GetAtlasSprite("ui.controls.panel.png");
+                if (sp != null) { _potBadgeBg.sprite = sp; _potBadgeBg.color = new Color(1f, 1f, 1f, 0.94f); }
+            }
+            if (_art.RuntimeIndex?.scenes != null && _art.RuntimeIndex.scenes.TryGetValue("cny-lobby", out string cnyLobbyPath))
+            {
+                var sp = _art.GetCachedStandaloneSprite(cnyLobbyPath);
+                if (sp != null && _lobbyBg != null) { _lobbyBg.sprite = sp; _lobbyBg.color = Color.white; }
+            }
             RefreshSortButtonVisual();
             UpdateProfileBarText();
             Sprite backJade = _art.GetAtlasSprite("ui.cards-source.back-jade.png");
@@ -1945,16 +1991,24 @@ namespace Doudizhu.Gameplay
             };
         }
 
+        private void UpdatePotDisplay(long potBeans)
+        {
+            if (_potBadge == null || _potText == null) return;
+            bool show = string.IsNullOrEmpty(_activePuzzleId) && potBeans > 0;
+            _potBadge.SetActive(show);
+            if (show) _potText.text = $"聚宝盆彩金：+{potBeans} 豆";
+        }
+
         private void RefreshTableBackdrop()
         {
             if (_art?.RuntimeIndex == null) return;
-            string sceneKey = _nightScene ? "night" : "day";
+            string sceneKey = _nightScene ? "night" : (_art.RuntimeIndex.scenes.ContainsKey("cny-table") ? "cny-table" : "day");
             if (_art.RuntimeIndex.scenes.TryGetValue(sceneKey, out string sPath))
             {
                 var sp = _art.GetCachedStandaloneSprite(sPath);
                 if (sp != null && _tableSceneBg != null) { _tableSceneBg.sprite = sp; _tableSceneBg.color = Color.white; }
             }
-            string tableKey = _peachTable ? "peach" : "jade";
+            string tableKey = _peachTable ? "peach" : (_art.RuntimeIndex.tables.ContainsKey("cny-fortune") ? "cny-fortune" : "jade");
             if (_art.RuntimeIndex.tables.TryGetValue(tableKey, out string tPath))
             {
                 var sp = _art.GetCachedStandaloneSprite(tPath);

@@ -45,87 +45,89 @@ namespace Doudizhu.Proto {
             "c2hvdE5vdGlmeRIUCgxpc19zcGVjdGF0b3IYBiABKAgicgoOU3RhcnRQdXp6",
             "bGVSZXESEQoJcHV6emxlX2lkGAEgASgJEhEKCXBsYXllcl9pZBgCIAEoBBIQ",
             "CghuaWNrbmFtZRgDIAEoCRIUCgxjaGFyYWN0ZXJfaWQYBCABKAkSEgoKY29z",
-            "dHVtZV9pZBgFIAEoCSINCgtPcGVuSGFuZFJlcSJZCg5PcGVuSGFuZE5vdGlm",
+            "dHVtZV9pZBgFIAEoCSINCgtPcGVuSGFuZFJlcSJsCg5PcGVuSGFuZE5vdGlm",
             "eRIQCgh0YWJsZV9pZBgBIAEoBBISCgpzZWF0X2luZGV4GAIgASgFEg0KBWNh",
-            "cmRzGAMgAygNEhIKCm11bHRpcGxpZXIYBCABKAUiGQoIUmVhZHlSZXESDQoF",
-            "cmVhZHkYASABKAgiDwoNTGVhdmVUYWJsZVJlcSInChRUb2dnbGVUcnVzdGVl",
-            "c2hpcFJlcRIPCgdlbmFibGVkGAEgASgIIg0KC0ZpbGxCb3RzUmVxIj0KEVVw",
-            "ZGF0ZUNvc21ldGljUmVxEhQKDGNoYXJhY3Rlcl9pZBgBIAEoCRISCgpjb3N0",
-            "dW1lX2lkGAIgASgJIj4KB0NoYXRSZXESEQoJcHJlc2V0X2lkGAEgASgFEhIK",
-            "CmV4cHJlc3Npb24YAiABKAkSDAoEdGV4dBgDIAEoCSKkAQoKQ2hhdE5vdGlm",
-            "eRIQCgh0YWJsZV9pZBgBIAEoBBISCgpzZWF0X2luZGV4GAIgASgFEhEKCXBs",
-            "YXllcl9pZBgDIAEoBBIQCghuaWNrbmFtZRgEIAEoCRIRCglwcmVzZXRfaWQY",
-            "BSABKAUSEgoKZXhwcmVzc2lvbhgGIAEoCRIMCgR0ZXh0GAcgASgJEhYKDnNl",
-            "cnZlcl91bml4X21zGAggASgDIhcKBkJpZFJlcRINCgVzY29yZRgBIAEoBSIz",
-            "CglEb3VibGVSZXESJgoGY2hvaWNlGAEgASgOMhYuZG91ZGl6aHUuRG91Ymxl",
-            "Q2hvaWNlIisKDFBsYXlDYXJkc1JlcRIMCgRwYXNzGAEgASgIEg0KBWNhcmRz",
-            "GAIgAygNIlMKDVBsYXlDYXJkc1Jlc3ASCgoCb2sYASABKAgSDwoHZXJyX21z",
-            "ZxgCIAEoCRIlCgloYW5kX3R5cGUYAyABKA4yEi5kb3VkaXpodS5IYW5kVHlw",
-            "ZSLNBAoTVGFibGVTbmFwc2hvdE5vdGlmeRIQCgh0YWJsZV9pZBgBIAEoBBIR",
-            "Cglyb29tX2NvZGUYAiABKAkSIAoEbW9kZRgDIAEoDjISLmRvdWRpemh1LlJv",
-            "b21Nb2RlEg8KB3RpZXJfaWQYBCABKA0SEAoIcm91bmRfbm8YBSABKA0SIwoF",
-            "cGhhc2UYBiABKA4yFC5kb3VkaXpodS5UYWJsZVBoYXNlEhIKCmJhc2Vfc2Nv",
-            "cmUYByABKAMSEgoKbXVsdGlwbGllchgIIAEoBRIVCg1sYW5kbG9yZF9zZWF0",
-            "GAkgASgFEhkKEWN1cnJlbnRfdHVybl9zZWF0GAogASgFEhYKDmxhc3RfcGxh",
-            "eV9zZWF0GAsgASgFEioKDmxhc3RfcGxheV90eXBlGAwgASgOMhIuZG91ZGl6",
-            "aHUuSGFuZFR5cGUSFwoPbGFzdF9wbGF5X2NhcmRzGA0gAygNEhQKDGJvdHRv",
-            "bV9jYXJkcxgOIAMoDRIPCgdteV9zZWF0GA8gASgFEg8KB215X2hhbmQYECAD",
-            "KA0SIQoFc2VhdHMYESADKAsyEi5kb3VkaXpodS5TZWF0SW5mbxIdChV0dXJu",
-            "X2RlYWRsaW5lX3VuaXhfbXMYEiABKAMSFgoOc2VydmVyX3VuaXhfbXMYEyAB",
-            "KAMSHAoUcGxheWVkX2NhcmRzX2hpc3RvcnkYFCADKA0SFAoMaXNfc3BlY3Rh",
-            "dG9yGBUgASgIEhEKCXB1enpsZV9pZBgWIAEoCRIXCg9zcGVjdGF0b3JfY291",
-            "bnQYFyABKAUiogEKD0RlYWxDYXJkc05vdGlmeRIQCgh0YWJsZV9pZBgBIAEo",
-            "BBIQCghyb3VuZF9ubxgCIAEoDRIPCgdteV9zZWF0GAMgASgFEg8KB215X2hh",
-            "bmQYBCADKA0SFgoOZmlyc3RfYmlkX3NlYXQYBSABKAUSEgoKYmFzZV9zY29y",
-            "ZRgGIAEoAxIdChV0dXJuX2RlYWRsaW5lX3VuaXhfbXMYByABKAMijgIKCUJp",
-            "ZE5vdGlmeRIQCgh0YWJsZV9pZBgBIAEoBBISCgpzZWF0X2luZGV4GAIgASgF",
-            "Eg0KBXNjb3JlGAMgASgFEhMKC2hpZ2hlc3RfYmlkGAQgASgFEhoKEmxhbmRs",
-            "b3JkX2NvbmZpcm1lZBgFIAEoCBIVCg1sYW5kbG9yZF9zZWF0GAYgASgFEhQK",
-            "DGJvdHRvbV9jYXJkcxgHIAMoDRISCgptdWx0aXBsaWVyGAggASgFEhYKDm5l",
-            "eHRfdHVybl9zZWF0GAkgASgFEiMKBXBoYXNlGAogASgOMhQuZG91ZGl6aHUu",
-            "VGFibGVQaGFzZRIdChV0dXJuX2RlYWRsaW5lX3VuaXhfbXMYCyABKAMi3gEK",
-            "DERvdWJsZU5vdGlmeRIQCgh0YWJsZV9pZBgBIAEoBBISCgpzZWF0X2luZGV4",
-            "GAIgASgFEiYKBmNob2ljZRgDIAEoDjIWLmRvdWRpemh1LkRvdWJsZUNob2lj",
-            "ZRISCgptdWx0aXBsaWVyGAQgASgFEhAKCGFsbF9kb25lGAUgASgIEhYKDm5l",
-            "eHRfdHVybl9zZWF0GAYgASgFEiMKBXBoYXNlGAcgASgOMhQuZG91ZGl6aHUu",
-            "VGFibGVQaGFzZRIdChV0dXJuX2RlYWRsaW5lX3VuaXhfbXMYCCABKAMi9QEK",
-            "D1BsYXlDYXJkc05vdGlmeRIQCgh0YWJsZV9pZBgBIAEoBBISCgpzZWF0X2lu",
-            "ZGV4GAIgASgFEgwKBHBhc3MYAyABKAgSDQoFY2FyZHMYBCADKA0SJQoJaGFu",
-            "ZF90eXBlGAUgASgOMhIuZG91ZGl6aHUuSGFuZFR5cGUSFwoPcmVtYWluaW5n",
-            "X2NvdW50GAYgASgFEhIKCm11bHRpcGxpZXIYByABKAUSFgoObmV4dF90dXJu",
-            "X3NlYXQYCCABKAUSFAoMaXNfbmV3X3RyaWNrGAkgASgIEh0KFXR1cm5fZGVh",
-            "ZGxpbmVfdW5peF9tcxgKIAEoAyKIAgoQU2VhdFNldHRsZVJlc3VsdBISCgpz",
-            "ZWF0X2luZGV4GAEgASgFEhEKCXBsYXllcl9pZBgCIAEoBBIQCghuaWNrbmFt",
-            "ZRgDIAEoCRITCgtpc19sYW5kbG9yZBgEIAEoCBIRCglpc193aW5uZXIYBSAB",
-            "KAgSEwoLZGVsdGFfYmVhbnMYBiABKAMSEwoLZmluYWxfYmVhbnMYByABKAMS",
-            "FwoPcmVtYWluaW5nX2NhcmRzGAggAygNEg8KB3JhbmtfdXAYCSABKAgSFgoO",
-            "bmV3X3JhbmtfdGl0bGUYCiABKAkSEwoLcmFua19wb2ludHMYCyABKAUSEgoK",
-            "d2luX3N0cmVhaxgMIAEoBSKmAgoRUm91bmRTZXR0bGVOb3RpZnkSEAoIdGFi",
-            "bGVfaWQYASABKAQSEAoIcm91bmRfbm8YAiABKA0SFAoMbGFuZGxvcmRfd29u",
-            "GAMgASgIEg4KBnNwcmluZxgEIAEoCBITCgthbnRpX3NwcmluZxgFIAEoCBIS",
-            "Cgpib21iX2NvdW50GAYgASgFEhQKDHJvY2tldF9jb3VudBgHIAEoBRISCgpi",
-            "YXNlX3Njb3JlGAggASgDEhgKEGZpbmFsX211bHRpcGxpZXIYCSABKAUSKwoH",
-            "cmVzdWx0cxgKIAMoCzIaLmRvdWRpemh1LlNlYXRTZXR0bGVSZXN1bHQSEQoJ",
-            "cHV6emxlX2lkGAsgASgJEhoKEnB1enpsZV9ib251c19iZWFucxgMIAEoAyIh",
-            "CgdQaW5nUmVxEhYKDmNsaWVudF91bml4X21zGAEgASgDIjoKCFBvbmdSZXNw",
-            "EhYKDmNsaWVudF91bml4X21zGAEgASgDEhYKDnNlcnZlcl91bml4X21zGAIg",
-            "ASgDIiwKC0Vycm9yTm90aWZ5EgwKBGNvZGUYASABKAUSDwoHbWVzc2FnZRgC",
-            "IAEoCSp9CghSb29tTW9kZRIVChFST09NX01PREVfQ0xBU1NJQxAAEhQKEFJP",
-            "T01fTU9ERV9SQU5LRUQQARIUChBST09NX01PREVfRlJJRU5EEAISFAoQUk9P",
-            "TV9NT0RFX1BVWlpMRRADEhgKFFJPT01fTU9ERV9OT19TSFVGRkxFEAQqbAoK",
-            "VGFibGVQaGFzZRIRCg1QSEFTRV9XQUlUSU5HEAASEQoNUEhBU0VfQklERElO",
-            "RxABEhIKDlBIQVNFX0RPVUJMSU5HEAISEQoNUEhBU0VfUExBWUlORxADEhEK",
-            "DVBIQVNFX1NFVFRMRUQQBCpDCgxEb3VibGVDaG9pY2USDwoLRE9VQkxFX05P",
-            "TkUQABINCglET1VCTEVfWDIQARITCg9ET1VCTEVfU1VQRVJfWDQQAirSAgoI",
-            "SGFuZFR5cGUSEAoMSEFORF9JTlZBTElEEAASDQoJSEFORF9QQVNTEAESDwoL",
-            "SEFORF9TSU5HTEUQAhINCglIQU5EX1BBSVIQAxIPCgtIQU5EX1RSSVBMRRAE",
-            "EhYKEkhBTkRfVFJJUExFX1NJTkdMRRAFEhQKEEhBTkRfVFJJUExFX1BBSVIQ",
-            "BhIRCg1IQU5EX1NUUkFJR0hUEAcSGAoUSEFORF9ET1VCTEVfU1RSQUlHSFQQ",
-            "CBIRCg1IQU5EX0FJUlBMQU5FEAkSGQoVSEFORF9BSVJQTEFORV9TSU5HTEVT",
-            "EAoSFwoTSEFORF9BSVJQTEFORV9QQUlSUxALEhkKFUhBTkRfRk9VUl9UV09f",
-            "U0lOR0xFUxAMEhcKE0hBTkRfRk9VUl9UV09fUEFJUlMQDRINCglIQU5EX0JP",
-            "TUIQDhIPCgtIQU5EX1JPQ0tFVBAPQihaFWRvdWRpemh1X3NlcnZlci9wYjtw",
-            "YqoCDkRvdWRpemh1LlByb3RvYgZwcm90bzM="));
+            "cmRzGAMgAygNEhIKCm11bHRpcGxpZXIYBCABKAUSEQoJcG90X2JlYW5zGAUg",
+            "ASgDIhkKCFJlYWR5UmVxEg0KBXJlYWR5GAEgASgIIg8KDUxlYXZlVGFibGVS",
+            "ZXEiJwoUVG9nZ2xlVHJ1c3RlZXNoaXBSZXESDwoHZW5hYmxlZBgBIAEoCCIN",
+            "CgtGaWxsQm90c1JlcSI9ChFVcGRhdGVDb3NtZXRpY1JlcRIUCgxjaGFyYWN0",
+            "ZXJfaWQYASABKAkSEgoKY29zdHVtZV9pZBgCIAEoCSI+CgdDaGF0UmVxEhEK",
+            "CXByZXNldF9pZBgBIAEoBRISCgpleHByZXNzaW9uGAIgASgJEgwKBHRleHQY",
+            "AyABKAkipAEKCkNoYXROb3RpZnkSEAoIdGFibGVfaWQYASABKAQSEgoKc2Vh",
+            "dF9pbmRleBgCIAEoBRIRCglwbGF5ZXJfaWQYAyABKAQSEAoIbmlja25hbWUY",
+            "BCABKAkSEQoJcHJlc2V0X2lkGAUgASgFEhIKCmV4cHJlc3Npb24YBiABKAkS",
+            "DAoEdGV4dBgHIAEoCRIWCg5zZXJ2ZXJfdW5peF9tcxgIIAEoAyIXCgZCaWRS",
+            "ZXESDQoFc2NvcmUYASABKAUiMwoJRG91YmxlUmVxEiYKBmNob2ljZRgBIAEo",
+            "DjIWLmRvdWRpemh1LkRvdWJsZUNob2ljZSIrCgxQbGF5Q2FyZHNSZXESDAoE",
+            "cGFzcxgBIAEoCBINCgVjYXJkcxgCIAMoDSJTCg1QbGF5Q2FyZHNSZXNwEgoK",
+            "Am9rGAEgASgIEg8KB2Vycl9tc2cYAiABKAkSJQoJaGFuZF90eXBlGAMgASgO",
+            "MhIuZG91ZGl6aHUuSGFuZFR5cGUi4AQKE1RhYmxlU25hcHNob3ROb3RpZnkS",
+            "EAoIdGFibGVfaWQYASABKAQSEQoJcm9vbV9jb2RlGAIgASgJEiAKBG1vZGUY",
+            "AyABKA4yEi5kb3VkaXpodS5Sb29tTW9kZRIPCgd0aWVyX2lkGAQgASgNEhAK",
+            "CHJvdW5kX25vGAUgASgNEiMKBXBoYXNlGAYgASgOMhQuZG91ZGl6aHUuVGFi",
+            "bGVQaGFzZRISCgpiYXNlX3Njb3JlGAcgASgDEhIKCm11bHRpcGxpZXIYCCAB",
+            "KAUSFQoNbGFuZGxvcmRfc2VhdBgJIAEoBRIZChFjdXJyZW50X3R1cm5fc2Vh",
+            "dBgKIAEoBRIWCg5sYXN0X3BsYXlfc2VhdBgLIAEoBRIqCg5sYXN0X3BsYXlf",
+            "dHlwZRgMIAEoDjISLmRvdWRpemh1LkhhbmRUeXBlEhcKD2xhc3RfcGxheV9j",
+            "YXJkcxgNIAMoDRIUCgxib3R0b21fY2FyZHMYDiADKA0SDwoHbXlfc2VhdBgP",
+            "IAEoBRIPCgdteV9oYW5kGBAgAygNEiEKBXNlYXRzGBEgAygLMhIuZG91ZGl6",
+            "aHUuU2VhdEluZm8SHQoVdHVybl9kZWFkbGluZV91bml4X21zGBIgASgDEhYK",
+            "DnNlcnZlcl91bml4X21zGBMgASgDEhwKFHBsYXllZF9jYXJkc19oaXN0b3J5",
+            "GBQgAygNEhQKDGlzX3NwZWN0YXRvchgVIAEoCBIRCglwdXp6bGVfaWQYFiAB",
+            "KAkSFwoPc3BlY3RhdG9yX2NvdW50GBcgASgFEhEKCXBvdF9iZWFucxgYIAEo",
+            "AyKiAQoPRGVhbENhcmRzTm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhAKCHJv",
+            "dW5kX25vGAIgASgNEg8KB215X3NlYXQYAyABKAUSDwoHbXlfaGFuZBgEIAMo",
+            "DRIWCg5maXJzdF9iaWRfc2VhdBgFIAEoBRISCgpiYXNlX3Njb3JlGAYgASgD",
+            "Eh0KFXR1cm5fZGVhZGxpbmVfdW5peF9tcxgHIAEoAyKOAgoJQmlkTm90aWZ5",
+            "EhAKCHRhYmxlX2lkGAEgASgEEhIKCnNlYXRfaW5kZXgYAiABKAUSDQoFc2Nv",
+            "cmUYAyABKAUSEwoLaGlnaGVzdF9iaWQYBCABKAUSGgoSbGFuZGxvcmRfY29u",
+            "ZmlybWVkGAUgASgIEhUKDWxhbmRsb3JkX3NlYXQYBiABKAUSFAoMYm90dG9t",
+            "X2NhcmRzGAcgAygNEhIKCm11bHRpcGxpZXIYCCABKAUSFgoObmV4dF90dXJu",
+            "X3NlYXQYCSABKAUSIwoFcGhhc2UYCiABKA4yFC5kb3VkaXpodS5UYWJsZVBo",
+            "YXNlEh0KFXR1cm5fZGVhZGxpbmVfdW5peF9tcxgLIAEoAyLeAQoMRG91Ymxl",
+            "Tm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhIKCnNlYXRfaW5kZXgYAiABKAUS",
+            "JgoGY2hvaWNlGAMgASgOMhYuZG91ZGl6aHUuRG91YmxlQ2hvaWNlEhIKCm11",
+            "bHRpcGxpZXIYBCABKAUSEAoIYWxsX2RvbmUYBSABKAgSFgoObmV4dF90dXJu",
+            "X3NlYXQYBiABKAUSIwoFcGhhc2UYByABKA4yFC5kb3VkaXpodS5UYWJsZVBo",
+            "YXNlEh0KFXR1cm5fZGVhZGxpbmVfdW5peF9tcxgIIAEoAyKIAgoPUGxheUNh",
+            "cmRzTm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhIKCnNlYXRfaW5kZXgYAiAB",
+            "KAUSDAoEcGFzcxgDIAEoCBINCgVjYXJkcxgEIAMoDRIlCgloYW5kX3R5cGUY",
+            "BSABKA4yEi5kb3VkaXpodS5IYW5kVHlwZRIXCg9yZW1haW5pbmdfY291bnQY",
+            "BiABKAUSEgoKbXVsdGlwbGllchgHIAEoBRIWCg5uZXh0X3R1cm5fc2VhdBgI",
+            "IAEoBRIUCgxpc19uZXdfdHJpY2sYCSABKAgSHQoVdHVybl9kZWFkbGluZV91",
+            "bml4X21zGAogASgDEhEKCXBvdF9iZWFucxgLIAEoAyKhAgoQU2VhdFNldHRs",
+            "ZVJlc3VsdBISCgpzZWF0X2luZGV4GAEgASgFEhEKCXBsYXllcl9pZBgCIAEo",
+            "BBIQCghuaWNrbmFtZRgDIAEoCRITCgtpc19sYW5kbG9yZBgEIAEoCBIRCglp",
+            "c193aW5uZXIYBSABKAgSEwoLZGVsdGFfYmVhbnMYBiABKAMSEwoLZmluYWxf",
+            "YmVhbnMYByABKAMSFwoPcmVtYWluaW5nX2NhcmRzGAggAygNEg8KB3Jhbmtf",
+            "dXAYCSABKAgSFgoObmV3X3JhbmtfdGl0bGUYCiABKAkSEwoLcmFua19wb2lu",
+            "dHMYCyABKAUSEgoKd2luX3N0cmVhaxgMIAEoBRIXCg9wb3RfYm9udXNfYmVh",
+            "bnMYDSABKAMiuQIKEVJvdW5kU2V0dGxlTm90aWZ5EhAKCHRhYmxlX2lkGAEg",
+            "ASgEEhAKCHJvdW5kX25vGAIgASgNEhQKDGxhbmRsb3JkX3dvbhgDIAEoCBIO",
+            "CgZzcHJpbmcYBCABKAgSEwoLYW50aV9zcHJpbmcYBSABKAgSEgoKYm9tYl9j",
+            "b3VudBgGIAEoBRIUCgxyb2NrZXRfY291bnQYByABKAUSEgoKYmFzZV9zY29y",
+            "ZRgIIAEoAxIYChBmaW5hbF9tdWx0aXBsaWVyGAkgASgFEisKB3Jlc3VsdHMY",
+            "CiADKAsyGi5kb3VkaXpodS5TZWF0U2V0dGxlUmVzdWx0EhEKCXB1enpsZV9p",
+            "ZBgLIAEoCRIaChJwdXp6bGVfYm9udXNfYmVhbnMYDCABKAMSEQoJcG90X2Jl",
+            "YW5zGA0gASgDIiEKB1BpbmdSZXESFgoOY2xpZW50X3VuaXhfbXMYASABKAMi",
+            "OgoIUG9uZ1Jlc3ASFgoOY2xpZW50X3VuaXhfbXMYASABKAMSFgoOc2VydmVy",
+            "X3VuaXhfbXMYAiABKAMiLAoLRXJyb3JOb3RpZnkSDAoEY29kZRgBIAEoBRIP",
+            "CgdtZXNzYWdlGAIgASgJKn0KCFJvb21Nb2RlEhUKEVJPT01fTU9ERV9DTEFT",
+            "U0lDEAASFAoQUk9PTV9NT0RFX1JBTktFRBABEhQKEFJPT01fTU9ERV9GUklF",
+            "TkQQAhIUChBST09NX01PREVfUFVaWkxFEAMSGAoUUk9PTV9NT0RFX05PX1NI",
+            "VUZGTEUQBCpsCgpUYWJsZVBoYXNlEhEKDVBIQVNFX1dBSVRJTkcQABIRCg1Q",
+            "SEFTRV9CSURESU5HEAESEgoOUEhBU0VfRE9VQkxJTkcQAhIRCg1QSEFTRV9Q",
+            "TEFZSU5HEAMSEQoNUEhBU0VfU0VUVExFRBAEKkMKDERvdWJsZUNob2ljZRIP",
+            "CgtET1VCTEVfTk9ORRAAEg0KCURPVUJMRV9YMhABEhMKD0RPVUJMRV9TVVBF",
+            "Ul9YNBACKtICCghIYW5kVHlwZRIQCgxIQU5EX0lOVkFMSUQQABINCglIQU5E",
+            "X1BBU1MQARIPCgtIQU5EX1NJTkdMRRACEg0KCUhBTkRfUEFJUhADEg8KC0hB",
+            "TkRfVFJJUExFEAQSFgoSSEFORF9UUklQTEVfU0lOR0xFEAUSFAoQSEFORF9U",
+            "UklQTEVfUEFJUhAGEhEKDUhBTkRfU1RSQUlHSFQQBxIYChRIQU5EX0RPVUJM",
+            "RV9TVFJBSUdIVBAIEhEKDUhBTkRfQUlSUExBTkUQCRIZChVIQU5EX0FJUlBM",
+            "QU5FX1NJTkdMRVMQChIXChNIQU5EX0FJUlBMQU5FX1BBSVJTEAsSGQoVSEFO",
+            "RF9GT1VSX1RXT19TSU5HTEVTEAwSFwoTSEFORF9GT1VSX1RXT19QQUlSUxAN",
+            "Eg0KCUhBTkRfQk9NQhAOEg8KC0hBTkRfUk9DS0VUEA9CKFoVZG91ZGl6aHVf",
+            "c2VydmVyL3BiO3BiqgIORG91ZGl6aHUuUHJvdG9iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Doudizhu.Proto.RoomMode), typeof(global::Doudizhu.Proto.TablePhase), typeof(global::Doudizhu.Proto.DoubleChoice), typeof(global::Doudizhu.Proto.HandType), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -134,7 +136,7 @@ namespace Doudizhu.Proto {
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.EnterTableResp), global::Doudizhu.Proto.EnterTableResp.Parser, new[]{ "Ok", "ErrMsg", "TableId", "SeatIndex", "Snapshot", "IsSpectator" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.StartPuzzleReq), global::Doudizhu.Proto.StartPuzzleReq.Parser, new[]{ "PuzzleId", "PlayerId", "Nickname", "CharacterId", "CostumeId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.OpenHandReq), global::Doudizhu.Proto.OpenHandReq.Parser, null, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.OpenHandNotify), global::Doudizhu.Proto.OpenHandNotify.Parser, new[]{ "TableId", "SeatIndex", "Cards", "Multiplier" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.OpenHandNotify), global::Doudizhu.Proto.OpenHandNotify.Parser, new[]{ "TableId", "SeatIndex", "Cards", "Multiplier", "PotBeans" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.ReadyReq), global::Doudizhu.Proto.ReadyReq.Parser, new[]{ "Ready" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.LeaveTableReq), global::Doudizhu.Proto.LeaveTableReq.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.ToggleTrusteeshipReq), global::Doudizhu.Proto.ToggleTrusteeshipReq.Parser, new[]{ "Enabled" }, null, null, null, null),
@@ -146,13 +148,13 @@ namespace Doudizhu.Proto {
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.DoubleReq), global::Doudizhu.Proto.DoubleReq.Parser, new[]{ "Choice" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PlayCardsReq), global::Doudizhu.Proto.PlayCardsReq.Parser, new[]{ "Pass", "Cards" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PlayCardsResp), global::Doudizhu.Proto.PlayCardsResp.Parser, new[]{ "Ok", "ErrMsg", "HandType" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.TableSnapshotNotify), global::Doudizhu.Proto.TableSnapshotNotify.Parser, new[]{ "TableId", "RoomCode", "Mode", "TierId", "RoundNo", "Phase", "BaseScore", "Multiplier", "LandlordSeat", "CurrentTurnSeat", "LastPlaySeat", "LastPlayType", "LastPlayCards", "BottomCards", "MySeat", "MyHand", "Seats", "TurnDeadlineUnixMs", "ServerUnixMs", "PlayedCardsHistory", "IsSpectator", "PuzzleId", "SpectatorCount" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.TableSnapshotNotify), global::Doudizhu.Proto.TableSnapshotNotify.Parser, new[]{ "TableId", "RoomCode", "Mode", "TierId", "RoundNo", "Phase", "BaseScore", "Multiplier", "LandlordSeat", "CurrentTurnSeat", "LastPlaySeat", "LastPlayType", "LastPlayCards", "BottomCards", "MySeat", "MyHand", "Seats", "TurnDeadlineUnixMs", "ServerUnixMs", "PlayedCardsHistory", "IsSpectator", "PuzzleId", "SpectatorCount", "PotBeans" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.DealCardsNotify), global::Doudizhu.Proto.DealCardsNotify.Parser, new[]{ "TableId", "RoundNo", "MySeat", "MyHand", "FirstBidSeat", "BaseScore", "TurnDeadlineUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.BidNotify), global::Doudizhu.Proto.BidNotify.Parser, new[]{ "TableId", "SeatIndex", "Score", "HighestBid", "LandlordConfirmed", "LandlordSeat", "BottomCards", "Multiplier", "NextTurnSeat", "Phase", "TurnDeadlineUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.DoubleNotify), global::Doudizhu.Proto.DoubleNotify.Parser, new[]{ "TableId", "SeatIndex", "Choice", "Multiplier", "AllDone", "NextTurnSeat", "Phase", "TurnDeadlineUnixMs" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PlayCardsNotify), global::Doudizhu.Proto.PlayCardsNotify.Parser, new[]{ "TableId", "SeatIndex", "Pass", "Cards", "HandType", "RemainingCount", "Multiplier", "NextTurnSeat", "IsNewTrick", "TurnDeadlineUnixMs" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.SeatSettleResult), global::Doudizhu.Proto.SeatSettleResult.Parser, new[]{ "SeatIndex", "PlayerId", "Nickname", "IsLandlord", "IsWinner", "DeltaBeans", "FinalBeans", "RemainingCards", "RankUp", "NewRankTitle", "RankPoints", "WinStreak" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.RoundSettleNotify), global::Doudizhu.Proto.RoundSettleNotify.Parser, new[]{ "TableId", "RoundNo", "LandlordWon", "Spring", "AntiSpring", "BombCount", "RocketCount", "BaseScore", "FinalMultiplier", "Results", "PuzzleId", "PuzzleBonusBeans" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PlayCardsNotify), global::Doudizhu.Proto.PlayCardsNotify.Parser, new[]{ "TableId", "SeatIndex", "Pass", "Cards", "HandType", "RemainingCount", "Multiplier", "NextTurnSeat", "IsNewTrick", "TurnDeadlineUnixMs", "PotBeans" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.SeatSettleResult), global::Doudizhu.Proto.SeatSettleResult.Parser, new[]{ "SeatIndex", "PlayerId", "Nickname", "IsLandlord", "IsWinner", "DeltaBeans", "FinalBeans", "RemainingCards", "RankUp", "NewRankTitle", "RankPoints", "WinStreak", "PotBonusBeans" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.RoundSettleNotify), global::Doudizhu.Proto.RoundSettleNotify.Parser, new[]{ "TableId", "RoundNo", "LandlordWon", "Spring", "AntiSpring", "BombCount", "RocketCount", "BaseScore", "FinalMultiplier", "Results", "PuzzleId", "PuzzleBonusBeans", "PotBeans" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PingReq), global::Doudizhu.Proto.PingReq.Parser, new[]{ "ClientUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PongResp), global::Doudizhu.Proto.PongResp.Parser, new[]{ "ClientUnixMs", "ServerUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.ErrorNotify), global::Doudizhu.Proto.ErrorNotify.Parser, new[]{ "Code", "Message" }, null, null, null, null)
@@ -2579,6 +2581,7 @@ namespace Doudizhu.Proto {
       seatIndex_ = other.seatIndex_;
       cards_ = other.cards_.Clone();
       multiplier_ = other.multiplier_;
+      potBeans_ = other.potBeans_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2635,6 +2638,18 @@ namespace Doudizhu.Proto {
       }
     }
 
+    /// <summary>Field number for the "pot_beans" field.</summary>
+    public const int PotBeansFieldNumber = 5;
+    private long potBeans_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long PotBeans {
+      get { return potBeans_; }
+      set {
+        potBeans_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -2654,6 +2669,7 @@ namespace Doudizhu.Proto {
       if (SeatIndex != other.SeatIndex) return false;
       if(!cards_.Equals(other.cards_)) return false;
       if (Multiplier != other.Multiplier) return false;
+      if (PotBeans != other.PotBeans) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2665,6 +2681,7 @@ namespace Doudizhu.Proto {
       if (SeatIndex != 0) hash ^= SeatIndex.GetHashCode();
       hash ^= cards_.GetHashCode();
       if (Multiplier != 0) hash ^= Multiplier.GetHashCode();
+      if (PotBeans != 0L) hash ^= PotBeans.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2696,6 +2713,10 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(32);
         output.WriteInt32(Multiplier);
       }
+      if (PotBeans != 0L) {
+        output.WriteRawTag(40);
+        output.WriteInt64(PotBeans);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2719,6 +2740,10 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(32);
         output.WriteInt32(Multiplier);
       }
+      if (PotBeans != 0L) {
+        output.WriteRawTag(40);
+        output.WriteInt64(PotBeans);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2738,6 +2763,9 @@ namespace Doudizhu.Proto {
       size += cards_.CalculateSize(_repeated_cards_codec);
       if (Multiplier != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Multiplier);
+      }
+      if (PotBeans != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(PotBeans);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -2760,6 +2788,9 @@ namespace Doudizhu.Proto {
       cards_.Add(other.cards_);
       if (other.Multiplier != 0) {
         Multiplier = other.Multiplier;
+      }
+      if (other.PotBeans != 0L) {
+        PotBeans = other.PotBeans;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -2797,6 +2828,10 @@ namespace Doudizhu.Proto {
             Multiplier = input.ReadInt32();
             break;
           }
+          case 40: {
+            PotBeans = input.ReadInt64();
+            break;
+          }
         }
       }
     #endif
@@ -2831,6 +2866,10 @@ namespace Doudizhu.Proto {
           }
           case 32: {
             Multiplier = input.ReadInt32();
+            break;
+          }
+          case 40: {
+            PotBeans = input.ReadInt64();
             break;
           }
         }
@@ -5474,6 +5513,7 @@ namespace Doudizhu.Proto {
       isSpectator_ = other.isSpectator_;
       puzzleId_ = other.puzzleId_;
       spectatorCount_ = other.spectatorCount_;
+      potBeans_ = other.potBeans_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -5754,6 +5794,18 @@ namespace Doudizhu.Proto {
       }
     }
 
+    /// <summary>Field number for the "pot_beans" field.</summary>
+    public const int PotBeansFieldNumber = 24;
+    private long potBeans_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long PotBeans {
+      get { return potBeans_; }
+      set {
+        potBeans_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -5792,6 +5844,7 @@ namespace Doudizhu.Proto {
       if (IsSpectator != other.IsSpectator) return false;
       if (PuzzleId != other.PuzzleId) return false;
       if (SpectatorCount != other.SpectatorCount) return false;
+      if (PotBeans != other.PotBeans) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -5822,6 +5875,7 @@ namespace Doudizhu.Proto {
       if (IsSpectator != false) hash ^= IsSpectator.GetHashCode();
       if (PuzzleId.Length != 0) hash ^= PuzzleId.GetHashCode();
       if (SpectatorCount != 0) hash ^= SpectatorCount.GetHashCode();
+      if (PotBeans != 0L) hash ^= PotBeans.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -5917,6 +5971,10 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(184, 1);
         output.WriteInt32(SpectatorCount);
       }
+      if (PotBeans != 0L) {
+        output.WriteRawTag(192, 1);
+        output.WriteInt64(PotBeans);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -6004,6 +6062,10 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(184, 1);
         output.WriteInt32(SpectatorCount);
       }
+      if (PotBeans != 0L) {
+        output.WriteRawTag(192, 1);
+        output.WriteInt64(PotBeans);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -6072,6 +6134,9 @@ namespace Doudizhu.Proto {
       }
       if (SpectatorCount != 0) {
         size += 2 + pb::CodedOutputStream.ComputeInt32Size(SpectatorCount);
+      }
+      if (PotBeans != 0L) {
+        size += 2 + pb::CodedOutputStream.ComputeInt64Size(PotBeans);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -6143,6 +6208,9 @@ namespace Doudizhu.Proto {
       }
       if (other.SpectatorCount != 0) {
         SpectatorCount = other.SpectatorCount;
+      }
+      if (other.PotBeans != 0L) {
+        PotBeans = other.PotBeans;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -6259,6 +6327,10 @@ namespace Doudizhu.Proto {
             SpectatorCount = input.ReadInt32();
             break;
           }
+          case 192: {
+            PotBeans = input.ReadInt64();
+            break;
+          }
         }
       }
     #endif
@@ -6372,6 +6444,10 @@ namespace Doudizhu.Proto {
           }
           case 184: {
             SpectatorCount = input.ReadInt32();
+            break;
+          }
+          case 192: {
+            PotBeans = input.ReadInt64();
             break;
           }
         }
@@ -7853,6 +7929,7 @@ namespace Doudizhu.Proto {
       nextTurnSeat_ = other.nextTurnSeat_;
       isNewTrick_ = other.isNewTrick_;
       turnDeadlineUnixMs_ = other.turnDeadlineUnixMs_;
+      potBeans_ = other.potBeans_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -7981,6 +8058,18 @@ namespace Doudizhu.Proto {
       }
     }
 
+    /// <summary>Field number for the "pot_beans" field.</summary>
+    public const int PotBeansFieldNumber = 11;
+    private long potBeans_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long PotBeans {
+      get { return potBeans_; }
+      set {
+        potBeans_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -8006,6 +8095,7 @@ namespace Doudizhu.Proto {
       if (NextTurnSeat != other.NextTurnSeat) return false;
       if (IsNewTrick != other.IsNewTrick) return false;
       if (TurnDeadlineUnixMs != other.TurnDeadlineUnixMs) return false;
+      if (PotBeans != other.PotBeans) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -8023,6 +8113,7 @@ namespace Doudizhu.Proto {
       if (NextTurnSeat != 0) hash ^= NextTurnSeat.GetHashCode();
       if (IsNewTrick != false) hash ^= IsNewTrick.GetHashCode();
       if (TurnDeadlineUnixMs != 0L) hash ^= TurnDeadlineUnixMs.GetHashCode();
+      if (PotBeans != 0L) hash ^= PotBeans.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -8078,6 +8169,10 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(80);
         output.WriteInt64(TurnDeadlineUnixMs);
       }
+      if (PotBeans != 0L) {
+        output.WriteRawTag(88);
+        output.WriteInt64(PotBeans);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -8125,6 +8220,10 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(80);
         output.WriteInt64(TurnDeadlineUnixMs);
       }
+      if (PotBeans != 0L) {
+        output.WriteRawTag(88);
+        output.WriteInt64(PotBeans);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -8162,6 +8261,9 @@ namespace Doudizhu.Proto {
       }
       if (TurnDeadlineUnixMs != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(TurnDeadlineUnixMs);
+      }
+      if (PotBeans != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(PotBeans);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -8202,6 +8304,9 @@ namespace Doudizhu.Proto {
       }
       if (other.TurnDeadlineUnixMs != 0L) {
         TurnDeadlineUnixMs = other.TurnDeadlineUnixMs;
+      }
+      if (other.PotBeans != 0L) {
+        PotBeans = other.PotBeans;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -8261,6 +8366,10 @@ namespace Doudizhu.Proto {
           }
           case 80: {
             TurnDeadlineUnixMs = input.ReadInt64();
+            break;
+          }
+          case 88: {
+            PotBeans = input.ReadInt64();
             break;
           }
         }
@@ -8323,6 +8432,10 @@ namespace Doudizhu.Proto {
             TurnDeadlineUnixMs = input.ReadInt64();
             break;
           }
+          case 88: {
+            PotBeans = input.ReadInt64();
+            break;
+          }
         }
       }
     }
@@ -8377,6 +8490,7 @@ namespace Doudizhu.Proto {
       newRankTitle_ = other.newRankTitle_;
       rankPoints_ = other.rankPoints_;
       winStreak_ = other.winStreak_;
+      potBonusBeans_ = other.potBonusBeans_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -8529,6 +8643,18 @@ namespace Doudizhu.Proto {
       }
     }
 
+    /// <summary>Field number for the "pot_bonus_beans" field.</summary>
+    public const int PotBonusBeansFieldNumber = 13;
+    private long potBonusBeans_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long PotBonusBeans {
+      get { return potBonusBeans_; }
+      set {
+        potBonusBeans_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -8556,6 +8682,7 @@ namespace Doudizhu.Proto {
       if (NewRankTitle != other.NewRankTitle) return false;
       if (RankPoints != other.RankPoints) return false;
       if (WinStreak != other.WinStreak) return false;
+      if (PotBonusBeans != other.PotBonusBeans) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -8575,6 +8702,7 @@ namespace Doudizhu.Proto {
       if (NewRankTitle.Length != 0) hash ^= NewRankTitle.GetHashCode();
       if (RankPoints != 0) hash ^= RankPoints.GetHashCode();
       if (WinStreak != 0) hash ^= WinStreak.GetHashCode();
+      if (PotBonusBeans != 0L) hash ^= PotBonusBeans.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -8638,6 +8766,10 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(96);
         output.WriteInt32(WinStreak);
       }
+      if (PotBonusBeans != 0L) {
+        output.WriteRawTag(104);
+        output.WriteInt64(PotBonusBeans);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -8693,6 +8825,10 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(96);
         output.WriteInt32(WinStreak);
       }
+      if (PotBonusBeans != 0L) {
+        output.WriteRawTag(104);
+        output.WriteInt64(PotBonusBeans);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -8736,6 +8872,9 @@ namespace Doudizhu.Proto {
       }
       if (WinStreak != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(WinStreak);
+      }
+      if (PotBonusBeans != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(PotBonusBeans);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -8782,6 +8921,9 @@ namespace Doudizhu.Proto {
       }
       if (other.WinStreak != 0) {
         WinStreak = other.WinStreak;
+      }
+      if (other.PotBonusBeans != 0L) {
+        PotBonusBeans = other.PotBonusBeans;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -8849,6 +8991,10 @@ namespace Doudizhu.Proto {
           }
           case 96: {
             WinStreak = input.ReadInt32();
+            break;
+          }
+          case 104: {
+            PotBonusBeans = input.ReadInt64();
             break;
           }
         }
@@ -8919,6 +9065,10 @@ namespace Doudizhu.Proto {
             WinStreak = input.ReadInt32();
             break;
           }
+          case 104: {
+            PotBonusBeans = input.ReadInt64();
+            break;
+          }
         }
       }
     }
@@ -8973,6 +9123,7 @@ namespace Doudizhu.Proto {
       results_ = other.results_.Clone();
       puzzleId_ = other.puzzleId_;
       puzzleBonusBeans_ = other.puzzleBonusBeans_;
+      potBeans_ = other.potBeans_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -9125,6 +9276,18 @@ namespace Doudizhu.Proto {
       }
     }
 
+    /// <summary>Field number for the "pot_beans" field.</summary>
+    public const int PotBeansFieldNumber = 13;
+    private long potBeans_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public long PotBeans {
+      get { return potBeans_; }
+      set {
+        potBeans_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -9152,6 +9315,7 @@ namespace Doudizhu.Proto {
       if(!results_.Equals(other.results_)) return false;
       if (PuzzleId != other.PuzzleId) return false;
       if (PuzzleBonusBeans != other.PuzzleBonusBeans) return false;
+      if (PotBeans != other.PotBeans) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -9171,6 +9335,7 @@ namespace Doudizhu.Proto {
       hash ^= results_.GetHashCode();
       if (PuzzleId.Length != 0) hash ^= PuzzleId.GetHashCode();
       if (PuzzleBonusBeans != 0L) hash ^= PuzzleBonusBeans.GetHashCode();
+      if (PotBeans != 0L) hash ^= PotBeans.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -9234,6 +9399,10 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(96);
         output.WriteInt64(PuzzleBonusBeans);
       }
+      if (PotBeans != 0L) {
+        output.WriteRawTag(104);
+        output.WriteInt64(PotBeans);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -9289,6 +9458,10 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(96);
         output.WriteInt64(PuzzleBonusBeans);
       }
+      if (PotBeans != 0L) {
+        output.WriteRawTag(104);
+        output.WriteInt64(PotBeans);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -9332,6 +9505,9 @@ namespace Doudizhu.Proto {
       }
       if (PuzzleBonusBeans != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(PuzzleBonusBeans);
+      }
+      if (PotBeans != 0L) {
+        size += 1 + pb::CodedOutputStream.ComputeInt64Size(PotBeans);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -9378,6 +9554,9 @@ namespace Doudizhu.Proto {
       }
       if (other.PuzzleBonusBeans != 0L) {
         PuzzleBonusBeans = other.PuzzleBonusBeans;
+      }
+      if (other.PotBeans != 0L) {
+        PotBeans = other.PotBeans;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -9446,6 +9625,10 @@ namespace Doudizhu.Proto {
             PuzzleBonusBeans = input.ReadInt64();
             break;
           }
+          case 104: {
+            PotBeans = input.ReadInt64();
+            break;
+          }
         }
       }
     #endif
@@ -9511,6 +9694,10 @@ namespace Doudizhu.Proto {
           }
           case 96: {
             PuzzleBonusBeans = input.ReadInt64();
+            break;
+          }
+          case 104: {
+            PotBeans = input.ReadInt64();
             break;
           }
         }

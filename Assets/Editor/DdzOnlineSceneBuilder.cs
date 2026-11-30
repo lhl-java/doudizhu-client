@@ -66,8 +66,8 @@ namespace Doudizhu.Editor
 
                 var atlas = JsonConvert.DeserializeObject<AtlasManifest>(File.ReadAllText(atlasPath));
                 var index = JsonConvert.DeserializeObject<RuntimeIndexManifest>(File.ReadAllText(indexPath));
-                if (atlas?.textures == null || atlas.textures.Count < 2)
-                    throw new InvalidDataException("Expected 2 production atlas textures.");
+                if (atlas?.textures == null || atlas.textures.Count < 3)
+                    throw new InvalidDataException("Expected 3 production atlas textures (atlas-00..02).");
 
                 foreach (var t in atlas.textures)
                 {
@@ -100,6 +100,13 @@ namespace Doudizhu.Editor
                     "window-wide", "dialog", "toast", "list-row-normal",
                     "ui.controls.panel.png", "ui.controls.input-normal.png", "ui.controls.progress.png",
                     "signin", "task", "rank", "shop", "wardrobe", "puzzle", "replay", "settings", "classic", "friend-room",
+                    "icon-mode-noshuffle", "badge-mode-noshuffle",
+                    "badge-openhand-small", "badge-openhand-banner",
+                    "icon-spectate", "badge-spectating",
+                    "rank-tier-1", "rank-tier-2", "rank-tier-3", "rank-tier-4",
+                    "rank-tier-5", "rank-tier-6", "rank-tier-7", "rank-tier-8",
+                    "icon-sort-rank", "icon-sort-combo",
+                    "icon-reconnect", "icon-relief-beans",
                     "deal-trail", "play-glow", "bomb-burst", "rocket-trail",
                     "spring-petals", "counter-spring-leaves", "win-gold", "lose-cloud",
                     "rank-up", "reward-sparkle", "turn-ring", "loading-ring"

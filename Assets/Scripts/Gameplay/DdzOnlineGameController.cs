@@ -51,6 +51,7 @@ namespace Doudizhu.Gameplay
         private int _myRankPoints;
         private int _myWinStreak;
         private bool _comboSortMode;
+        private bool _cnyTheme = true;
         private bool _nightScene;
         private bool _peachTable;
 
@@ -112,6 +113,7 @@ namespace Doudizhu.Gameplay
         private Image _tableSurfaceImg;
         private DdzFxPlayer _fxPlayer;
         private Image _splashBadgeImg;
+        private Text _splashBadgeText;
         private float _splashTimer;
 
         private readonly Image[] _bottomCardImgs = new Image[3];
@@ -168,6 +170,7 @@ namespace Doudizhu.Gameplay
 
         // Settlement modal
         private GameObject _settleModal;
+        private Image _settleWinBannerImg;
         private Image _settleRankBadgeImg;
         private Text _settleTitleText;
         private Text _settleDetailText;
@@ -253,7 +256,17 @@ namespace Doudizhu.Gameplay
                     var col = _splashBadgeImg.color;
                     col.a = Mathf.Clamp01(_splashTimer * 2.2f);
                     _splashBadgeImg.color = col;
-                    if (_splashTimer <= 0f) _splashBadgeImg.enabled = false;
+                    if (_splashBadgeText != null)
+                    {
+                        var tc = _splashBadgeText.color;
+                        tc.a = col.a;
+                        _splashBadgeText.color = tc;
+                    }
+                    if (_splashTimer <= 0f)
+                    {
+                        _splashBadgeImg.enabled = false;
+                        if (_splashBadgeText != null) _splashBadgeText.enabled = false;
+                    }
                 }
             }
             if (_tableLayer != null && _tableLayer.activeSelf && _turnDeadlineMs > 0 &&
@@ -601,9 +614,19 @@ namespace Doudizhu.Gameplay
                 _fxPlayer?.PlayFx("counter-spring-leaves", Vector2.zero, 384f);
                 TriggerSplashBadge("ui.cards-source.counter-spring.png");
             }
+            else if (myPotBonus > 0)
+            {
+                TriggerSplashBadge("badge-cny-pot-claim", $"聚宝盆彩金 +{myPotBonus}");
+            }
             _sfx.Play(iWon ? DdzSfx.Win : DdzSfx.Lose);
             _fxPlayer?.PlayFx(iWon ? "win-gold" : "lose-cloud", new Vector2(0f, 60f), 360f);
 
+            if (_settleWinBannerImg != null)
+            {
+                Sprite wSp = _art?.GetAtlasSprite("badge-cny-win");
+                if (wSp != null) _settleWinBannerImg.sprite = wSp;
+                _settleWinBannerImg.enabled = !_isSpectator && iWon && wSp != null;
+            }
             if (_settleTitleText != null)
                 _settleTitleText.text = _isSpectator ? (settle.LandlordWon ? "观战结束：地主胜" : "观战结束：农民胜")
                     : (iWon ? "道友大胜！" : "惜败一局，再战！");
@@ -1080,28 +1103,36 @@ namespace Doudizhu.Gameplay
         {
             OpenFeatureModal("系统设置 & 全平台偏好", "");
             ClearFeatureRows();
+            AddModalRow("春节招财主题（大厅/牌桌/招财牌背）", _cnyTheme ? "当前：新春招财版" : "当前：清雅道家版", true, () =>
+            {
+                _cnyTheme = !_cnyTheme;
+                RefreshThemeAndCardBacks();
+                OpenSettingsModal();
+            }, 0.85f);
             AddModalRow("牌局音效（道家五声合成音效）", _sfx.muted ? "已静音（点此开启）" : "已开启（点此静音）", true, () =>
             {
                 _sfx.muted = !_sfx.muted;
                 OpenSettingsModal();
-            }, 0.82f);
-            AddModalRow("庭院场景（日间庭院 / 月夜庭院）", _nightScene ? "当前：月夜庭院" : "当前：日间庭院", true, () =>
+            }, 0.68f);
+            AddModalRow("清雅庭院场景（关闭春节主题时生效）", _nightScene ? "当前：月夜庭院" : "当前：日间庭院", true, () =>
             {
+                _cnyTheme = false;
                 _nightScene = !_nightScene;
-                RefreshTableBackdrop();
+                RefreshThemeAndCardBacks();
                 OpenSettingsModal();
-            }, 0.62f);
-            AddModalRow("牌桌样式（玉绿牌桌 / 桃花牌桌）", _peachTable ? "当前：桃花牌桌" : "当前：玉绿牌桌", true, () =>
+            }, 0.51f);
+            AddModalRow("清雅牌桌样式（关闭春节主题时生效）", _peachTable ? "当前：桃花牌桌" : "当前：玉绿牌桌", true, () =>
             {
+                _cnyTheme = false;
                 _peachTable = !_peachTable;
-                RefreshTableBackdrop();
+                RefreshThemeAndCardBacks();
                 OpenSettingsModal();
-            }, 0.42f);
+            }, 0.34f);
             AddModalRow("PC/手机传输协议（WebGL/微信固定走 WSS）", _session.preferWebSocketOnNative ? "当前：统一 WebSocket" : "当前：原生 TCP", true, () =>
             {
                 _session.preferWebSocketOnNative = !_session.preferWebSocketOnNative;
                 OpenSettingsModal();
-            }, 0.22f);
+            }, 0.17f);
             _featureModalFooter.text = "微信小游戏与 WebGL 自动经 DdzWebSocket.jslib 走 443 WSS。";
         }
 
@@ -1468,12 +1499,14 @@ namespace Doudizhu.Gameplay
             _trusteeshipBtnText = trustBtn.GetComponentInChildren<Text>();
             Place(trustBtn.GetComponent<RectTransform>(), new Vector2(0.76f, 0.5f), new Vector2(130f, 52f), Vector2.zero);
 
-            var themeBtn = CreateButton(topBar.transform, "ThemeSwap", "日夜/牌桌", 19, () =>
+            var themeBtn = CreateButton(topBar.transform, "ThemeSwap", "切换主题", 19, () =>
             {
                 _sfx.Play(DdzSfx.Click);
-                _nightScene = !_nightScene;
-                _peachTable = !_peachTable;
-                RefreshTableBackdrop();
+                if (_cnyTheme) { _cnyTheme = false; _nightScene = false; _peachTable = false; }
+                else if (!_nightScene) { _nightScene = true; _peachTable = true; }
+                else { _cnyTheme = true; _nightScene = false; _peachTable = false; }
+                RefreshThemeAndCardBacks();
+                ShowToast(_cnyTheme ? "已切换：新春招财主题" : (_nightScene ? "已切换：月夜桃花主题" : "已切换：日间玉绿主题"));
             }, primary: false);
             Place(themeBtn.GetComponent<RectTransform>(), new Vector2(0.84f, 0.5f), new Vector2(124f, 52f), Vector2.zero);
 
@@ -1540,18 +1573,19 @@ namespace Doudizhu.Gameplay
             spTopLbl.rectTransform.offsetMax = Vector2.zero;
             _spectatorTopBadge.SetActive(false);
 
-            // Live Treasure Bowl (聚宝盆) Pot Display below CardCounterStrip
+            // Live Treasure Bowl (聚宝盆) Pot Display below CardCounterStrip (uses text-free badge-cny-pot + icon-cny-treasure-bowl)
             _potBadge = CreatePanel(_tableLayer.transform, "TreasurePotBadge", new Color(0.14f, 0.08f, 0.05f, 0.88f));
             _potBadgeBg = _potBadge.GetComponent<Image>();
-            Place(_potBadge.GetComponent<RectTransform>(), new Vector2(0.5f, 0.82f), new Vector2(310f, 44f), Vector2.zero);
+            _potBadgeBg.preserveAspect = true;
+            Place(_potBadge.GetComponent<RectTransform>(), new Vector2(0.5f, 0.815f), new Vector2(360f, 64f), Vector2.zero);
             var potIcGo = new GameObject("PotIcon", typeof(RectTransform), typeof(Image));
             potIcGo.transform.SetParent(_potBadge.transform, false);
             _potIconImg = potIcGo.GetComponent<Image>();
             _potIconImg.preserveAspect = true;
             _potIconImg.raycastTarget = false;
-            Place(_potIconImg.rectTransform, new Vector2(0.13f, 0.5f), new Vector2(38f, 36f), Vector2.zero);
-            _potText = CreateText(_potBadge.transform, "PotText", "聚宝盆彩金：+0 豆", 18, TextAnchor.MiddleLeft, new Color(0.99f, 0.88f, 0.48f, 1f));
-            Place(_potText.rectTransform, new Vector2(0.58f, 0.5f), new Vector2(236f, 34f), Vector2.zero);
+            Place(_potIconImg.rectTransform, new Vector2(0.14f, 0.54f), new Vector2(46f, 42f), Vector2.zero);
+            _potText = CreateText(_potBadge.transform, "PotText", "聚宝盆彩金：+0 豆", 18, TextAnchor.MiddleCenter, new Color(0.99f, 0.90f, 0.52f, 1f));
+            Place(_potText.rectTransform, new Vector2(0.57f, 0.56f), new Vector2(238f, 34f), Vector2.zero);
             _potBadge.SetActive(false);
 
             // Spectator banner
@@ -1588,7 +1622,10 @@ namespace Doudizhu.Gameplay
             _splashBadgeImg.preserveAspect = true;
             _splashBadgeImg.raycastTarget = false;
             _splashBadgeImg.enabled = false;
-            Place(_splashBadgeImg.rectTransform, new Vector2(0.5f, 0.56f), new Vector2(440f, 210f), Vector2.zero);
+            Place(_splashBadgeImg.rectTransform, new Vector2(0.5f, 0.56f), new Vector2(420f, 260f), Vector2.zero);
+            _splashBadgeText = CreateText(splashGo.transform, "SplashOverlayText", "", 24, TextAnchor.MiddleCenter, new Color(0.99f, 0.93f, 0.68f, 1f));
+            _splashBadgeText.enabled = false;
+            Place(_splashBadgeText.rectTransform, new Vector2(0.5f, 0.25f), new Vector2(280f, 54f), Vector2.zero);
 
             // Reconnect Banner (with dedicated Daoist reconnect icon)
             _reconnectBanner = CreatePanel(_tableLayer.transform, "ReconnectBanner", new Color(0.22f, 0.08f, 0.08f, 0.92f));
@@ -1768,6 +1805,14 @@ namespace Doudizhu.Gameplay
             _settleModal = CreatePanel(_tableLayer.transform, "SettleModal", new Color(0.04f, 0.09f, 0.09f, 0.93f));
             Place(_settleModal.GetComponent<RectTransform>(), new Vector2(0.5f, 0.52f), new Vector2(780f, 480f), Vector2.zero);
 
+            var winBannerGo = new GameObject("SettleWinBanner", typeof(RectTransform), typeof(Image));
+            winBannerGo.transform.SetParent(_settleModal.transform, false);
+            _settleWinBannerImg = winBannerGo.GetComponent<Image>();
+            _settleWinBannerImg.preserveAspect = true;
+            _settleWinBannerImg.raycastTarget = false;
+            _settleWinBannerImg.enabled = false;
+            Place(_settleWinBannerImg.rectTransform, new Vector2(0.5f, 0.93f), new Vector2(390f, 150f), Vector2.zero);
+
             var sRankGo = new GameObject("SettleRankBadge", typeof(RectTransform), typeof(Image));
             sRankGo.transform.SetParent(_settleModal.transform, false);
             _settleRankBadgeImg = sRankGo.GetComponent<Image>();
@@ -1868,27 +1913,24 @@ namespace Doudizhu.Gameplay
             if (_potBadgeBg != null)
             {
                 Sprite sp = _art.GetAtlasSprite("badge-cny-pot") ?? _art.GetAtlasSprite("ui.controls.panel.png");
-                if (sp != null) { _potBadgeBg.sprite = sp; _potBadgeBg.color = new Color(1f, 1f, 1f, 0.94f); }
+                if (sp != null) { _potBadgeBg.sprite = sp; _potBadgeBg.color = new Color(1f, 1f, 1f, 0.96f); }
             }
-            if (_art.RuntimeIndex?.scenes != null && _art.RuntimeIndex.scenes.TryGetValue("cny-lobby", out string cnyLobbyPath))
+            if (_settleWinBannerImg != null)
             {
-                var sp = _art.GetCachedStandaloneSprite(cnyLobbyPath);
-                if (sp != null && _lobbyBg != null) { _lobbyBg.sprite = sp; _lobbyBg.color = Color.white; }
+                Sprite sp = _art.GetAtlasSprite("badge-cny-win");
+                if (sp != null) _settleWinBannerImg.sprite = sp;
             }
             RefreshSortButtonVisual();
             UpdateProfileBarText();
-            Sprite backJade = _art.GetAtlasSprite("ui.cards-source.back-jade.png");
             Sprite ohSmall = _art.GetAtlasSprite("badge-openhand-small");
             for (int i = 0; i < 3; i++)
             {
-                if (_seatWidgets[i]?.CardBackIcon != null && backJade != null)
-                    _seatWidgets[i].CardBackIcon.sprite = backJade;
                 if (_seatWidgets[i]?.OpenHandBadge != null && ohSmall != null)
                     _seatWidgets[i].OpenHandBadge.sprite = ohSmall;
             }
 
             _lobbyHeroRig?.SetActor(_characterId, _costumeId);
-            RefreshTableBackdrop();
+            RefreshThemeAndCardBacks();
             RefreshBottomCards(null);
 
             // Wire all remaining Daoist UI panel/window/dialog/input/progress/toast skins from atlas.json
@@ -1999,16 +2041,52 @@ namespace Doudizhu.Gameplay
             if (show) _potText.text = $"聚宝盆彩金：+{potBeans} 豆";
         }
 
+        private Sprite GetActiveCardBackSprite()
+        {
+            if (_art == null) return null;
+            if (_cnyTheme)
+            {
+                Sprite cnyBack = _art.GetAtlasSprite("card-back-cny");
+                if (cnyBack != null) return cnyBack;
+            }
+            return _art.GetAtlasSprite("ui.cards-source.back-jade.png");
+        }
+
+        private void RefreshThemeAndCardBacks()
+        {
+            if (_art?.RuntimeIndex?.scenes != null && _lobbyBg != null)
+            {
+                string lobbyKey = (_cnyTheme && _art.RuntimeIndex.scenes.ContainsKey("cny-lobby")) ? "cny-lobby" : "lobby";
+                if (_art.RuntimeIndex.scenes.TryGetValue(lobbyKey, out string lPath))
+                {
+                    var sp = _art.GetCachedStandaloneSprite(lPath);
+                    if (sp != null) { _lobbyBg.sprite = sp; _lobbyBg.color = Color.white; }
+                }
+            }
+            Sprite backSp = GetActiveCardBackSprite();
+            for (int i = 0; i < 3; i++)
+            {
+                if (_seatWidgets[i]?.CardBackIcon != null && backSp != null)
+                    _seatWidgets[i].CardBackIcon.sprite = backSp;
+            }
+            RefreshTableBackdrop();
+            if (_landlordSeat < 0) RefreshBottomCards(null);
+        }
+
         private void RefreshTableBackdrop()
         {
             if (_art?.RuntimeIndex == null) return;
-            string sceneKey = _nightScene ? "night" : (_art.RuntimeIndex.scenes.ContainsKey("cny-table") ? "cny-table" : "day");
+            string sceneKey = _cnyTheme && _art.RuntimeIndex.scenes.ContainsKey("cny-table")
+                ? "cny-table"
+                : (_nightScene ? "night" : "day");
             if (_art.RuntimeIndex.scenes.TryGetValue(sceneKey, out string sPath))
             {
                 var sp = _art.GetCachedStandaloneSprite(sPath);
                 if (sp != null && _tableSceneBg != null) { _tableSceneBg.sprite = sp; _tableSceneBg.color = Color.white; }
             }
-            string tableKey = _peachTable ? "peach" : (_art.RuntimeIndex.tables.ContainsKey("cny-fortune") ? "cny-fortune" : "jade");
+            string tableKey = _cnyTheme && _art.RuntimeIndex.tables.ContainsKey("cny-fortune")
+                ? "cny-fortune"
+                : (_peachTable ? "peach" : "jade");
             if (_art.RuntimeIndex.tables.TryGetValue(tableKey, out string tPath))
             {
                 var sp = _art.GetCachedStandaloneSprite(tPath);
@@ -2016,7 +2094,7 @@ namespace Doudizhu.Gameplay
             }
         }
 
-        private void TriggerSplashBadge(string atlasId)
+        private void TriggerSplashBadge(string atlasId, string overlayText = null)
         {
             if (_splashBadgeImg == null || _art == null) return;
             Sprite sp = _art.GetAtlasSprite(atlasId);
@@ -2024,7 +2102,14 @@ namespace Doudizhu.Gameplay
             _splashBadgeImg.sprite = sp;
             _splashBadgeImg.color = Color.white;
             _splashBadgeImg.enabled = true;
-            _splashTimer = 1.4f;
+            if (_splashBadgeText != null)
+            {
+                bool hasText = !string.IsNullOrEmpty(overlayText);
+                _splashBadgeText.text = overlayText ?? string.Empty;
+                _splashBadgeText.color = new Color(0.99f, 0.93f, 0.68f, 1f);
+                _splashBadgeText.enabled = hasText;
+            }
+            _splashTimer = 1.6f;
         }
 
         #endregion
@@ -2194,7 +2279,7 @@ namespace Doudizhu.Gameplay
 
         private void RefreshBottomCards(IList<uint> cards)
         {
-            Sprite back = _art.GetAtlasSprite("ui.cards-source.back-jade.png");
+            Sprite back = GetActiveCardBackSprite();
             for (int i = 0; i < 3; i++)
             {
                 if (_bottomCardImgs[i] == null) continue;

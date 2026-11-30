@@ -66,8 +66,8 @@ namespace Doudizhu.Editor
 
                 var atlas = JsonConvert.DeserializeObject<AtlasManifest>(File.ReadAllText(atlasPath));
                 var index = JsonConvert.DeserializeObject<RuntimeIndexManifest>(File.ReadAllText(indexPath));
-                if (atlas?.textures == null || atlas.textures.Count < 3)
-                    throw new InvalidDataException("Expected 3 production atlas textures (atlas-00..02).");
+                if (atlas?.textures == null || atlas.textures.Count < 4)
+                    throw new InvalidDataException("Expected 4 production atlas textures (atlas-00..03).");
 
                 foreach (var t in atlas.textures)
                 {
@@ -107,6 +107,7 @@ namespace Doudizhu.Editor
                     "rank-tier-5", "rank-tier-6", "rank-tier-7", "rank-tier-8",
                     "icon-sort-rank", "icon-sort-combo",
                     "icon-reconnect", "icon-relief-beans",
+                    "card-back-cny", "icon-cny-treasure-bowl", "badge-cny-pot", "badge-cny-win", "badge-cny-pot-claim",
                     "deal-trail", "play-glow", "bomb-burst", "rocket-trail",
                     "spring-petals", "counter-spring-leaves", "win-gold", "lose-cloud",
                     "rank-up", "reward-sparkle", "turn-ring", "loading-ring"

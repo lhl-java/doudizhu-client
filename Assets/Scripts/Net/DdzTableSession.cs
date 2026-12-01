@@ -83,6 +83,20 @@ namespace Doudizhu.Net
             }));
         }
 
+        public void AdvanceTournamentAndConnect(ulong playerId, string nickname, string characterId = "daotong", string costumeId = "daotong_base")
+        {
+            var http = new DdzHttpClient(httpBaseUrl);
+            StartCoroutine(http.AdvanceTournament(playerId, (ticket, err) =>
+            {
+                if (!string.IsNullOrEmpty(err) || ticket == null)
+                {
+                    SessionError?.Invoke(err ?? "晋级下一轮失败");
+                    return;
+                }
+                ConnectWithTicket(ticket, playerId, nickname, characterId, costumeId, 0);
+            }));
+        }
+
         public void JoinFriendRoomAndConnect(ulong playerId, string nickname, string roomCode, string characterId = "daotong", string costumeId = "daotong_base")
         {
             var http = new DdzHttpClient(httpBaseUrl);

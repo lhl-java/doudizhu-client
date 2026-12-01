@@ -72,6 +72,9 @@ namespace Doudizhu.Net
         [JsonProperty("permanent_ad_free")] public bool PermanentAdFree;
         [JsonProperty("journey_xp")] public int JourneyXp;
         [JsonProperty("journey_deluxe_unlocked")] public bool JourneyDeluxeUnlocked;
+        [JsonProperty("tournament_tickets")] public long TournamentTickets;
+        [JsonProperty("master_points")] public int MasterPoints;
+        [JsonProperty("tournament_titles")] public int TournamentTitles;
         [JsonProperty("cleared_puzzles")] public List<string> ClearedPuzzles = new List<string>();
     }
 
@@ -139,6 +142,7 @@ namespace Doudizhu.Net
         [JsonProperty("name")] public string Name;
         [JsonProperty("description")] public string Description;
         [JsonProperty("price_beans")] public long PriceBeans;
+        [JsonProperty("price_tickets")] public long PriceTickets;
         [JsonProperty("price_cents")] public int PriceCents;
         [JsonProperty("platform_scope")] public string PlatformScope;
         [JsonProperty("zero_stat_cosmetic")] public bool ZeroStatCosmetic;
@@ -276,8 +280,15 @@ namespace Doudizhu.Net
         [JsonProperty("mode")] public string Mode;
         [JsonProperty("required_seats")] public int RequiredSeats;
         [JsonProperty("entry_fee")] public long EntryFee;
-        [JsonProperty("prize_beans")] public long PrizeBeans;
         [JsonProperty("base_score")] public long BaseScore;
+        [JsonProperty("total_stages")] public int TotalStages;
+        [JsonProperty("max_multiplier")] public int MaxMultiplier;
+        [JsonProperty("base_prize_beans")] public long BasePrizeBeans;
+        [JsonProperty("prize_beans")] public long PrizeBeans;
+        [JsonProperty("base_tickets")] public long BaseTickets;
+        [JsonProperty("champion_tickets")] public long ChampionTickets;
+        [JsonProperty("base_master_points")] public int BaseMasterPoints;
+        [JsonProperty("is_challenge_mode")] public bool IsChallengeMode;
         [JsonProperty("active_tables")] public int ActiveTables;
     }
 
@@ -288,6 +299,25 @@ namespace Doudizhu.Net
         [JsonProperty("winner_id")] public ulong WinnerId;
         [JsonProperty("winner_nickname")] public string WinnerNickname;
         [JsonProperty("prize_beans")] public long PrizeBeans;
+        [JsonProperty("tickets_won")] public long TicketsWon;
+    }
+
+    public class TournamentRunDto
+    {
+        [JsonProperty("tournament_id")] public string TournamentId;
+        [JsonProperty("tournament_name")] public string TournamentName;
+        [JsonProperty("current_stage")] public int CurrentStage;
+        [JsonProperty("total_stages")] public int TotalStages;
+        [JsonProperty("stage_name")] public string StageName;
+        [JsonProperty("stage_mult")] public int StageMult;
+        [JsonProperty("next_stage_mult")] public int NextStageMult;
+        [JsonProperty("next_base_score")] public long NextBaseScore;
+        [JsonProperty("pending_beans")] public long PendingBeans;
+        [JsonProperty("pending_tickets")] public long PendingTickets;
+        [JsonProperty("pending_master_pts")] public int PendingMasterPts;
+        [JsonProperty("guaranteed_beans")] public long GuaranteedBeans;
+        [JsonProperty("guaranteed_tickets")] public long GuaranteedTickets;
+        [JsonProperty("can_advance")] public bool CanAdvance;
     }
 
     public class TournamentsResponse
@@ -295,8 +325,19 @@ namespace Doudizhu.Net
         [JsonProperty("ok")] public bool Ok;
         [JsonProperty("tournaments")] public List<TournamentDefDto> Tournaments = new List<TournamentDefDto>();
         [JsonProperty("champions")] public List<TournamentChampionDto> Champions = new List<TournamentChampionDto>();
+        [JsonProperty("active_run")] public TournamentRunDto ActiveRun;
         [JsonProperty("tcp_addr")] public string TcpAddr;
         [JsonProperty("ws_url")] public string WsUrl;
+    }
+
+    public class TournamentCashoutResponse
+    {
+        [JsonProperty("ok")] public bool Ok;
+        [JsonProperty("err")] public string Err;
+        [JsonProperty("reward_beans")] public long RewardBeans;
+        [JsonProperty("reward_tickets")] public long RewardTickets;
+        [JsonProperty("master_points")] public int MasterPoints;
+        [JsonProperty("profile")] public PlayerProfileDto Profile;
     }
 
     /// <summary>
@@ -335,11 +376,20 @@ namespace Doudizhu.Net
         public IEnumerator GetReplays(int limit, Action<List<ReplayItemDto>, string> onDone) =>
             GetJson<ReplaysResponse>($"/api/ddz/replays?limit={limit}", (r, e) => onDone?.Invoke(r?.Replays, e));
 
-        public IEnumerator GetTournaments(Action<TournamentsResponse, string> onDone) =>
-            GetJson<TournamentsResponse>("/api/ddz/tournaments", onDone);
+        public IEnumerator GetTournaments(Action<TournamentsResponse, string> onDone, ulong playerId = 0) =>
+            GetJson<TournamentsResponse>(playerId > 0 ? $"/api/ddz/tournaments?player_id={playerId}" : "/api/ddz/tournaments", onDone);
 
         public IEnumerator JoinTournament(ulong playerId, string tournamentId, Action<MatchTicketResponse, string> onDone) =>
             PostTicket("/api/ddz/tournament/join", JsonConvert.SerializeObject(new { player_id = playerId, tournament_id = tournamentId }), onDone);
+
+        public IEnumerator AdvanceTournament(ulong playerId, Action<MatchTicketResponse, string> onDone) =>
+            PostTicket("/api/ddz/tournament/advance", JsonConvert.SerializeObject(new { player_id = playerId }), onDone);
+
+        public IEnumerator CashoutTournament(ulong playerId, Action<TournamentCashoutResponse, string> onDone) =>
+            PostJson("/api/ddz/tournament/cashout", JsonConvert.SerializeObject(new { player_id = playerId }), onDone);
+
+        public IEnumerator RedeemShopWithTickets(ulong playerId, string itemId, Action<ShopBuyResponse, string> onDone) =>
+            PostJson("/api/ddz/shop/redeem-ticket", JsonConvert.SerializeObject(new { player_id = playerId, item_id = itemId }), onDone);
 
         public IEnumerator ClaimSignIn(ulong playerId, Action<SignInResponse, string> onDone) =>
             PostJson("/api/ddz/signin", JsonConvert.SerializeObject(new { player_id = playerId }), onDone);

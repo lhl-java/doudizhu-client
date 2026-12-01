@@ -67,7 +67,7 @@ namespace Doudizhu.Proto {
             "ASgOMhYuZG91ZGl6aHUuRG91YmxlQ2hvaWNlIisKDFBsYXlDYXJkc1JlcRIM",
             "CgRwYXNzGAEgASgIEg0KBWNhcmRzGAIgAygNIlMKDVBsYXlDYXJkc1Jlc3AS",
             "CgoCb2sYASABKAgSDwoHZXJyX21zZxgCIAEoCRIlCgloYW5kX3R5cGUYAyAB",
-            "KA4yEi5kb3VkaXpodS5IYW5kVHlwZSLmBgoTVGFibGVTbmFwc2hvdE5vdGlm",
+            "KA4yEi5kb3VkaXpodS5IYW5kVHlwZSLfBwoTVGFibGVTbmFwc2hvdE5vdGlm",
             "eRIQCgh0YWJsZV9pZBgBIAEoBBIRCglyb29tX2NvZGUYAiABKAkSIAoEbW9k",
             "ZRgDIAEoDjISLmRvdWRpemh1LlJvb21Nb2RlEg8KB3RpZXJfaWQYBCABKA0S",
             "EAoIcm91bmRfbm8YBSABKA0SIwoFcGhhc2UYBiABKA4yFC5kb3VkaXpodS5U",
@@ -86,70 +86,81 @@ namespace Doudizhu.Proto {
             "IAEoBRIRCglncmFiX21vZGUYHSABKAgSEgoKZ3JhYl9jb3VudBgeIAEoBRIY",
             "ChBncmFiX2NhbGxlcl9zZWF0GB8gASgFEhkKEW15X3N3YXBfc3VibWl0dGVk",
             "GCAgASgIEhUKDXRvdXJuYW1lbnRfaWQYISABKAkSGgoSc2hhcmVkX3RhYmxl",
-            "X3RoZW1lGCIgASgJEhoKEnNoYXJlZF90aGVtZV9vd25lchgjIAEoCSL4AQoP",
-            "RGVhbENhcmRzTm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhAKCHJvdW5kX25v",
-            "GAIgASgNEg8KB215X3NlYXQYAyABKAUSDwoHbXlfaGFuZBgEIAMoDRIWCg5m",
-            "aXJzdF9iaWRfc2VhdBgFIAEoBRISCgpiYXNlX3Njb3JlGAYgASgDEh0KFXR1",
-            "cm5fZGVhZGxpbmVfdW5peF9tcxgHIAEoAxIXCg90aWFuX2xhaXppX3JhbmsY",
-            "CCABKAUSIwoFcGhhc2UYCSABKA4yFC5kb3VkaXpodS5UYWJsZVBoYXNlEhYK",
-            "DnJlcXVpcmVkX3NlYXRzGAogASgFIuQCCglCaWROb3RpZnkSEAoIdGFibGVf",
-            "aWQYASABKAQSEgoKc2VhdF9pbmRleBgCIAEoBRINCgVzY29yZRgDIAEoBRIT",
-            "CgtoaWdoZXN0X2JpZBgEIAEoBRIaChJsYW5kbG9yZF9jb25maXJtZWQYBSAB",
-            "KAgSFQoNbGFuZGxvcmRfc2VhdBgGIAEoBRIUCgxib3R0b21fY2FyZHMYByAD",
-            "KA0SEgoKbXVsdGlwbGllchgIIAEoBRIWCg5uZXh0X3R1cm5fc2VhdBgJIAEo",
-            "BRIjCgVwaGFzZRgKIAEoDjIULmRvdWRpemh1LlRhYmxlUGhhc2USHQoVdHVy",
-            "bl9kZWFkbGluZV91bml4X21zGAsgASgDEhUKDWRpX2xhaXppX3JhbmsYDCAB",
-            "KAUSEQoJbGV0X2NhcmRzGA0gASgFEhIKCmdyYWJfY291bnQYDiABKAUSFgoO",
-            "aXNfZ3JhYl9hY3Rpb24YDyABKAgi3gEKDERvdWJsZU5vdGlmeRIQCgh0YWJs",
-            "ZV9pZBgBIAEoBBISCgpzZWF0X2luZGV4GAIgASgFEiYKBmNob2ljZRgDIAEo",
-            "DjIWLmRvdWRpemh1LkRvdWJsZUNob2ljZRISCgptdWx0aXBsaWVyGAQgASgF",
-            "EhAKCGFsbF9kb25lGAUgASgIEhYKDm5leHRfdHVybl9zZWF0GAYgASgFEiMK",
-            "BXBoYXNlGAcgASgOMhQuZG91ZGl6aHUuVGFibGVQaGFzZRIdChV0dXJuX2Rl",
-            "YWRsaW5lX3VuaXhfbXMYCCABKAMiiAIKD1BsYXlDYXJkc05vdGlmeRIQCgh0",
-            "YWJsZV9pZBgBIAEoBBISCgpzZWF0X2luZGV4GAIgASgFEgwKBHBhc3MYAyAB",
-            "KAgSDQoFY2FyZHMYBCADKA0SJQoJaGFuZF90eXBlGAUgASgOMhIuZG91ZGl6",
-            "aHUuSGFuZFR5cGUSFwoPcmVtYWluaW5nX2NvdW50GAYgASgFEhIKCm11bHRp",
-            "cGxpZXIYByABKAUSFgoObmV4dF90dXJuX3NlYXQYCCABKAUSFAoMaXNfbmV3",
-            "X3RyaWNrGAkgASgIEh0KFXR1cm5fZGVhZGxpbmVfdW5peF9tcxgKIAEoAxIR",
-            "Cglwb3RfYmVhbnMYCyABKAMioQIKEFNlYXRTZXR0bGVSZXN1bHQSEgoKc2Vh",
-            "dF9pbmRleBgBIAEoBRIRCglwbGF5ZXJfaWQYAiABKAQSEAoIbmlja25hbWUY",
-            "AyABKAkSEwoLaXNfbGFuZGxvcmQYBCABKAgSEQoJaXNfd2lubmVyGAUgASgI",
-            "EhMKC2RlbHRhX2JlYW5zGAYgASgDEhMKC2ZpbmFsX2JlYW5zGAcgASgDEhcK",
-            "D3JlbWFpbmluZ19jYXJkcxgIIAMoDRIPCgdyYW5rX3VwGAkgASgIEhYKDm5l",
-            "d19yYW5rX3RpdGxlGAogASgJEhMKC3JhbmtfcG9pbnRzGAsgASgFEhIKCndp",
-            "bl9zdHJlYWsYDCABKAUSFwoPcG90X2JvbnVzX2JlYW5zGA0gASgDIvACChFS",
-            "b3VuZFNldHRsZU5vdGlmeRIQCgh0YWJsZV9pZBgBIAEoBBIQCghyb3VuZF9u",
-            "bxgCIAEoDRIUCgxsYW5kbG9yZF93b24YAyABKAgSDgoGc3ByaW5nGAQgASgI",
-            "EhMKC2FudGlfc3ByaW5nGAUgASgIEhIKCmJvbWJfY291bnQYBiABKAUSFAoM",
-            "cm9ja2V0X2NvdW50GAcgASgFEhIKCmJhc2Vfc2NvcmUYCCABKAMSGAoQZmlu",
-            "YWxfbXVsdGlwbGllchgJIAEoBRIrCgdyZXN1bHRzGAogAygLMhouZG91ZGl6",
-            "aHUuU2VhdFNldHRsZVJlc3VsdBIRCglwdXp6bGVfaWQYCyABKAkSGgoScHV6",
-            "emxlX2JvbnVzX2JlYW5zGAwgASgDEhEKCXBvdF9iZWFucxgNIAEoAxIVCg10",
-            "b3VybmFtZW50X2lkGA4gASgJEh4KFnRvdXJuYW1lbnRfcHJpemVfYmVhbnMY",
-            "DyABKAMiIQoHUGluZ1JlcRIWCg5jbGllbnRfdW5peF9tcxgBIAEoAyI6CghQ",
-            "b25nUmVzcBIWCg5jbGllbnRfdW5peF9tcxgBIAEoAxIWCg5zZXJ2ZXJfdW5p",
-            "eF9tcxgCIAEoAyIsCgtFcnJvck5vdGlmeRIMCgRjb2RlGAEgASgFEg8KB21l",
-            "c3NhZ2UYAiABKAkqmQIKCFJvb21Nb2RlEhUKEVJPT01fTU9ERV9DTEFTU0lD",
-            "EAASFAoQUk9PTV9NT0RFX1JBTktFRBABEhQKEFJPT01fTU9ERV9GUklFTkQQ",
-            "AhIUChBST09NX01PREVfUFVaWkxFEAMSGAoUUk9PTV9NT0RFX05PX1NIVUZG",
-            "TEUQBBITCg9ST09NX01PREVfTEFJWkkQBRIaChZST09NX01PREVfVElBTkRJ",
-            "X0xBSVpJEAYSGwoXUk9PTV9NT0RFX0dSQUJfTEFORExPUkQQBxIYChRST09N",
-            "X01PREVfVFdPX1BMQVlFUhAIEhgKFFJPT01fTU9ERV9TV0FQX1RIUkVFEAkS",
-            "GAoUUk9PTV9NT0RFX1RPVVJOQU1FTlQQCiqCAQoKVGFibGVQaGFzZRIRCg1Q",
-            "SEFTRV9XQUlUSU5HEAASEQoNUEhBU0VfQklERElORxABEhIKDlBIQVNFX0RP",
-            "VUJMSU5HEAISEQoNUEhBU0VfUExBWUlORxADEhEKDVBIQVNFX1NFVFRMRUQQ",
-            "BBIUChBQSEFTRV9TV0FQX1RIUkVFEAUqQwoMRG91YmxlQ2hvaWNlEg8KC0RP",
-            "VUJMRV9OT05FEAASDQoJRE9VQkxFX1gyEAESEwoPRE9VQkxFX1NVUEVSX1g0",
-            "EAIqgAMKCEhhbmRUeXBlEhAKDEhBTkRfSU5WQUxJRBAAEg0KCUhBTkRfUEFT",
-            "UxABEg8KC0hBTkRfU0lOR0xFEAISDQoJSEFORF9QQUlSEAMSDwoLSEFORF9U",
-            "UklQTEUQBBIWChJIQU5EX1RSSVBMRV9TSU5HTEUQBRIUChBIQU5EX1RSSVBM",
-            "RV9QQUlSEAYSEQoNSEFORF9TVFJBSUdIVBAHEhgKFEhBTkRfRE9VQkxFX1NU",
-            "UkFJR0hUEAgSEQoNSEFORF9BSVJQTEFORRAJEhkKFUhBTkRfQUlSUExBTkVf",
-            "U0lOR0xFUxAKEhcKE0hBTkRfQUlSUExBTkVfUEFJUlMQCxIZChVIQU5EX0ZP",
-            "VVJfVFdPX1NJTkdMRVMQDBIXChNIQU5EX0ZPVVJfVFdPX1BBSVJTEA0SDQoJ",
-            "SEFORF9CT01CEA4SDwoLSEFORF9ST0NLRVQQDxISCg5IQU5EX1NPRlRfQk9N",
-            "QhAQEhgKFEhBTkRfUFVSRV9MQUlaSV9CT01CEBFCKFoVZG91ZGl6aHVfc2Vy",
-            "dmVyL3BiO3BiqgIORG91ZGl6aHUuUHJvdG9iBnByb3RvMw=="));
+            "X3RoZW1lGCIgASgJEhoKEnNoYXJlZF90aGVtZV9vd25lchgjIAEoCRIYChB0",
+            "b3VybmFtZW50X3N0YWdlGCQgASgFEh8KF3RvdXJuYW1lbnRfdG90YWxfc3Rh",
+            "Z2VzGCUgASgFEh0KFXRvdXJuYW1lbnRfc3RhZ2VfbmFtZRgmIAEoCRIdChV0",
+            "b3VybmFtZW50X3N0YWdlX211bHQYJyABKAUi+AEKD0RlYWxDYXJkc05vdGlm",
+            "eRIQCgh0YWJsZV9pZBgBIAEoBBIQCghyb3VuZF9ubxgCIAEoDRIPCgdteV9z",
+            "ZWF0GAMgASgFEg8KB215X2hhbmQYBCADKA0SFgoOZmlyc3RfYmlkX3NlYXQY",
+            "BSABKAUSEgoKYmFzZV9zY29yZRgGIAEoAxIdChV0dXJuX2RlYWRsaW5lX3Vu",
+            "aXhfbXMYByABKAMSFwoPdGlhbl9sYWl6aV9yYW5rGAggASgFEiMKBXBoYXNl",
+            "GAkgASgOMhQuZG91ZGl6aHUuVGFibGVQaGFzZRIWCg5yZXF1aXJlZF9zZWF0",
+            "cxgKIAEoBSLkAgoJQmlkTm90aWZ5EhAKCHRhYmxlX2lkGAEgASgEEhIKCnNl",
+            "YXRfaW5kZXgYAiABKAUSDQoFc2NvcmUYAyABKAUSEwoLaGlnaGVzdF9iaWQY",
+            "BCABKAUSGgoSbGFuZGxvcmRfY29uZmlybWVkGAUgASgIEhUKDWxhbmRsb3Jk",
+            "X3NlYXQYBiABKAUSFAoMYm90dG9tX2NhcmRzGAcgAygNEhIKCm11bHRpcGxp",
+            "ZXIYCCABKAUSFgoObmV4dF90dXJuX3NlYXQYCSABKAUSIwoFcGhhc2UYCiAB",
+            "KA4yFC5kb3VkaXpodS5UYWJsZVBoYXNlEh0KFXR1cm5fZGVhZGxpbmVfdW5p",
+            "eF9tcxgLIAEoAxIVCg1kaV9sYWl6aV9yYW5rGAwgASgFEhEKCWxldF9jYXJk",
+            "cxgNIAEoBRISCgpncmFiX2NvdW50GA4gASgFEhYKDmlzX2dyYWJfYWN0aW9u",
+            "GA8gASgIIt4BCgxEb3VibGVOb3RpZnkSEAoIdGFibGVfaWQYASABKAQSEgoK",
+            "c2VhdF9pbmRleBgCIAEoBRImCgZjaG9pY2UYAyABKA4yFi5kb3VkaXpodS5E",
+            "b3VibGVDaG9pY2USEgoKbXVsdGlwbGllchgEIAEoBRIQCghhbGxfZG9uZRgF",
+            "IAEoCBIWCg5uZXh0X3R1cm5fc2VhdBgGIAEoBRIjCgVwaGFzZRgHIAEoDjIU",
+            "LmRvdWRpemh1LlRhYmxlUGhhc2USHQoVdHVybl9kZWFkbGluZV91bml4X21z",
+            "GAggASgDIogCCg9QbGF5Q2FyZHNOb3RpZnkSEAoIdGFibGVfaWQYASABKAQS",
+            "EgoKc2VhdF9pbmRleBgCIAEoBRIMCgRwYXNzGAMgASgIEg0KBWNhcmRzGAQg",
+            "AygNEiUKCWhhbmRfdHlwZRgFIAEoDjISLmRvdWRpemh1LkhhbmRUeXBlEhcK",
+            "D3JlbWFpbmluZ19jb3VudBgGIAEoBRISCgptdWx0aXBsaWVyGAcgASgFEhYK",
+            "Dm5leHRfdHVybl9zZWF0GAggASgFEhQKDGlzX25ld190cmljaxgJIAEoCBId",
+            "ChV0dXJuX2RlYWRsaW5lX3VuaXhfbXMYCiABKAMSEQoJcG90X2JlYW5zGAsg",
+            "ASgDIqECChBTZWF0U2V0dGxlUmVzdWx0EhIKCnNlYXRfaW5kZXgYASABKAUS",
+            "EQoJcGxheWVyX2lkGAIgASgEEhAKCG5pY2tuYW1lGAMgASgJEhMKC2lzX2xh",
+            "bmRsb3JkGAQgASgIEhEKCWlzX3dpbm5lchgFIAEoCBITCgtkZWx0YV9iZWFu",
+            "cxgGIAEoAxITCgtmaW5hbF9iZWFucxgHIAEoAxIXCg9yZW1haW5pbmdfY2Fy",
+            "ZHMYCCADKA0SDwoHcmFua191cBgJIAEoCBIWCg5uZXdfcmFua190aXRsZRgK",
+            "IAEoCRITCgtyYW5rX3BvaW50cxgLIAEoBRISCgp3aW5fc3RyZWFrGAwgASgF",
+            "EhcKD3BvdF9ib251c19iZWFucxgNIAEoAyLiBQoRUm91bmRTZXR0bGVOb3Rp",
+            "ZnkSEAoIdGFibGVfaWQYASABKAQSEAoIcm91bmRfbm8YAiABKA0SFAoMbGFu",
+            "ZGxvcmRfd29uGAMgASgIEg4KBnNwcmluZxgEIAEoCBITCgthbnRpX3Nwcmlu",
+            "ZxgFIAEoCBISCgpib21iX2NvdW50GAYgASgFEhQKDHJvY2tldF9jb3VudBgH",
+            "IAEoBRISCgpiYXNlX3Njb3JlGAggASgDEhgKEGZpbmFsX211bHRpcGxpZXIY",
+            "CSABKAUSKwoHcmVzdWx0cxgKIAMoCzIaLmRvdWRpemh1LlNlYXRTZXR0bGVS",
+            "ZXN1bHQSEQoJcHV6emxlX2lkGAsgASgJEhoKEnB1enpsZV9ib251c19iZWFu",
+            "cxgMIAEoAxIRCglwb3RfYmVhbnMYDSABKAMSFQoNdG91cm5hbWVudF9pZBgO",
+            "IAEoCRIeChZ0b3VybmFtZW50X3ByaXplX2JlYW5zGA8gASgDEhgKEHRvdXJu",
+            "YW1lbnRfc3RhZ2UYECABKAUSHwoXdG91cm5hbWVudF90b3RhbF9zdGFnZXMY",
+            "ESABKAUSHQoVdG91cm5hbWVudF9zdGFnZV9uYW1lGBIgASgJEh0KFXRvdXJu",
+            "YW1lbnRfc3RhZ2VfbXVsdBgTIAEoBRIeChZ0b3VybmFtZW50X2Nhbl9hZHZh",
+            "bmNlGBQgASgIEh4KFnRvdXJuYW1lbnRfaXNfY2hhbXBpb24YFSABKAgSIAoY",
+            "dG91cm5hbWVudF9wZW5kaW5nX2JlYW5zGBYgASgDEiIKGnRvdXJuYW1lbnRf",
+            "cGVuZGluZ190aWNrZXRzGBcgASgDEiUKHXRvdXJuYW1lbnRfcGVuZGluZ19t",
+            "YXN0ZXJfcHRzGBggASgFEiMKG3RvdXJuYW1lbnRfZ3VhcmFudGVlZF9iZWFu",
+            "cxgZIAEoAxIlCh10b3VybmFtZW50X2d1YXJhbnRlZWRfdGlja2V0cxgaIAEo",
+            "AyIhCgdQaW5nUmVxEhYKDmNsaWVudF91bml4X21zGAEgASgDIjoKCFBvbmdS",
+            "ZXNwEhYKDmNsaWVudF91bml4X21zGAEgASgDEhYKDnNlcnZlcl91bml4X21z",
+            "GAIgASgDIiwKC0Vycm9yTm90aWZ5EgwKBGNvZGUYASABKAUSDwoHbWVzc2Fn",
+            "ZRgCIAEoCSqZAgoIUm9vbU1vZGUSFQoRUk9PTV9NT0RFX0NMQVNTSUMQABIU",
+            "ChBST09NX01PREVfUkFOS0VEEAESFAoQUk9PTV9NT0RFX0ZSSUVORBACEhQK",
+            "EFJPT01fTU9ERV9QVVpaTEUQAxIYChRST09NX01PREVfTk9fU0hVRkZMRRAE",
+            "EhMKD1JPT01fTU9ERV9MQUlaSRAFEhoKFlJPT01fTU9ERV9USUFORElfTEFJ",
+            "WkkQBhIbChdST09NX01PREVfR1JBQl9MQU5ETE9SRBAHEhgKFFJPT01fTU9E",
+            "RV9UV09fUExBWUVSEAgSGAoUUk9PTV9NT0RFX1NXQVBfVEhSRUUQCRIYChRS",
+            "T09NX01PREVfVE9VUk5BTUVOVBAKKoIBCgpUYWJsZVBoYXNlEhEKDVBIQVNF",
+            "X1dBSVRJTkcQABIRCg1QSEFTRV9CSURESU5HEAESEgoOUEhBU0VfRE9VQkxJ",
+            "TkcQAhIRCg1QSEFTRV9QTEFZSU5HEAMSEQoNUEhBU0VfU0VUVExFRBAEEhQK",
+            "EFBIQVNFX1NXQVBfVEhSRUUQBSpDCgxEb3VibGVDaG9pY2USDwoLRE9VQkxF",
+            "X05PTkUQABINCglET1VCTEVfWDIQARITCg9ET1VCTEVfU1VQRVJfWDQQAiqA",
+            "AwoISGFuZFR5cGUSEAoMSEFORF9JTlZBTElEEAASDQoJSEFORF9QQVNTEAES",
+            "DwoLSEFORF9TSU5HTEUQAhINCglIQU5EX1BBSVIQAxIPCgtIQU5EX1RSSVBM",
+            "RRAEEhYKEkhBTkRfVFJJUExFX1NJTkdMRRAFEhQKEEhBTkRfVFJJUExFX1BB",
+            "SVIQBhIRCg1IQU5EX1NUUkFJR0hUEAcSGAoUSEFORF9ET1VCTEVfU1RSQUlH",
+            "SFQQCBIRCg1IQU5EX0FJUlBMQU5FEAkSGQoVSEFORF9BSVJQTEFORV9TSU5H",
+            "TEVTEAoSFwoTSEFORF9BSVJQTEFORV9QQUlSUxALEhkKFUhBTkRfRk9VUl9U",
+            "V09fU0lOR0xFUxAMEhcKE0hBTkRfRk9VUl9UV09fUEFJUlMQDRINCglIQU5E",
+            "X0JPTUIQDhIPCgtIQU5EX1JPQ0tFVBAPEhIKDkhBTkRfU09GVF9CT01CEBAS",
+            "GAoUSEFORF9QVVJFX0xBSVpJX0JPTUIQEUIoWhVkb3VkaXpodV9zZXJ2ZXIv",
+            "cGI7cGKqAg5Eb3VkaXpodS5Qcm90b2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Doudizhu.Proto.RoomMode), typeof(global::Doudizhu.Proto.TablePhase), typeof(global::Doudizhu.Proto.DoubleChoice), typeof(global::Doudizhu.Proto.HandType), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -172,13 +183,13 @@ namespace Doudizhu.Proto {
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.DoubleReq), global::Doudizhu.Proto.DoubleReq.Parser, new[]{ "Choice" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PlayCardsReq), global::Doudizhu.Proto.PlayCardsReq.Parser, new[]{ "Pass", "Cards" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PlayCardsResp), global::Doudizhu.Proto.PlayCardsResp.Parser, new[]{ "Ok", "ErrMsg", "HandType" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.TableSnapshotNotify), global::Doudizhu.Proto.TableSnapshotNotify.Parser, new[]{ "TableId", "RoomCode", "Mode", "TierId", "RoundNo", "Phase", "BaseScore", "Multiplier", "LandlordSeat", "CurrentTurnSeat", "LastPlaySeat", "LastPlayType", "LastPlayCards", "BottomCards", "MySeat", "MyHand", "Seats", "TurnDeadlineUnixMs", "ServerUnixMs", "PlayedCardsHistory", "IsSpectator", "PuzzleId", "SpectatorCount", "PotBeans", "TianLaiziRank", "DiLaiziRank", "RequiredSeats", "LetCards", "GrabMode", "GrabCount", "GrabCallerSeat", "MySwapSubmitted", "TournamentId", "SharedTableTheme", "SharedThemeOwner" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.TableSnapshotNotify), global::Doudizhu.Proto.TableSnapshotNotify.Parser, new[]{ "TableId", "RoomCode", "Mode", "TierId", "RoundNo", "Phase", "BaseScore", "Multiplier", "LandlordSeat", "CurrentTurnSeat", "LastPlaySeat", "LastPlayType", "LastPlayCards", "BottomCards", "MySeat", "MyHand", "Seats", "TurnDeadlineUnixMs", "ServerUnixMs", "PlayedCardsHistory", "IsSpectator", "PuzzleId", "SpectatorCount", "PotBeans", "TianLaiziRank", "DiLaiziRank", "RequiredSeats", "LetCards", "GrabMode", "GrabCount", "GrabCallerSeat", "MySwapSubmitted", "TournamentId", "SharedTableTheme", "SharedThemeOwner", "TournamentStage", "TournamentTotalStages", "TournamentStageName", "TournamentStageMult" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.DealCardsNotify), global::Doudizhu.Proto.DealCardsNotify.Parser, new[]{ "TableId", "RoundNo", "MySeat", "MyHand", "FirstBidSeat", "BaseScore", "TurnDeadlineUnixMs", "TianLaiziRank", "Phase", "RequiredSeats" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.BidNotify), global::Doudizhu.Proto.BidNotify.Parser, new[]{ "TableId", "SeatIndex", "Score", "HighestBid", "LandlordConfirmed", "LandlordSeat", "BottomCards", "Multiplier", "NextTurnSeat", "Phase", "TurnDeadlineUnixMs", "DiLaiziRank", "LetCards", "GrabCount", "IsGrabAction" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.DoubleNotify), global::Doudizhu.Proto.DoubleNotify.Parser, new[]{ "TableId", "SeatIndex", "Choice", "Multiplier", "AllDone", "NextTurnSeat", "Phase", "TurnDeadlineUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PlayCardsNotify), global::Doudizhu.Proto.PlayCardsNotify.Parser, new[]{ "TableId", "SeatIndex", "Pass", "Cards", "HandType", "RemainingCount", "Multiplier", "NextTurnSeat", "IsNewTrick", "TurnDeadlineUnixMs", "PotBeans" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.SeatSettleResult), global::Doudizhu.Proto.SeatSettleResult.Parser, new[]{ "SeatIndex", "PlayerId", "Nickname", "IsLandlord", "IsWinner", "DeltaBeans", "FinalBeans", "RemainingCards", "RankUp", "NewRankTitle", "RankPoints", "WinStreak", "PotBonusBeans" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.RoundSettleNotify), global::Doudizhu.Proto.RoundSettleNotify.Parser, new[]{ "TableId", "RoundNo", "LandlordWon", "Spring", "AntiSpring", "BombCount", "RocketCount", "BaseScore", "FinalMultiplier", "Results", "PuzzleId", "PuzzleBonusBeans", "PotBeans", "TournamentId", "TournamentPrizeBeans" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.RoundSettleNotify), global::Doudizhu.Proto.RoundSettleNotify.Parser, new[]{ "TableId", "RoundNo", "LandlordWon", "Spring", "AntiSpring", "BombCount", "RocketCount", "BaseScore", "FinalMultiplier", "Results", "PuzzleId", "PuzzleBonusBeans", "PotBeans", "TournamentId", "TournamentPrizeBeans", "TournamentStage", "TournamentTotalStages", "TournamentStageName", "TournamentStageMult", "TournamentCanAdvance", "TournamentIsChampion", "TournamentPendingBeans", "TournamentPendingTickets", "TournamentPendingMasterPts", "TournamentGuaranteedBeans", "TournamentGuaranteedTickets" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PingReq), global::Doudizhu.Proto.PingReq.Parser, new[]{ "ClientUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.PongResp), global::Doudizhu.Proto.PongResp.Parser, new[]{ "ClientUnixMs", "ServerUnixMs" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Doudizhu.Proto.ErrorNotify), global::Doudizhu.Proto.ErrorNotify.Parser, new[]{ "Code", "Message" }, null, null, null, null)
@@ -4395,6 +4406,10 @@ namespace Doudizhu.Proto {
       tournamentId_ = other.tournamentId_;
       sharedTableTheme_ = other.sharedTableTheme_;
       sharedThemeOwner_ = other.sharedThemeOwner_;
+      tournamentStage_ = other.tournamentStage_;
+      tournamentTotalStages_ = other.tournamentTotalStages_;
+      tournamentStageName_ = other.tournamentStageName_;
+      tournamentStageMult_ = other.tournamentStageMult_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -4789,6 +4804,62 @@ namespace Doudizhu.Proto {
       }
     }
 
+    /// <summary>Field number for the "tournament_stage" field.</summary>
+    public const int TournamentStageFieldNumber = 36;
+    private int tournamentStage_;
+    /// <summary>
+    /// 大奖赛/闯关赛当前轮次（1..total_stages）
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public int TournamentStage {
+      get { return tournamentStage_; }
+      set {
+        tournamentStage_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "tournament_total_stages" field.</summary>
+    public const int TournamentTotalStagesFieldNumber = 37;
+    private int tournamentTotalStages_;
+    /// <summary>
+    /// 大奖赛/闯关赛总轮次（3轮晋级 / 5关闯关）
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public int TournamentTotalStages {
+      get { return tournamentTotalStages_; }
+      set {
+        tournamentTotalStages_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "tournament_stage_name" field.</summary>
+    public const int TournamentStageNameFieldNumber = 38;
+    private string tournamentStageName_ = "";
+    /// <summary>
+    /// 轮次名（初赛/复赛/决赛/第N关）
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public string TournamentStageName {
+      get { return tournamentStageName_; }
+      set {
+        tournamentStageName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "tournament_stage_mult" field.</summary>
+    public const int TournamentStageMultFieldNumber = 39;
+    private int tournamentStageMult_;
+    /// <summary>
+    /// 当前轮次底分与奖池翻倍倍率（1/2/4/8/16）
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public int TournamentStageMult {
+      get { return tournamentStageMult_; }
+      set {
+        tournamentStageMult_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     public override bool Equals(object other) {
       return Equals(other as TableSnapshotNotify);
@@ -4837,6 +4908,10 @@ namespace Doudizhu.Proto {
       if (TournamentId != other.TournamentId) return false;
       if (SharedTableTheme != other.SharedTableTheme) return false;
       if (SharedThemeOwner != other.SharedThemeOwner) return false;
+      if (TournamentStage != other.TournamentStage) return false;
+      if (TournamentTotalStages != other.TournamentTotalStages) return false;
+      if (TournamentStageName != other.TournamentStageName) return false;
+      if (TournamentStageMult != other.TournamentStageMult) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -4878,6 +4953,10 @@ namespace Doudizhu.Proto {
       if (TournamentId.Length != 0) hash ^= TournamentId.GetHashCode();
       if (SharedTableTheme.Length != 0) hash ^= SharedTableTheme.GetHashCode();
       if (SharedThemeOwner.Length != 0) hash ^= SharedThemeOwner.GetHashCode();
+      if (TournamentStage != 0) hash ^= TournamentStage.GetHashCode();
+      if (TournamentTotalStages != 0) hash ^= TournamentTotalStages.GetHashCode();
+      if (TournamentStageName.Length != 0) hash ^= TournamentStageName.GetHashCode();
+      if (TournamentStageMult != 0) hash ^= TournamentStageMult.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -5016,6 +5095,22 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(154, 2);
         output.WriteString(SharedThemeOwner);
       }
+      if (TournamentStage != 0) {
+        output.WriteRawTag(160, 2);
+        output.WriteInt32(TournamentStage);
+      }
+      if (TournamentTotalStages != 0) {
+        output.WriteRawTag(168, 2);
+        output.WriteInt32(TournamentTotalStages);
+      }
+      if (TournamentStageName.Length != 0) {
+        output.WriteRawTag(178, 2);
+        output.WriteString(TournamentStageName);
+      }
+      if (TournamentStageMult != 0) {
+        output.WriteRawTag(184, 2);
+        output.WriteInt32(TournamentStageMult);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -5118,6 +5213,18 @@ namespace Doudizhu.Proto {
       }
       if (SharedThemeOwner.Length != 0) {
         size += 2 + pb::CodedOutputStream.ComputeStringSize(SharedThemeOwner);
+      }
+      if (TournamentStage != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeInt32Size(TournamentStage);
+      }
+      if (TournamentTotalStages != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeInt32Size(TournamentTotalStages);
+      }
+      if (TournamentStageName.Length != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeStringSize(TournamentStageName);
+      }
+      if (TournamentStageMult != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeInt32Size(TournamentStageMult);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -5224,6 +5331,18 @@ namespace Doudizhu.Proto {
       }
       if (other.SharedThemeOwner.Length != 0) {
         SharedThemeOwner = other.SharedThemeOwner;
+      }
+      if (other.TournamentStage != 0) {
+        TournamentStage = other.TournamentStage;
+      }
+      if (other.TournamentTotalStages != 0) {
+        TournamentTotalStages = other.TournamentTotalStages;
+      }
+      if (other.TournamentStageName.Length != 0) {
+        TournamentStageName = other.TournamentStageName;
+      }
+      if (other.TournamentStageMult != 0) {
+        TournamentStageMult = other.TournamentStageMult;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -5378,6 +5497,22 @@ namespace Doudizhu.Proto {
           }
           case 282: {
             SharedThemeOwner = input.ReadString();
+            break;
+          }
+          case 288: {
+            TournamentStage = input.ReadInt32();
+            break;
+          }
+          case 296: {
+            TournamentTotalStages = input.ReadInt32();
+            break;
+          }
+          case 306: {
+            TournamentStageName = input.ReadString();
+            break;
+          }
+          case 312: {
+            TournamentStageMult = input.ReadInt32();
             break;
           }
         }
@@ -7499,6 +7634,17 @@ namespace Doudizhu.Proto {
       potBeans_ = other.potBeans_;
       tournamentId_ = other.tournamentId_;
       tournamentPrizeBeans_ = other.tournamentPrizeBeans_;
+      tournamentStage_ = other.tournamentStage_;
+      tournamentTotalStages_ = other.tournamentTotalStages_;
+      tournamentStageName_ = other.tournamentStageName_;
+      tournamentStageMult_ = other.tournamentStageMult_;
+      tournamentCanAdvance_ = other.tournamentCanAdvance_;
+      tournamentIsChampion_ = other.tournamentIsChampion_;
+      tournamentPendingBeans_ = other.tournamentPendingBeans_;
+      tournamentPendingTickets_ = other.tournamentPendingTickets_;
+      tournamentPendingMasterPts_ = other.tournamentPendingMasterPts_;
+      tournamentGuaranteedBeans_ = other.tournamentGuaranteedBeans_;
+      tournamentGuaranteedTickets_ = other.tournamentGuaranteedTickets_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -7671,6 +7817,148 @@ namespace Doudizhu.Proto {
       }
     }
 
+    /// <summary>Field number for the "tournament_stage" field.</summary>
+    public const int TournamentStageFieldNumber = 16;
+    private int tournamentStage_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public int TournamentStage {
+      get { return tournamentStage_; }
+      set {
+        tournamentStage_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "tournament_total_stages" field.</summary>
+    public const int TournamentTotalStagesFieldNumber = 17;
+    private int tournamentTotalStages_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public int TournamentTotalStages {
+      get { return tournamentTotalStages_; }
+      set {
+        tournamentTotalStages_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "tournament_stage_name" field.</summary>
+    public const int TournamentStageNameFieldNumber = 18;
+    private string tournamentStageName_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public string TournamentStageName {
+      get { return tournamentStageName_; }
+      set {
+        tournamentStageName_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "tournament_stage_mult" field.</summary>
+    public const int TournamentStageMultFieldNumber = 19;
+    private int tournamentStageMult_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public int TournamentStageMult {
+      get { return tournamentStageMult_; }
+      set {
+        tournamentStageMult_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "tournament_can_advance" field.</summary>
+    public const int TournamentCanAdvanceFieldNumber = 20;
+    private bool tournamentCanAdvance_;
+    /// <summary>
+    /// 晋级成功且还有下一轮（可选晋级再×2 或 见好就收）
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public bool TournamentCanAdvance {
+      get { return tournamentCanAdvance_; }
+      set {
+        tournamentCanAdvance_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "tournament_is_champion" field.</summary>
+    public const int TournamentIsChampionFieldNumber = 21;
+    private bool tournamentIsChampion_;
+    /// <summary>
+    /// 已通关最终决赛夺冠
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public bool TournamentIsChampion {
+      get { return tournamentIsChampion_; }
+      set {
+        tournamentIsChampion_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "tournament_pending_beans" field.</summary>
+    public const int TournamentPendingBeansFieldNumber = 22;
+    private long tournamentPendingBeans_;
+    /// <summary>
+    /// 当前累计已锁定的欢乐豆奖池
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public long TournamentPendingBeans {
+      get { return tournamentPendingBeans_; }
+      set {
+        tournamentPendingBeans_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "tournament_pending_tickets" field.</summary>
+    public const int TournamentPendingTicketsFieldNumber = 23;
+    private long tournamentPendingTickets_;
+    /// <summary>
+    /// 当前累计已锁定的仙门奖券（福卡）
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public long TournamentPendingTickets {
+      get { return tournamentPendingTickets_; }
+      set {
+        tournamentPendingTickets_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "tournament_pending_master_pts" field.</summary>
+    public const int TournamentPendingMasterPtsFieldNumber = 24;
+    private int tournamentPendingMasterPts_;
+    /// <summary>
+    /// 当前累计赛事大师分
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public int TournamentPendingMasterPts {
+      get { return tournamentPendingMasterPts_; }
+      set {
+        tournamentPendingMasterPts_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "tournament_guaranteed_beans" field.</summary>
+    public const int TournamentGuaranteedBeansFieldNumber = 25;
+    private long tournamentGuaranteedBeans_;
+    /// <summary>
+    /// 下一轮若失利仍可带走的晋级保底豆
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public long TournamentGuaranteedBeans {
+      get { return tournamentGuaranteedBeans_; }
+      set {
+        tournamentGuaranteedBeans_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "tournament_guaranteed_tickets" field.</summary>
+    public const int TournamentGuaranteedTicketsFieldNumber = 26;
+    private long tournamentGuaranteedTickets_;
+    /// <summary>
+    /// 下一轮若失利仍可带走的晋级保底奖券
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    public long TournamentGuaranteedTickets {
+      get { return tournamentGuaranteedTickets_; }
+      set {
+        tournamentGuaranteedTickets_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     public override bool Equals(object other) {
       return Equals(other as RoundSettleNotify);
@@ -7699,6 +7987,17 @@ namespace Doudizhu.Proto {
       if (PotBeans != other.PotBeans) return false;
       if (TournamentId != other.TournamentId) return false;
       if (TournamentPrizeBeans != other.TournamentPrizeBeans) return false;
+      if (TournamentStage != other.TournamentStage) return false;
+      if (TournamentTotalStages != other.TournamentTotalStages) return false;
+      if (TournamentStageName != other.TournamentStageName) return false;
+      if (TournamentStageMult != other.TournamentStageMult) return false;
+      if (TournamentCanAdvance != other.TournamentCanAdvance) return false;
+      if (TournamentIsChampion != other.TournamentIsChampion) return false;
+      if (TournamentPendingBeans != other.TournamentPendingBeans) return false;
+      if (TournamentPendingTickets != other.TournamentPendingTickets) return false;
+      if (TournamentPendingMasterPts != other.TournamentPendingMasterPts) return false;
+      if (TournamentGuaranteedBeans != other.TournamentGuaranteedBeans) return false;
+      if (TournamentGuaranteedTickets != other.TournamentGuaranteedTickets) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -7720,6 +8019,17 @@ namespace Doudizhu.Proto {
       if (PotBeans != 0L) hash ^= PotBeans.GetHashCode();
       if (TournamentId.Length != 0) hash ^= TournamentId.GetHashCode();
       if (TournamentPrizeBeans != 0L) hash ^= TournamentPrizeBeans.GetHashCode();
+      if (TournamentStage != 0) hash ^= TournamentStage.GetHashCode();
+      if (TournamentTotalStages != 0) hash ^= TournamentTotalStages.GetHashCode();
+      if (TournamentStageName.Length != 0) hash ^= TournamentStageName.GetHashCode();
+      if (TournamentStageMult != 0) hash ^= TournamentStageMult.GetHashCode();
+      if (TournamentCanAdvance != false) hash ^= TournamentCanAdvance.GetHashCode();
+      if (TournamentIsChampion != false) hash ^= TournamentIsChampion.GetHashCode();
+      if (TournamentPendingBeans != 0L) hash ^= TournamentPendingBeans.GetHashCode();
+      if (TournamentPendingTickets != 0L) hash ^= TournamentPendingTickets.GetHashCode();
+      if (TournamentPendingMasterPts != 0) hash ^= TournamentPendingMasterPts.GetHashCode();
+      if (TournamentGuaranteedBeans != 0L) hash ^= TournamentGuaranteedBeans.GetHashCode();
+      if (TournamentGuaranteedTickets != 0L) hash ^= TournamentGuaranteedTickets.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -7790,6 +8100,50 @@ namespace Doudizhu.Proto {
         output.WriteRawTag(120);
         output.WriteInt64(TournamentPrizeBeans);
       }
+      if (TournamentStage != 0) {
+        output.WriteRawTag(128, 1);
+        output.WriteInt32(TournamentStage);
+      }
+      if (TournamentTotalStages != 0) {
+        output.WriteRawTag(136, 1);
+        output.WriteInt32(TournamentTotalStages);
+      }
+      if (TournamentStageName.Length != 0) {
+        output.WriteRawTag(146, 1);
+        output.WriteString(TournamentStageName);
+      }
+      if (TournamentStageMult != 0) {
+        output.WriteRawTag(152, 1);
+        output.WriteInt32(TournamentStageMult);
+      }
+      if (TournamentCanAdvance != false) {
+        output.WriteRawTag(160, 1);
+        output.WriteBool(TournamentCanAdvance);
+      }
+      if (TournamentIsChampion != false) {
+        output.WriteRawTag(168, 1);
+        output.WriteBool(TournamentIsChampion);
+      }
+      if (TournamentPendingBeans != 0L) {
+        output.WriteRawTag(176, 1);
+        output.WriteInt64(TournamentPendingBeans);
+      }
+      if (TournamentPendingTickets != 0L) {
+        output.WriteRawTag(184, 1);
+        output.WriteInt64(TournamentPendingTickets);
+      }
+      if (TournamentPendingMasterPts != 0) {
+        output.WriteRawTag(192, 1);
+        output.WriteInt32(TournamentPendingMasterPts);
+      }
+      if (TournamentGuaranteedBeans != 0L) {
+        output.WriteRawTag(200, 1);
+        output.WriteInt64(TournamentGuaranteedBeans);
+      }
+      if (TournamentGuaranteedTickets != 0L) {
+        output.WriteRawTag(208, 1);
+        output.WriteInt64(TournamentGuaranteedTickets);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -7840,6 +8194,39 @@ namespace Doudizhu.Proto {
       }
       if (TournamentPrizeBeans != 0L) {
         size += 1 + pb::CodedOutputStream.ComputeInt64Size(TournamentPrizeBeans);
+      }
+      if (TournamentStage != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeInt32Size(TournamentStage);
+      }
+      if (TournamentTotalStages != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeInt32Size(TournamentTotalStages);
+      }
+      if (TournamentStageName.Length != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeStringSize(TournamentStageName);
+      }
+      if (TournamentStageMult != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeInt32Size(TournamentStageMult);
+      }
+      if (TournamentCanAdvance != false) {
+        size += 2 + 1;
+      }
+      if (TournamentIsChampion != false) {
+        size += 2 + 1;
+      }
+      if (TournamentPendingBeans != 0L) {
+        size += 2 + pb::CodedOutputStream.ComputeInt64Size(TournamentPendingBeans);
+      }
+      if (TournamentPendingTickets != 0L) {
+        size += 2 + pb::CodedOutputStream.ComputeInt64Size(TournamentPendingTickets);
+      }
+      if (TournamentPendingMasterPts != 0) {
+        size += 2 + pb::CodedOutputStream.ComputeInt32Size(TournamentPendingMasterPts);
+      }
+      if (TournamentGuaranteedBeans != 0L) {
+        size += 2 + pb::CodedOutputStream.ComputeInt64Size(TournamentGuaranteedBeans);
+      }
+      if (TournamentGuaranteedTickets != 0L) {
+        size += 2 + pb::CodedOutputStream.ComputeInt64Size(TournamentGuaranteedTickets);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -7894,6 +8281,39 @@ namespace Doudizhu.Proto {
       }
       if (other.TournamentPrizeBeans != 0L) {
         TournamentPrizeBeans = other.TournamentPrizeBeans;
+      }
+      if (other.TournamentStage != 0) {
+        TournamentStage = other.TournamentStage;
+      }
+      if (other.TournamentTotalStages != 0) {
+        TournamentTotalStages = other.TournamentTotalStages;
+      }
+      if (other.TournamentStageName.Length != 0) {
+        TournamentStageName = other.TournamentStageName;
+      }
+      if (other.TournamentStageMult != 0) {
+        TournamentStageMult = other.TournamentStageMult;
+      }
+      if (other.TournamentCanAdvance != false) {
+        TournamentCanAdvance = other.TournamentCanAdvance;
+      }
+      if (other.TournamentIsChampion != false) {
+        TournamentIsChampion = other.TournamentIsChampion;
+      }
+      if (other.TournamentPendingBeans != 0L) {
+        TournamentPendingBeans = other.TournamentPendingBeans;
+      }
+      if (other.TournamentPendingTickets != 0L) {
+        TournamentPendingTickets = other.TournamentPendingTickets;
+      }
+      if (other.TournamentPendingMasterPts != 0) {
+        TournamentPendingMasterPts = other.TournamentPendingMasterPts;
+      }
+      if (other.TournamentGuaranteedBeans != 0L) {
+        TournamentGuaranteedBeans = other.TournamentGuaranteedBeans;
+      }
+      if (other.TournamentGuaranteedTickets != 0L) {
+        TournamentGuaranteedTickets = other.TournamentGuaranteedTickets;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -7964,6 +8384,50 @@ namespace Doudizhu.Proto {
           }
           case 120: {
             TournamentPrizeBeans = input.ReadInt64();
+            break;
+          }
+          case 128: {
+            TournamentStage = input.ReadInt32();
+            break;
+          }
+          case 136: {
+            TournamentTotalStages = input.ReadInt32();
+            break;
+          }
+          case 146: {
+            TournamentStageName = input.ReadString();
+            break;
+          }
+          case 152: {
+            TournamentStageMult = input.ReadInt32();
+            break;
+          }
+          case 160: {
+            TournamentCanAdvance = input.ReadBool();
+            break;
+          }
+          case 168: {
+            TournamentIsChampion = input.ReadBool();
+            break;
+          }
+          case 176: {
+            TournamentPendingBeans = input.ReadInt64();
+            break;
+          }
+          case 184: {
+            TournamentPendingTickets = input.ReadInt64();
+            break;
+          }
+          case 192: {
+            TournamentPendingMasterPts = input.ReadInt32();
+            break;
+          }
+          case 200: {
+            TournamentGuaranteedBeans = input.ReadInt64();
+            break;
+          }
+          case 208: {
+            TournamentGuaranteedTickets = input.ReadInt64();
             break;
           }
         }

@@ -72,6 +72,8 @@ namespace Doudizhu.Gameplay
         private bool _journeyDeluxeUnlocked;
         private int _journeyXp;
         private string _equippedTheme = "theme_jade";
+        private long _myTournamentTickets;
+        private int _myMasterPoints;
         private string _roomSharedTableTheme = "";
         private string _roomSharedThemeOwner = "";
         private string _lastAnnouncedSharedOwner = "";
@@ -93,6 +95,11 @@ namespace Doudizhu.Gameplay
         private string _activeRoomCode = "";
         private string _activePuzzleId = "";
         private string _activeTournamentId = "";
+        private int _tournamentStage;
+        private int _tournamentTotalStages;
+        private string _tournamentStageName = "";
+        private int _tournamentStageMult = 1;
+        private bool _settleCanAdvance;
         private RoomMode _activeMode = RoomMode.Classic;
         private int _requiredSeats = 3;
         private int _tianLaiziRank = -1;
@@ -218,6 +225,8 @@ namespace Doudizhu.Gameplay
         private Image _settleRankBadgeImg;
         private Text _settleTitleText;
         private Text _settleDetailText;
+        private Text _settleAgainBtnText;
+        private Text _settleExitBtnText;
 
         private void Awake()
         {
@@ -489,11 +498,15 @@ namespace Doudizhu.Gameplay
             string pill = "";
             if (!string.IsNullOrEmpty(_activeTournamentId))
             {
-                pill = "仙门大奖赛";
+                string stName = !string.IsNullOrEmpty(_tournamentStageName) ? _tournamentStageName : "初赛";
+                int st = _tournamentStage > 0 ? _tournamentStage : 1;
+                int tot = _tournamentTotalStages > 0 ? _tournamentTotalStages : 3;
+                int sm = _tournamentStageMult > 0 ? _tournamentStageMult : 1;
+                pill = $"{stName}({st}/{tot})·底分×{sm}";
                 if (_activeMode == RoomMode.TiandiLaizi)
-                    pill = FormatLaiziPill("大奖赛·");
+                    pill = FormatLaiziPill($"{stName}×{sm} ");
                 else if (_activeMode == RoomMode.TwoPlayer)
-                    pill = $"大奖赛·让{_letCards}牌";
+                    pill = $"{stName}×{sm}·让{_letCards}牌";
             }
             else
             {
@@ -817,8 +830,27 @@ namespace Doudizhu.Gameplay
                     sb.AppendLine($"炸弹 {settle.BombCount} · 王炸 {settle.RocketCount}");
                 if (settle.PotBeans > 0)
                     sb.AppendLine($"【新春聚宝盆彩金 +{settle.PotBeans} 豆】");
-                if (!string.IsNullOrEmpty(settle.TournamentId) && settle.TournamentPrizeBeans > 0)
-                    sb.AppendLine($"【仙门大奖赛 · 冠军奖池 +{settle.TournamentPrizeBeans} 豆】");
+                if (!string.IsNullOrEmpty(settle.TournamentId))
+                {
+                    string stLabel = !string.IsNullOrEmpty(settle.TournamentStageName) ? settle.TournamentStageName : $"第{settle.TournamentStage}轮";
+                    if (settle.TournamentIsChampion)
+                    {
+                        sb.AppendLine($"★ 仙门夺冠（{stLabel} ×{settle.TournamentStageMult}）！立得 +{settle.TournamentPendingBeans} 豆 · +{settle.TournamentPendingTickets} 仙门奖券 · +{settle.TournamentPendingMasterPts} 大师分 ★");
+                    }
+                    else if (settle.TournamentCanAdvance)
+                    {
+                        sb.AppendLine($"★ {stLabel}晋级成功！当前锁定：+{settle.TournamentPendingBeans} 豆 · +{settle.TournamentPendingTickets} 奖券 · +{settle.TournamentPendingMasterPts} 大师分");
+                        sb.AppendLine($"→ 晋级下一轮底分/奖池/奖券再 ×2（若失利仍享保底 +{settle.TournamentGuaranteedBeans} 豆 / +{settle.TournamentGuaranteedTickets} 券），也可立即「见好就收」！");
+                    }
+                    else if (settle.TournamentGuaranteedBeans > 0 || settle.TournamentGuaranteedTickets > 0)
+                    {
+                        sb.AppendLine($"【{stLabel}止步 · 晋级保底奖励已发放：+{settle.TournamentGuaranteedBeans} 豆 · +{settle.TournamentGuaranteedTickets} 奖券】");
+                    }
+                    else if (settle.TournamentPrizeBeans > 0)
+                    {
+                        sb.AppendLine($"【仙门大奖赛 · {stLabel}({settle.TournamentStage}/{settle.TournamentTotalStages}) · 冠军终极奖池 {settle.TournamentPrizeBeans} 豆】");
+                    }
+                }
             }
             sb.AppendLine();
 
@@ -892,9 +924,22 @@ namespace Doudizhu.Gameplay
                 if (wSp != null) _settleWinBannerImg.sprite = wSp;
                 _settleWinBannerImg.enabled = !_isSpectator && iWon && wSp != null;
             }
+            _settleCanAdvance = !_isSpectator && !string.IsNullOrEmpty(settle.TournamentId) && settle.TournamentCanAdvance;
             if (_settleTitleText != null)
-                _settleTitleText.text = _isSpectator ? (settle.LandlordWon ? "观战结束：地主胜" : "观战结束：农民胜")
-                    : (iWon ? "道友大胜！" : "惜败一局，再战！");
+            {
+                if (_isSpectator)
+                    _settleTitleText.text = settle.LandlordWon ? "观战结束：地主胜" : "观战结束：农民胜";
+                else if (settle.TournamentIsChampion)
+                    _settleTitleText.text = "仙门夺冠 · 大获全胜！";
+                else if (_settleCanAdvance)
+                    _settleTitleText.text = "晋级成功 · 奖池翻倍！";
+                else
+                    _settleTitleText.text = iWon ? "道友大胜！" : "惜败一局，再战！";
+            }
+            if (_settleAgainBtnText != null)
+                _settleAgainBtnText.text = _settleCanAdvance ? $"晋级下轮(再×2!)" : "再来一局";
+            if (_settleExitBtnText != null)
+                _settleExitBtnText.text = _settleCanAdvance ? "见好就收(落袋)" : "返回大厅";
             if (_settleRankBadgeImg != null)
             {
                 Sprite rSp = _art?.GetAtlasSprite(RankTierAtlasIdFromTitle(_myRankTitle));
@@ -920,6 +965,10 @@ namespace Doudizhu.Gameplay
             _activeRoomCode = snap.RoomCode ?? "";
             _activePuzzleId = snap.PuzzleId ?? "";
             _activeTournamentId = snap.TournamentId ?? "";
+            _tournamentStage = snap.TournamentStage;
+            _tournamentTotalStages = snap.TournamentTotalStages;
+            _tournamentStageName = snap.TournamentStageName ?? "";
+            _tournamentStageMult = snap.TournamentStageMult > 0 ? snap.TournamentStageMult : 1;
             _activeMode = snap.Mode;
             _requiredSeats = snap.RequiredSeats > 0 ? snap.RequiredSeats : (snap.Mode == RoomMode.TwoPlayer ? 2 : 3);
             _tianLaiziRank = (_activeMode == RoomMode.Laizi || _activeMode == RoomMode.TiandiLaizi) ? snap.TianLaiziRank : -1;
@@ -949,9 +998,10 @@ namespace Doudizhu.Gameplay
             _playedHistory.AddRange(snap.PlayedCardsHistory);
 
             string modeTag = $"{ModeDisplayName(snap.Mode)} · ";
+            string tourLabel = string.IsNullOrEmpty(snap.TournamentStageName) ? "仙门大奖赛" : $"{snap.TournamentStageName}({snap.TournamentStage}/{snap.TournamentTotalStages})";
             string roomTag = !string.IsNullOrEmpty(snap.PuzzleId) ? $"残局 {snap.PuzzleId}"
                 : (!string.IsNullOrEmpty(snap.RoomCode) ? $"{modeTag}房 {snap.RoomCode}"
-                : (!string.IsNullOrEmpty(snap.TournamentId) ? $"仙门大奖赛 · 桌 #{snap.TableId}" : $"{modeTag}桌 #{snap.TableId}"));
+                : (!string.IsNullOrEmpty(snap.TournamentId) ? $"{tourLabel} · 桌 #{snap.TableId}" : $"{modeTag}桌 #{snap.TableId}"));
             string specTag = snap.SpectatorCount > 0 ? $"  |  观战 {snap.SpectatorCount}" : "";
             if (_tableMetaText != null)
                 _tableMetaText.text = $"{roomTag}  |  底分 {snap.BaseScore}  |  倍数 ×{snap.Multiplier}{specTag}";
@@ -1068,6 +1118,8 @@ namespace Doudizhu.Gameplay
                     _permanentAdFree = prof.PermanentAdFree;
                     _journeyDeluxeUnlocked = prof.JourneyDeluxeUnlocked;
                     _journeyXp = prof.JourneyXp;
+                    _myTournamentTickets = prof.TournamentTickets;
+                    _myMasterPoints = prof.MasterPoints;
                     if (!string.IsNullOrEmpty(prof.EquippedTheme)) _equippedTheme = prof.EquippedTheme;
                     if (!string.IsNullOrEmpty(prof.CharacterId)) _characterId = prof.CharacterId;
                     if (!string.IsNullOrEmpty(prof.CostumeId)) _costumeId = prof.CostumeId;
@@ -1094,9 +1146,10 @@ namespace Doudizhu.Gameplay
 
         private void UpdateProfileBarText()
         {
-            string streakTxt = _myWinStreak >= 2 ? $"  |  {_myWinStreak}连胜" : "";
+            string streakTxt = _myWinStreak >= 2 ? $" | {_myWinStreak}连胜" : "";
+            string tourTxt = (_myTournamentTickets > 0 || _myMasterPoints > 0) ? $" | 奖券:{_myTournamentTickets} 大师分:{_myMasterPoints}" : "";
             if (_profileBarText != null)
-                _profileBarText.text = $"{_nickname}【{_myRankTitle} · {_myRankPoints}道行】 |  欢乐豆：{_myBeans}  |  {_myWins}胜/{_myGames}局{streakTxt}";
+                _profileBarText.text = $"{_nickname}【{_myRankTitle}】| 豆:{_myBeans}{tourTxt} | {_myWins}胜/{_myGames}局{streakTxt}";
             if (_lobbyRankBadgeImg != null)
             {
                 Sprite rSp = _art?.GetAtlasSprite(RankTierAtlasIdFromTitle(_myRankTitle));
@@ -1387,11 +1440,14 @@ namespace Doudizhu.Gameplay
                     }
                     else
                     {
-                        btnLabel = isDirectCash ? $"¥{captured.PriceCents / 100f:0.##} 直购" : $"{captured.PriceBeans}豆兑换";
+                        bool canFreeTicketRedeem = !isDirectCash && captured.PriceTickets > 0 && _myTournamentTickets >= captured.PriceTickets;
+                        btnLabel = isDirectCash ? $"¥{captured.PriceCents / 100f:0.##} 直购"
+                            : (canFreeTicketRedeem ? $"{captured.PriceTickets}奖券免费兑" : $"{captured.PriceBeans}豆兑换");
                         clickable = true;
                     }
                     string leadIcon = captured.ItemId == "perk_ad_free" ? "icon-ad-free-card"
-                        : (captured.ItemId == "pass_journey_deluxe" ? "icon-journey-pass" : null);
+                        : (captured.ItemId == "pass_journey_deluxe" ? "icon-journey-pass"
+                        : (!captured.Owned && captured.PriceTickets > 0 && _myTournamentTickets >= captured.PriceTickets ? "icon-tournament-ticket" : null));
                     AddModalRow($"{captured.Name} — {captured.Description}", btnLabel, clickable, () =>
                     {
                         if (captured.Owned)
@@ -1412,6 +1468,25 @@ namespace Doudizhu.Gameplay
                         else if (isDirectCash)
                         {
                             TriggerFairProductCheckout(captured.ItemId, captured.Name, captured.PriceCents, OpenShopWardrobeModal);
+                        }
+                        else if (captured.PriceTickets > 0 && _myTournamentTickets >= captured.PriceTickets)
+                        {
+                            StartCoroutine(CreateHttp().RedeemShopWithTickets(_playerId, captured.ItemId, (br, berr) =>
+                            {
+                                if (br != null && br.Ok)
+                                {
+                                    _sfx.Play(DdzSfx.Win);
+                                    _lobbyFxPlayer?.PlayFx("reward-sparkle", Vector2.zero);
+                                    if (captured.Kind == "costume") { _characterId = "daotong"; _costumeId = captured.TargetId; }
+                                    else if (captured.Kind == "theme") { _equippedTheme = captured.TargetId; _cnyTheme = captured.TargetId == "theme_cny_fortune"; RefreshThemeAndCardBacks(); }
+                                    if (br.Profile != null) { _myBeans = br.Profile.Beans; _myTournamentTickets = br.Profile.TournamentTickets; UpdateProfileBarText(); }
+                                    SaveCosmeticPrefs();
+                                    _lobbyHeroRig.SetActor(_characterId, _costumeId);
+                                    ShowToast($"仙门奖券免费兑换成功：{captured.Name}！");
+                                    OpenShopWardrobeModal();
+                                }
+                                else ShowToast(br?.Err ?? berr ?? "奖券兑换失败");
+                            }));
                         }
                         else
                         {
@@ -1468,7 +1543,7 @@ namespace Doudizhu.Gameplay
 
         private void OpenTournamentsModal()
         {
-            OpenFeatureModal("仙门大奖赛 · 即开锦标赛", "正在读取赛场与冠军榜...", "tournament");
+            OpenFeatureModal("仙门大奖赛 · 多轮晋级翻倍 & 五关闯关", "正在读取赛场与晋级进度...", "tournament");
             StartCoroutine(CreateHttp().GetTournaments((resp, err) =>
             {
                 ClearFeatureRows();
@@ -1477,24 +1552,83 @@ namespace Doudizhu.Gameplay
                     _featureModalFooter.text = $"读取大奖赛失败：{err}";
                     return;
                 }
-                float y = 0.86f;
-                foreach (var td in resp.Tournaments)
+                float y = 0.89f;
+                if (resp.ActiveRun != null && resp.ActiveRun.CanAdvance)
                 {
+                    var run = resp.ActiveRun;
+                    AddModalRow($"【待晋级】{run.TournamentName} {run.StageName}已过关 · 已锁定 +{run.PendingBeans}豆 +{run.PendingTickets}奖券", $"晋级下轮(×{run.NextStageMult}!)", true, () =>
+                    {
+                        SyncInputsToConfig();
+                        _session.AdvanceTournamentAndConnect(_playerId, _nickname, _characterId, _costumeId);
+                    }, y, "icon-tournament-ticket");
+                    y -= 0.145f;
+                    AddModalRow($"也可立即落袋带走 +{run.PendingBeans}豆 +{run.PendingTickets}仙门奖券 +{run.PendingMasterPts}大师分", "见好就收", true, () =>
+                    {
+                        TriggerTournamentCashout(returnToLobby: false);
+                    }, y, "icon-tournament-ticket");
+                    y -= 0.145f;
+                }
+
+                int maxShown = resp.ActiveRun != null && resp.ActiveRun.CanAdvance ? 3 : 4;
+                int shown = Math.Min(maxShown, resp.Tournaments.Count);
+                for (int i = 0; i < shown; i++)
+                {
+                    var td = resp.Tournaments[i];
                     string tid = td.Id;
-                    string feeTxt = td.EntryFee > 0 ? $"报名 {td.EntryFee}豆" : "免费报名";
-                    AddModalRow($"{td.Name}（{td.Subtitle}）· 活跃 {td.ActiveTables}桌", $"{feeTxt} · 参赛", true, () =>
+                    string feeTxt = td.EntryFee > 0 ? $"报名{td.EntryFee}豆" : "免费报名";
+                    string ic = td.IsChallengeMode ? "icon-tournament-ticket" : "tournament";
+                    AddModalRow($"{td.Name} — {td.Subtitle}", $"{feeTxt}·开赛", true, () =>
                     {
                         SyncInputsToConfig();
                         _session.JoinTournamentAndConnect(_playerId, _nickname, tid, _characterId, _costumeId);
-                    }, y, "tournament");
-                    y -= 0.18f;
+                    }, y, ic);
+                    y -= 0.155f;
                 }
-                if (resp.Champions != null && resp.Champions.Count > 0)
+                if (resp.Champions != null && resp.Champions.Count > 0 && y >= 0.18f)
                 {
                     var latest = resp.Champions[0];
-                    AddModalRow($"最新夺冠：【{latest.TournamentName}】{latest.WinnerNickname} 赢得 +{latest.PrizeBeans} 欢乐豆！", "仙门荣耀", false, null, y, "rank");
+                    AddModalRow($"最新夺冠：【{latest.TournamentName}】{latest.WinnerNickname} 赢得 +{latest.PrizeBeans}豆 +{latest.TicketsWon}奖券！", "仙门荣耀", false, null, y, "rank");
                 }
-                _featureModalFooter.text = "入桌后满员即开（或点一键补位即刻开赛），夺冠立得冠军奖池！";
+                _featureModalFooter.text = $"当前仙门奖券：{_myTournamentTickets}（可免费兑换商城外观） | 大师分：{_myMasterPoints} · 每晋级1轮底分/豆/券全翻倍！";
+            }, _playerId));
+        }
+
+        private void TriggerTournamentCashout(bool returnToLobby)
+        {
+            _sfx.Play(DdzSfx.Click);
+            StartCoroutine(CreateHttp().CashoutTournament(_playerId, (resp, err) =>
+            {
+                if (resp != null && resp.Ok)
+                {
+                    _sfx.Play(DdzSfx.Win);
+                    _settleCanAdvance = false;
+                    if (resp.Profile != null)
+                    {
+                        _myBeans = resp.Profile.Beans;
+                        _myTournamentTickets = resp.Profile.TournamentTickets;
+                        _myMasterPoints = resp.Profile.MasterPoints;
+                        UpdateProfileBarText();
+                    }
+                    if (returnToLobby)
+                    {
+                        if (_settleModal != null) _settleModal.SetActive(false);
+                        _session.SendLeaveTable();
+                        _session.Disconnect(notify: false);
+                        ShowLayer(loading: false, lobby: true, table: false);
+                        _lobbyFxPlayer?.PlayFx("reward-sparkle", Vector2.zero, 360f);
+                        RefreshLobbyProfile();
+                    }
+                    else
+                    {
+                        _lobbyFxPlayer?.PlayFx("reward-sparkle", Vector2.zero, 360f);
+                        OpenTournamentsModal();
+                    }
+                    ShowToast($"见好就收！落袋 +{resp.RewardBeans} 欢乐豆 · +{resp.RewardTickets} 仙门奖券 · +{resp.MasterPoints} 大师分！");
+                }
+                else
+                {
+                    ShowToast(resp?.Err ?? err ?? "落袋结算失败");
+                }
             }));
         }
 
@@ -2417,27 +2551,44 @@ namespace Doudizhu.Gameplay
             _settleDetailText = CreateText(_settleModal.transform, "SettleDetail", "", 22, TextAnchor.UpperCenter, Color.white);
             Place(_settleDetailText.rectTransform, new Vector2(0.5f, 0.50f), new Vector2(700f, 250f), Vector2.zero);
 
-            var againBtn = CreateButton(_settleModal.transform, "PlayAgain", "再来一局", 24, () =>
+            var againBtn = CreateButton(_settleModal.transform, "PlayAgain", "再来一局", 22, () =>
             {
                 _sfx.Play(DdzSfx.Click);
                 _settleModal.SetActive(false);
-                if (!string.IsNullOrEmpty(_activePuzzleId))
+                if (_settleCanAdvance)
+                {
+                    _settleCanAdvance = false;
+                    _session.SendLeaveTable();
+                    _session.AdvanceTournamentAndConnect(_playerId, _nickname, _characterId, _costumeId);
+                }
+                else if (!string.IsNullOrEmpty(_activePuzzleId))
+                {
                     _session.StartPuzzleAndConnect(_playerId, _nickname, _activePuzzleId, _characterId, _costumeId);
+                }
                 else
+                {
                     _session.SendReady(true);
+                }
             }, primary: true);
-            Place(againBtn.GetComponent<RectTransform>(), new Vector2(0.32f, 0.13f), new Vector2(220f, 60f), Vector2.zero);
+            _settleAgainBtnText = againBtn.GetComponentInChildren<Text>();
+            Place(againBtn.GetComponent<RectTransform>(), new Vector2(0.31f, 0.13f), new Vector2(256f, 60f), Vector2.zero);
 
-            var exitBtn = CreateButton(_settleModal.transform, "ExitToLobby", "返回大厅", 24, () =>
+            var exitBtn = CreateButton(_settleModal.transform, "ExitToLobby", "返回大厅", 22, () =>
             {
                 _sfx.Play(DdzSfx.Click);
+                if (_settleCanAdvance)
+                {
+                    TriggerTournamentCashout(returnToLobby: true);
+                    return;
+                }
                 _settleModal.SetActive(false);
                 _session.SendLeaveTable();
                 _session.Disconnect(notify: false);
                 ShowLayer(loading: false, lobby: true, table: false);
                 RefreshLobbyProfile();
             }, primary: false);
-            Place(exitBtn.GetComponent<RectTransform>(), new Vector2(0.68f, 0.13f), new Vector2(220f, 60f), Vector2.zero);
+            _settleExitBtnText = exitBtn.GetComponentInChildren<Text>();
+            Place(exitBtn.GetComponent<RectTransform>(), new Vector2(0.69f, 0.13f), new Vector2(256f, 60f), Vector2.zero);
 
             _settleModal.SetActive(false);
         }

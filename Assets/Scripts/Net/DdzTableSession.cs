@@ -30,6 +30,7 @@ namespace Doudizhu.Net
         public event Action<EnterTableResp> EnteredTable;
         public event Action<TableSnapshotNotify> SnapshotUpdated;
         public event Action<DealCardsNotify> CardsDealt;
+        public event Action<SwapThreeNotify> SwapThreeUpdated;
         public event Action<BidNotify> BidUpdated;
         public event Action<DoubleNotify> DoubleUpdated;
         public event Action<OpenHandNotify> OpenHandUpdated;
@@ -54,7 +55,7 @@ namespace Doudizhu.Net
             }));
         }
 
-        public void CreateFriendRoomAndConnect(ulong playerId, string nickname, long baseScore, string characterId = "daotong", string costumeId = "daotong_base")
+        public void CreateFriendRoomAndConnect(ulong playerId, string nickname, long baseScore, string characterId = "daotong", string costumeId = "daotong_base", string mode = "friend")
         {
             var http = new DdzHttpClient(httpBaseUrl);
             StartCoroutine(http.CreateFriendRoom(playerId, baseScore, (ticket, err) =>
@@ -62,6 +63,20 @@ namespace Doudizhu.Net
                 if (!string.IsNullOrEmpty(err) || ticket == null)
                 {
                     SessionError?.Invoke(err ?? "创建好友房失败");
+                    return;
+                }
+                ConnectWithTicket(ticket, playerId, nickname, characterId, costumeId, 0);
+            }, mode));
+        }
+
+        public void JoinTournamentAndConnect(ulong playerId, string nickname, string tournamentId, string characterId = "daotong", string costumeId = "daotong_base")
+        {
+            var http = new DdzHttpClient(httpBaseUrl);
+            StartCoroutine(http.JoinTournament(playerId, tournamentId, (ticket, err) =>
+            {
+                if (!string.IsNullOrEmpty(err) || ticket == null)
+                {
+                    SessionError?.Invoke(err ?? "报名仙门大奖赛失败");
                     return;
                 }
                 ConnectWithTicket(ticket, playerId, nickname, characterId, costumeId, 0);
@@ -179,6 +194,12 @@ namespace Doudizhu.Net
         }
 
         public void SendBid(int score) => _transport?.Send(new BidReq { Score = score });
+        public void SendSwapThree(IEnumerable<uint> cards)
+        {
+            var req = new SwapThreeReq();
+            if (cards != null) req.Cards.AddRange(cards);
+            _transport?.Send(req);
+        }
         public void SendDouble(DoubleChoice choice) => _transport?.Send(new DoubleReq { Choice = choice });
         public void SendOpenHand() => _transport?.Send(new OpenHandReq());
         public void SendPass() => _transport?.Send(new PlayCardsReq { Pass = true });
@@ -268,6 +289,9 @@ namespace Doudizhu.Net
                     break;
                 case "doudizhu.DealCardsNotify":
                     CardsDealt?.Invoke(DealCardsNotify.Parser.ParseFrom(frame.Payload));
+                    break;
+                case "doudizhu.SwapThreeNotify":
+                    SwapThreeUpdated?.Invoke(SwapThreeNotify.Parser.ParseFrom(frame.Payload));
                     break;
                 case "doudizhu.BidNotify":
                     BidUpdated?.Invoke(BidNotify.Parser.ParseFrom(frame.Payload));

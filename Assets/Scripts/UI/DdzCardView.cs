@@ -20,6 +20,7 @@ namespace Doudizhu.UI
         private RectTransform _rect;
         private Image _faceImg;
         private Image _glowImg;
+        private GameObject _laiziTag;
         private float _baseY;
         private Action<DdzCardView> _onSelectionChanged;
 
@@ -65,6 +66,49 @@ namespace Doudizhu.UI
             _glowImg.preserveAspect = true;
             _glowImg.enabled = false;
             Selected = false;
+            if (_laiziTag != null) _laiziTag.SetActive(false);
+        }
+
+        public void SetLaizi(bool isLaizi, Font font = null)
+        {
+            if (_faceImg != null)
+                _faceImg.color = isLaizi ? new Color(1f, 0.94f, 0.72f, 1f) : Color.white;
+            if (!isLaizi)
+            {
+                if (_laiziTag != null) _laiziTag.SetActive(false);
+                return;
+            }
+            if (_laiziTag == null)
+            {
+                _laiziTag = new GameObject("LaiziTag", typeof(RectTransform), typeof(Image));
+                _laiziTag.transform.SetParent(transform, false);
+                var rt = _laiziTag.GetComponent<RectTransform>();
+                rt.anchorMin = new Vector2(1f, 1f);
+                rt.anchorMax = new Vector2(1f, 1f);
+                rt.pivot = new Vector2(1f, 1f);
+                rt.sizeDelta = new Vector2(38f, 38f);
+                rt.anchoredPosition = new Vector2(-6f, -6f);
+                var bg = _laiziTag.GetComponent<Image>();
+                bg.color = new Color(0.86f, 0.16f, 0.12f, 0.94f);
+                bg.raycastTarget = false;
+
+                var txtGo = new GameObject("Txt", typeof(RectTransform), typeof(Text));
+                txtGo.transform.SetParent(_laiziTag.transform, false);
+                var trt = txtGo.GetComponent<RectTransform>();
+                trt.anchorMin = Vector2.zero;
+                trt.anchorMax = Vector2.one;
+                trt.offsetMin = Vector2.zero;
+                trt.offsetMax = Vector2.zero;
+                var t = txtGo.GetComponent<Text>();
+                t.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                t.text = "癞";
+                t.fontSize = 22;
+                t.fontStyle = FontStyle.Bold;
+                t.alignment = TextAnchor.MiddleCenter;
+                t.color = new Color(1f, 0.93f, 0.45f, 1f);
+                t.raycastTarget = false;
+            }
+            _laiziTag.SetActive(true);
         }
 
         public void SetSelected(bool selected, bool notify = true)

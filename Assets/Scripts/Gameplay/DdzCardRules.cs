@@ -68,6 +68,14 @@ namespace Doudizhu.Gameplay
             return SuitSymbols[s] + RankAtlasNames[r];
         }
 
+        public static string RankLabel(int rank)
+        {
+            if (rank == 13) return "小王";
+            if (rank == 14) return "大王";
+            if (rank < 0 || rank >= RankAtlasNames.Length) return "?";
+            return RankAtlasNames[rank];
+        }
+
         public static string HandTypeDisplayName(HandType type)
         {
             switch (type)
@@ -84,11 +92,374 @@ namespace Doudizhu.Gameplay
                 case HandType.HandAirplanePairs: return "飞机带对";
                 case HandType.HandFourTwoSingles: return "四带二";
                 case HandType.HandFourTwoPairs: return "四带两对";
-                case HandType.HandBomb: return "炸弹！";
+                case HandType.HandSoftBomb: return "软炸弹！";
+                case HandType.HandBomb: return "硬炸弹！";
+                case HandType.HandPureLaiziBomb: return "纯癞子炸！！";
                 case HandType.HandRocket: return "王炸！！";
                 case HandType.HandPass: return "不出";
                 default: return string.Empty;
             }
+        }
+
+        public static bool IsLaiziCard(uint card, IReadOnlyList<int> laiziRanks)
+        {
+            if (card >= SmallJoker || laiziRanks == null || laiziRanks.Count == 0) return false;
+            int r = Rank(card);
+            for (int i = 0; i < laiziRanks.Count; i++)
+                if (laiziRanks[i] >= 0 && laiziRanks[i] <= 12 && laiziRanks[i] == r) return true;
+            return false;
+        }
+
+        public static int BombPowerTier(HandType type)
+        {
+            switch (type)
+            {
+                case HandType.HandSoftBomb: return 1;
+                case HandType.HandBomb: return 2;
+                case HandType.HandPureLaiziBomb: return 3;
+                case HandType.HandRocket: return 4;
+                default: return 0;
+            }
+        }
+
+        public static bool CanBeatWithLaizi(CardEvaluation prev, CardEvaluation next)
+        {
+            if (next.Type == HandType.HandInvalid || next.Type == HandType.HandPass) return false;
+            if (prev.Type == HandType.HandInvalid || prev.Type == HandType.HandPass) return true;
+            int pTier = BombPowerTier(prev.Type);
+            int nTier = BombPowerTier(next.Type);
+            if (nTier > 0 || pTier > 0)
+            {
+                if (nTier != pTier) return nTier > pTier;
+                return next.MainRank > prev.MainRank;
+            }
+            return next.Type == prev.Type && next.Count == prev.Count && next.SeqLen == prev.SeqLen && next.MainRank > prev.MainRank;
+        }
+
+        public static CardEvaluation ClassifyWithLaizi(IReadOnlyList<uint> cards, IReadOnlyList<int> laiziRanks)
+        {
+            var all = ClassifyAllWithLaizi(cards, laiziRanks);
+            return all.Count > 0 ? all[0] : new CardEvaluation(HandType.HandInvalid);
+        }
+
+        public static CardEvaluation ClassifyForBeatWithLaizi(IReadOnlyList<uint> cards, CardEvaluation prev, IReadOnlyList<int> laiziRanks)
+        {
+            var all = ClassifyAllWithLaizi(cards, laiziRanks);
+            if (all.Count == 0) return new CardEvaluation(HandType.HandInvalid);
+            if (prev.Type == HandType.HandInvalid || prev.Type == HandType.HandPass) return all[0];
+            for (int i = 0; i < all.Count; i++)
+                if (CanBeatWithLaizi(prev, all[i])) return all[i];
+            return new CardEvaluation(HandType.HandInvalid);
+        }
+
+        public static List<CardEvaluation> ClassifyAllWithLaizi(IReadOnlyList<uint> cards, IReadOnlyList<int> laiziRanks)
+        {
+            var results = new List<CardEvaluation>();
+            int n = cards == null ? 0 : cards.Count;
+            if (n == 0) return results;
+
+            int[] natCounts = new int[15];
+            var seen = new HashSet<uint>();
+            int natTotal = 0;
+            int wildCount = 0;
+            int maxWildRank = -1;
+            bool hasJoker = false;
+
+            for (int i = 0; i < n; i++)
+            {
+                uint c = cards[i];
+                if (c >= DeckSize || !seen.Add(c)) return results;
+                if (IsLaiziCard(c, laiziRanks))
+                {
+                    wildCount++;
+                    int r = Rank(c);
+                    if (r > maxWildRank) maxWildRank = r;
+                }
+                else
+                {
+                    int r = Rank(c);
+                    natCounts[r]++;
+                    natTotal++;
+                    if (r >= 13) hasJoker = true;
+                }
+            }
+
+            if (wildCount == 0)
+            {
+                var nat = Classify(cards);
+                if (nat.Type != HandType.HandInvalid) results.Add(nat);
+                return results;
+            }
+
+            void AddUnique(CardEvaluation ev)
+            {
+                for (int i = 0; i < results.Count; i++)
+                    if (results[i].Type == ev.Type && results[i].MainRank == ev.MainRank && results[i].SeqLen == ev.SeqLen && results[i].Count == ev.Count)
+                        return;
+                results.Add(ev);
+            }
+
+            if (n == 1)
+            {
+                AddUnique(new CardEvaluation(HandType.HandSingle, maxWildRank, 1, 1));
+                return results;
+            }
+
+            int distinctNat = 0;
+            int singleNatRank = -1;
+            for (int r = 0; r < 15; r++)
+            {
+                if (natCounts[r] > 0) { distinctNat++; singleNatRank = r; }
+            }
+
+            if (n == 4 && !hasJoker)
+            {
+                if (wildCount == 4)
+                    AddUnique(new CardEvaluation(HandType.HandPureLaiziBomb, maxWildRank, 1, 4));
+                else if (distinctNat == 1)
+                    AddUnique(new CardEvaluation(HandType.HandSoftBomb, singleNatRank, 1, 4));
+            }
+
+            if (n == 2 && !hasJoker)
+            {
+                if (natTotal == 0) AddUnique(new CardEvaluation(HandType.HandPair, maxWildRank, 1, 2));
+                else if (distinctNat == 1) AddUnique(new CardEvaluation(HandType.HandPair, singleNatRank, 1, 2));
+            }
+
+            if (n == 3 && !hasJoker)
+            {
+                if (natTotal == 0) AddUnique(new CardEvaluation(HandType.HandTriple, maxWildRank, 1, 3));
+                else if (distinctNat == 1) AddUnique(new CardEvaluation(HandType.HandTriple, singleNatRank, 1, 3));
+            }
+
+            if (n == 4)
+            {
+                for (int r = 12; r >= 0; r--)
+                {
+                    int need = 3 - natCounts[r];
+                    if (need >= 0 && need <= wildCount && (natTotal - natCounts[r]) + (wildCount - need) == 1)
+                        AddUnique(new CardEvaluation(HandType.HandTripleSingle, r, 1, 4));
+                }
+            }
+
+            if (n == 5 && !hasJoker)
+            {
+                for (int r = 12; r >= 0; r--)
+                {
+                    int need = 3 - natCounts[r];
+                    if (need >= 0 && need <= wildCount && CanFormPairsExcluding(natCounts, r, 1, wildCount - need))
+                        AddUnique(new CardEvaluation(HandType.HandTriplePair, r, 1, 5));
+                }
+            }
+
+            if (n >= 5 && n <= 12 && !hasJoker && natCounts[12] == 0)
+            {
+                for (int start = 12 - n; start >= 0; start--)
+                    if (CanFillWindow(natCounts, start, n, 1, wildCount))
+                        AddUnique(new CardEvaluation(HandType.HandStraight, start, n, n));
+            }
+
+            if (n >= 6 && n % 2 == 0 && !hasJoker && natCounts[12] == 0)
+            {
+                int seqLen = n / 2;
+                if (seqLen <= 12)
+                    for (int start = 12 - seqLen; start >= 0; start--)
+                        if (CanFillWindow(natCounts, start, seqLen, 2, wildCount))
+                            AddUnique(new CardEvaluation(HandType.HandDoubleStraight, start, seqLen, n));
+            }
+
+            if (n == 6)
+            {
+                for (int r = 12; r >= 0; r--)
+                {
+                    int need = 4 - natCounts[r];
+                    if (need >= 0 && need <= wildCount)
+                        AddUnique(new CardEvaluation(HandType.HandFourTwoSingles, r, 1, 6));
+                }
+            }
+
+            if (n == 8 && !hasJoker)
+            {
+                for (int r = 12; r >= 0; r--)
+                {
+                    int need = 4 - natCounts[r];
+                    if (need >= 0 && need <= wildCount && CanFormPairsExcluding(natCounts, r, 2, wildCount - need))
+                        AddUnique(new CardEvaluation(HandType.HandFourTwoPairs, r, 1, 8));
+                }
+            }
+
+            if (n >= 6)
+            {
+                if (n % 3 == 0 && !hasJoker && natCounts[12] == 0)
+                {
+                    int k = n / 3;
+                    if (k >= 2 && k <= 12)
+                        for (int start = 12 - k; start >= 0; start--)
+                            if (CanFillWindow(natCounts, start, k, 3, wildCount))
+                                AddUnique(new CardEvaluation(HandType.HandAirplane, start, k, n));
+                }
+                if (n % 4 == 0)
+                {
+                    int k = n / 4;
+                    if (k >= 2 && k <= 12)
+                        for (int start = 12 - k; start >= 0; start--)
+                        {
+                            int need = 0;
+                            for (int r = start; r < start + k; r++)
+                                if (natCounts[r] < 3) need += 3 - natCounts[r];
+                            if (need <= wildCount)
+                                AddUnique(new CardEvaluation(HandType.HandAirplaneSingles, start, k, n));
+                        }
+                }
+                if (n % 5 == 0 && !hasJoker)
+                {
+                    int k = n / 5;
+                    if (k >= 2 && k <= 12)
+                        for (int start = 12 - k; start >= 0; start--)
+                        {
+                            int[] rem = (int[])natCounts.Clone();
+                            int need = 0;
+                            for (int r = start; r < start + k; r++)
+                            {
+                                if (rem[r] >= 3) rem[r] -= 3;
+                                else { need += 3 - rem[r]; rem[r] = 0; }
+                            }
+                            if (need <= wildCount && CanPartitionIntoPairs(rem, k, wildCount - need))
+                                AddUnique(new CardEvaluation(HandType.HandAirplanePairs, start, k, n));
+                        }
+                }
+            }
+
+            results.Sort((a, b) =>
+            {
+                int ta = BombPowerTier(a.Type), tb = BombPowerTier(b.Type);
+                if (ta != tb) return tb.CompareTo(ta);
+                if (a.MainRank != b.MainRank) return b.MainRank.CompareTo(a.MainRank);
+                return ((int)b.Type).CompareTo((int)a.Type);
+            });
+            return results;
+        }
+
+        private static bool CanFillWindow(int[] natCounts, int start, int length, int targetPerRank, int wildCount)
+        {
+            int need = 0;
+            for (int r = 0; r < 15; r++)
+            {
+                bool inWin = r >= start && r < start + length;
+                if (!inWin) { if (natCounts[r] > 0) return false; }
+                else
+                {
+                    if (natCounts[r] > targetPerRank) return false;
+                    need += targetPerRank - natCounts[r];
+                }
+            }
+            return need <= wildCount;
+        }
+
+        private static bool CanFormPairsExcluding(int[] natCounts, int excludeRank, int pairsNeeded, int remWild)
+        {
+            int[] rem = (int[])natCounts.Clone();
+            rem[excludeRank] = 0;
+            return CanPartitionIntoPairs(rem, pairsNeeded, remWild);
+        }
+
+        private static bool CanPartitionIntoPairs(int[] rem, int pairsNeeded, int remWild)
+        {
+            if (rem[13] > 0 || rem[14] > 0) return false;
+            int needWild = 0, pairs = 0;
+            for (int r = 0; r < 13; r++)
+            {
+                int c = rem[r];
+                if (c == 0) continue;
+                if (c % 2 == 1) { needWild++; pairs += (c + 1) / 2; }
+                else pairs += c / 2;
+            }
+            if (needWild > remWild) return false;
+            int left = remWild - needWild;
+            if (left % 2 != 0) return false;
+            return pairs + left / 2 == pairsNeeded;
+        }
+
+        public static List<List<uint>> FindHintsWithLaizi(IReadOnlyList<uint> hand, CardEvaluation prev, IReadOnlyList<int> laiziRanks)
+        {
+            if (laiziRanks == null || laiziRanks.Count == 0) return FindHints(hand, prev);
+            var naturals = new List<uint>();
+            var wilds = new List<uint>();
+            for (int i = 0; i < hand.Count; i++)
+            {
+                if (IsLaiziCard(hand[i], laiziRanks)) wilds.Add(hand[i]);
+                else naturals.Add(hand[i]);
+            }
+            if (wilds.Count == 0) return FindHints(hand, prev);
+
+            var hints = new List<List<uint>>();
+            var seen = new HashSet<string>();
+            void AddHint(List<uint> cand)
+            {
+                if (cand == null || cand.Count == 0) return;
+                if (ClassifyForBeatWithLaizi(cand, prev, laiziRanks).Type == HandType.HandInvalid) return;
+                var cp = new List<uint>(cand);
+                SortCardsDesc(cp);
+                string key = string.Join(",", cp);
+                if (seen.Add(key)) hints.Add(cp);
+            }
+
+            foreach (var h in FindHints(naturals, prev)) AddHint(h);
+
+            var byRank = new List<uint>[15];
+            for (int r = 0; r < 15; r++) byRank[r] = new List<uint>(4);
+            for (int i = 0; i < naturals.Count; i++) byRank[Rank(naturals[i])].Add(naturals[i]);
+
+            if (prev.Type == HandType.HandInvalid || prev.Type == HandType.HandSingle)
+                AddHint(new List<uint> { wilds[wilds.Count - 1] });
+
+            if (prev.Type == HandType.HandInvalid || prev.Type == HandType.HandPair)
+            {
+                for (int r = 0; r < 13; r++)
+                    if (byRank[r].Count >= 1) AddHint(new List<uint> { byRank[r][0], wilds[0] });
+                if (wilds.Count >= 2) AddHint(new List<uint> { wilds[0], wilds[1] });
+            }
+
+            if (prev.Type == HandType.HandInvalid || prev.Type == HandType.HandTriple)
+            {
+                for (int r = 0; r < 13; r++)
+                {
+                    if (byRank[r].Count == 2) AddHint(new List<uint> { byRank[r][0], byRank[r][1], wilds[0] });
+                    else if (byRank[r].Count == 1 && wilds.Count >= 2) AddHint(new List<uint> { byRank[r][0], wilds[0], wilds[1] });
+                }
+            }
+
+            if (prev.Type == HandType.HandStraight && prev.SeqLen >= 5)
+            {
+                for (int start = prev.MainRank + 1; start <= 12 - prev.SeqLen; start++)
+                {
+                    var cand = new List<uint>(prev.SeqLen);
+                    int wIdx = 0;
+                    bool ok = true;
+                    for (int r = start; r < start + prev.SeqLen; r++)
+                    {
+                        if (byRank[r].Count > 0) cand.Add(byRank[r][0]);
+                        else if (wIdx < wilds.Count) cand.Add(wilds[wIdx++]);
+                        else { ok = false; break; }
+                    }
+                    if (ok) AddHint(cand);
+                }
+            }
+
+            for (int r = 0; r < 13; r++)
+            {
+                int cnt = byRank[r].Count;
+                if (cnt >= 1 && cnt <= 3 && cnt + wilds.Count >= 4)
+                {
+                    var cand = new List<uint>(4);
+                    for (int k = 0; k < cnt; k++) cand.Add(byRank[r][k]);
+                    for (int k = 0; k < 4 - cnt; k++) cand.Add(wilds[k]);
+                    AddHint(cand);
+                }
+            }
+            if (wilds.Count >= 4) AddHint(new List<uint> { wilds[0], wilds[1], wilds[2], wilds[3] });
+            if (byRank[13].Count == 1 && byRank[14].Count == 1) AddHint(new List<uint> { SmallJoker, BigJoker });
+            return hints;
         }
 
         public static void SortCardsDesc(List<uint> cards)
@@ -366,11 +737,12 @@ namespace Doudizhu.Gameplay
 
         /// <summary>
         /// Computes remaining outside cards per rank (index 0 = BigJoker, ..., 14 = 3) for the live card counter (记牌器).
+        /// When exclude34 is true (2-player 46-card deck), ranks 3 & 4 show 0.
         /// </summary>
-        public static int[] ComputeRemainingCounter(IReadOnlyList<uint> myHand, IReadOnlyList<uint> playedHistory)
+        public static int[] ComputeRemainingCounter(IReadOnlyList<uint> myHand, IReadOnlyList<uint> playedHistory, bool exclude34 = false)
         {
             int[] remByRank = new int[15];
-            for (int r = 0; r < 13; r++) remByRank[r] = 4;
+            for (int r = exclude34 ? 2 : 0; r < 13; r++) remByRank[r] = 4;
             remByRank[13] = 1;
             remByRank[14] = 1;
 

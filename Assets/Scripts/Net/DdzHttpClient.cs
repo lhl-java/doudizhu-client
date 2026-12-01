@@ -202,6 +202,37 @@ namespace Doudizhu.Net
         [JsonProperty("replays")] public List<ReplayItemDto> Replays = new List<ReplayItemDto>();
     }
 
+    public class TournamentDefDto
+    {
+        [JsonProperty("id")] public string Id;
+        [JsonProperty("name")] public string Name;
+        [JsonProperty("subtitle")] public string Subtitle;
+        [JsonProperty("mode")] public string Mode;
+        [JsonProperty("required_seats")] public int RequiredSeats;
+        [JsonProperty("entry_fee")] public long EntryFee;
+        [JsonProperty("prize_beans")] public long PrizeBeans;
+        [JsonProperty("base_score")] public long BaseScore;
+        [JsonProperty("active_tables")] public int ActiveTables;
+    }
+
+    public class TournamentChampionDto
+    {
+        [JsonProperty("tournament_id")] public string TournamentId;
+        [JsonProperty("tournament_name")] public string TournamentName;
+        [JsonProperty("winner_id")] public ulong WinnerId;
+        [JsonProperty("winner_nickname")] public string WinnerNickname;
+        [JsonProperty("prize_beans")] public long PrizeBeans;
+    }
+
+    public class TournamentsResponse
+    {
+        [JsonProperty("ok")] public bool Ok;
+        [JsonProperty("tournaments")] public List<TournamentDefDto> Tournaments = new List<TournamentDefDto>();
+        [JsonProperty("champions")] public List<TournamentChampionDto> Champions = new List<TournamentChampionDto>();
+        [JsonProperty("tcp_addr")] public string TcpAddr;
+        [JsonProperty("ws_url")] public string WsUrl;
+    }
+
     /// <summary>
     /// Cross-5-platform HTTP client via UnityWebRequest (PC/Android/iOS/WebGL/WeChat Mini-Game).
     /// </summary>
@@ -238,6 +269,12 @@ namespace Doudizhu.Net
         public IEnumerator GetReplays(int limit, Action<List<ReplayItemDto>, string> onDone) =>
             GetJson<ReplaysResponse>($"/api/ddz/replays?limit={limit}", (r, e) => onDone?.Invoke(r?.Replays, e));
 
+        public IEnumerator GetTournaments(Action<TournamentsResponse, string> onDone) =>
+            GetJson<TournamentsResponse>("/api/ddz/tournaments", onDone);
+
+        public IEnumerator JoinTournament(ulong playerId, string tournamentId, Action<MatchTicketResponse, string> onDone) =>
+            PostTicket("/api/ddz/tournament/join", JsonConvert.SerializeObject(new { player_id = playerId, tournament_id = tournamentId }), onDone);
+
         public IEnumerator ClaimSignIn(ulong playerId, Action<SignInResponse, string> onDone) =>
             PostJson("/api/ddz/signin", JsonConvert.SerializeObject(new { player_id = playerId }), onDone);
 
@@ -253,8 +290,8 @@ namespace Doudizhu.Net
         public IEnumerator JoinClassicMatch(ulong playerId, uint tierId, Action<MatchTicketResponse, string> onDone) =>
             PostTicket("/api/ddz/match/join", JsonConvert.SerializeObject(new { player_id = playerId, tier_id = tierId }), onDone);
 
-        public IEnumerator CreateFriendRoom(ulong playerId, long baseScore, Action<MatchTicketResponse, string> onDone) =>
-            PostTicket("/api/ddz/friend/create", JsonConvert.SerializeObject(new { player_id = playerId, base_score = baseScore }), onDone);
+        public IEnumerator CreateFriendRoom(ulong playerId, long baseScore, Action<MatchTicketResponse, string> onDone, string mode = "friend") =>
+            PostTicket("/api/ddz/friend/create", JsonConvert.SerializeObject(new { player_id = playerId, base_score = baseScore, mode = mode }), onDone);
 
         public IEnumerator JoinFriendRoom(ulong playerId, string roomCode, Action<MatchTicketResponse, string> onDone) =>
             PostTicket("/api/ddz/friend/join", JsonConvert.SerializeObject(new { player_id = playerId, room_code = roomCode }), onDone);

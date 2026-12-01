@@ -5,7 +5,9 @@ using Doudizhu.Art;
 using Doudizhu.Audio;
 using Doudizhu.Gameplay;
 using Doudizhu.Net;
+using Doudizhu.Platform;
 using Doudizhu.Proto;
+using Doudizhu.UI;
 using Newtonsoft.Json;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -36,6 +38,7 @@ namespace Doudizhu.Editor
                 typeof(DdzArtLoader),
                 typeof(DdzSoundEngine),
                 typeof(DdzTableSession),
+                typeof(DdzUniversalInputNavigator),
                 typeof(DdzOnlineGameController));
             appGo.GetComponent<DdzTableSession>().httpBaseUrl = "http://127.0.0.1:18082";
 
@@ -99,7 +102,7 @@ namespace Doudizhu.Editor
                     "ui.controls.secondary-pressed.png", "ui.controls.secondary-disabled.png",
                     "window-wide", "dialog", "toast", "list-row-normal",
                     "ui.controls.panel.png", "ui.controls.input-normal.png", "ui.controls.progress.png",
-                    "signin", "task", "rank", "shop", "wardrobe", "puzzle", "replay", "settings", "classic", "friend-room",
+                    "signin", "task", "rank", "shop", "wardrobe", "puzzle", "replay", "settings", "classic", "friend-room", "share", "trophy",
                     "icon-mode-noshuffle", "badge-mode-noshuffle",
                     "badge-openhand-small", "badge-openhand-banner",
                     "icon-spectate", "badge-spectating",
@@ -166,10 +169,21 @@ namespace Doudizhu.Editor
                     consumed != wire.Length || decoded.TypeName != "doudizhu.EnterTableReq")
                     throw new InvalidDataException("MuduoWireFraming round-trip check failed.");
 
+                // Verify IPlatformService factory & all channel tag parsers
+                var plat = PlatformServiceFactory.Create();
+                if (plat == null || !plat.PreferWebSocket)
+                    throw new InvalidDataException("PlatformServiceFactory self-check failed.");
+                if (WebMiniGamePlatformService.ParseChannelTag("wx") != PlatformChannel.WeChatMiniGame ||
+                    WebMiniGamePlatformService.ParseChannelTag("tt") != PlatformChannel.DouyinMiniGame ||
+                    WebMiniGamePlatformService.ParseChannelTag("ks") != PlatformChannel.KuaishouMiniGame ||
+                    WebMiniGamePlatformService.ParseChannelTag("discord") != PlatformChannel.DiscordActivity ||
+                    WebMiniGamePlatformService.ParseChannelTag("poki") != PlatformChannel.Poki)
+                    throw new InvalidDataException("WebMiniGamePlatformService channel parser self-check failed.");
+
                 string reportPath = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "DdzOnlineValidation.txt");
                 Directory.CreateDirectory(Path.GetDirectoryName(reportPath));
                 File.WriteAllText(reportPath,
-                    $"OK\nScene={MainScenePath}\nAtlasFrames={atlas.frames.Count}\nCardsVerified=54\nIconsAndControlsVerified={requiredAtlasIds.Length}\nStandalonesVerified={checkedStandalones}\nFxTimelines=12\nActorClips=15\nRulesAndFramingCheck=PASS\n");
+                    $"OK\nScene={MainScenePath}\nAtlasFrames={atlas.frames.Count}\nCardsVerified=54\nIconsAndControlsVerified={requiredAtlasIds.Length}\nStandalonesVerified={checkedStandalones}\nFxTimelines=12\nActorClips=15\nPlatformAdapterCheck=PASS ({plat.RuntimeFamily}/{plat.Channel})\nRulesAndFramingCheck=PASS\n");
                 Debug.Log($"[Doudizhu] Online client validation PASSED (atlasFrames={atlas.frames.Count}, cards=54, controlsAndIcons={requiredAtlasIds.Length}, standalones={checkedStandalones}).");
                 if (Application.isBatchMode)
                 {

@@ -22,19 +22,33 @@ namespace Doudizhu.Editor
         {
             ConfigureCommonBranding();
             EnsureSceneAndArt(requireBundledArt: true);
-            string outPath = Path.Combine(ProjectRoot(), "Builds", "PC", "DoudizhuOnline.exe");
-            Directory.CreateDirectory(Path.GetDirectoryName(outPath));
+            string pcDir = Path.Combine(ProjectRoot(), "Builds", "PC");
+            if (Directory.Exists(pcDir)) Directory.Delete(pcDir, recursive: true);
+            Directory.CreateDirectory(pcDir);
+            string outPath = Path.Combine(pcDir, "DoudizhuOnline.exe");
             RunWithEnvConfig(stripStreamingArtForCdn: false, () =>
                 RunBuild(BuildTarget.StandaloneWindows64, outPath));
         }
 
-        [MenuItem("Doudizhu/Build/Android APK (ARM64)")]
+        [MenuItem("Doudizhu/Build/macOS PC (Universal)")]
+        public static void BuildMacOSPC()
+        {
+            ConfigureCommonBranding();
+            EnsureSceneAndArt(requireBundledArt: true);
+            string outPath = Path.Combine(ProjectRoot(), "Builds", "macOS", "DoudizhuOnline.app");
+            Directory.CreateDirectory(Path.GetDirectoryName(outPath));
+            RunWithEnvConfig(stripStreamingArtForCdn: false, () =>
+                RunBuild(BuildTarget.StandaloneOSX, outPath));
+        }
+
+        [MenuItem("Doudizhu/Build/Android APK (ARM64 + ASTC)")]
         public static void BuildAndroidApk()
         {
             ConfigureCommonBranding();
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.lhl.doudizhu");
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
             EnsureSceneAndArt(requireBundledArt: true);
             string outPath = Path.Combine(ProjectRoot(), "Builds", "Android", "DoudizhuOnline.apk");
             Directory.CreateDirectory(Path.GetDirectoryName(outPath));
@@ -42,7 +56,7 @@ namespace Doudizhu.Editor
                 RunBuild(BuildTarget.Android, outPath));
         }
 
-        [MenuItem("Doudizhu/Build/iOS Xcode Project")]
+        [MenuItem("Doudizhu/Build/iOS Xcode Project (ASTC)")]
         public static void BuildIOSProject()
         {
             ConfigureCommonBranding();
@@ -67,15 +81,15 @@ namespace Doudizhu.Editor
                 RunBuild(BuildTarget.WebGL, outPath));
         }
 
-        [MenuItem("Doudizhu/Build/WeChat Mini-Game Slim WebGL (Remote CDN Art)")]
+        [MenuItem("Doudizhu/Build/Mini-Game & Web Slim WASM (WeChat/Douyin/Kuaishou/QQ/Discord/Poki CDN)")]
         public static void BuildWeChatMiniGameWebGL()
         {
             ConfigureCommonBranding();
             ConfigureWebGLSettings();
             EnsureSceneAndArt(requireBundledArt: false);
-            string outPath = Path.Combine(ProjectRoot(), "Builds", "WebGL-WeChat");
+            string outPath = Path.Combine(ProjectRoot(), "Builds", "WebGL-MiniGame");
             Directory.CreateDirectory(outPath);
-            // Temporarily exclude StreamingAssets/DdzArt from main bundle so WeChat 4 MB limit is respected.
+            // Temporarily exclude StreamingAssets/DdzArt from main bundle so Mini-Game first-package limits (4 MB) are respected.
             RunWithEnvConfig(stripStreamingArtForCdn: true, () =>
                 RunBuild(BuildTarget.WebGL, outPath));
         }

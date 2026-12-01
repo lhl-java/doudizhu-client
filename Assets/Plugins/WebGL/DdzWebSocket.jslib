@@ -1,11 +1,29 @@
 mergeInto(LibraryManager.library, {
   $ddzWsState: {
     nextId: 1,
-    sockets: {}
+    sockets: {},
+    resolveMiniGameHost: function () {
+      var hosts = [
+        typeof wx !== "undefined" ? wx : null,
+        typeof tt !== "undefined" ? tt : null,
+        typeof ks !== "undefined" ? ks : null,
+        typeof qq !== "undefined" ? qq : null,
+        typeof bl !== "undefined" ? bl : null,
+        typeof my !== "undefined" ? my : null,
+        typeof qg !== "undefined" ? qg : null
+      ];
+      for (var i = 0; i < hosts.length; i++) {
+        if (hosts[i] && typeof hosts[i].connectSocket === "function") {
+          return hosts[i];
+        }
+      }
+      return null;
+    }
   },
 
-  // Unified binary WebSocket bridge for WeChat Mini-Game (wx.connectSocket)
-  // and standard browser WebGL2 (WebSocket).
+  // Unified binary WebSocket bridge for all Chinese Mini-Games
+  // (WeChat wx / Douyin tt / Kuaishou ks / QQ qq / Bilibili bl / Alipay my / QuickGame qg)
+  // and Global WebGL2 / WASM platforms (Discord / YouTube Playables / Poki / CrazyGames / Telegram / Browser).
   DdzWs_Open: function (urlPtr, onOpenPtr, onMessagePtr, onErrorPtr, onClosePtr) {
     var url = UTF8ToString(urlPtr);
     var id = ddzWsState.nextId++;
@@ -35,9 +53,10 @@ mergeInto(LibraryManager.library, {
       }
     };
 
-    if (typeof wx !== "undefined" && typeof wx.connectSocket === "function") {
-      var task = wx.connectSocket({ url: url });
-      ddzWsState.sockets[id] = { isWx: true, open: false, task: task };
+    var mgHost = ddzWsState.resolveMiniGameHost();
+    if (mgHost) {
+      var task = mgHost.connectSocket({ url: url });
+      ddzWsState.sockets[id] = { isMiniGame: true, open: false, task: task };
 
       task.onOpen(function () {
         if (ddzWsState.sockets[id]) ddzWsState.sockets[id].open = true;
@@ -51,7 +70,7 @@ mergeInto(LibraryManager.library, {
       });
 
       task.onError(function (err) {
-        dispatchError(err && err.errMsg ? err.errMsg : "wx socket error");
+        dispatchError(err && err.errMsg ? err.errMsg : "minigame socket error");
       });
 
       task.onClose(function () {
@@ -64,7 +83,7 @@ mergeInto(LibraryManager.library, {
 
     var ws = new WebSocket(url);
     ws.binaryType = "arraybuffer";
-    ddzWsState.sockets[id] = { isWx: false, ws: ws };
+    ddzWsState.sockets[id] = { isMiniGame: false, ws: ws };
 
     ws.onopen = function () {
       dynCall("vi", onOpenPtr, [id]);
@@ -92,7 +111,7 @@ mergeInto(LibraryManager.library, {
     var entry = ddzWsState.sockets[id];
     if (!entry) return;
     var slice = HEAPU8.slice(dataPtr, dataPtr + length);
-    if (entry.isWx) {
+    if (entry.isMiniGame) {
       if (!entry.open) return;
       entry.task.send({ data: slice.buffer });
     } else {
@@ -106,7 +125,7 @@ mergeInto(LibraryManager.library, {
     if (!entry) return;
     delete ddzWsState.sockets[id];
     try {
-      if (entry.isWx) {
+      if (entry.isMiniGame) {
         entry.task.close({});
       } else {
         entry.ws.close();

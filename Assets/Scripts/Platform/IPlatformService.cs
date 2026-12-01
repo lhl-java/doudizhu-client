@@ -10,6 +10,14 @@ namespace Doudizhu.Platform
         ConsoleReserved = 3
     }
 
+    public enum PlatformMonetizationTier
+    {
+        /// <summary>PC / Console: low-price buyout + high-value content DLC + zero-stat cosmetics (NO ads).</summary>
+        BuyoutPlusDlc = 0,
+        /// <summary>Mini-Game / Web / Mobile: strictly voluntary rewarded video + one-time Permanent Ad-Free Card + zero-stat cosmetics (NEVER forced interstitials).</summary>
+        VoluntaryAdPlusCosmetics = 1
+    }
+
     public enum PlatformChannel
     {
         // Desktop PC (Windows / macOS)
@@ -71,12 +79,14 @@ namespace Doudizhu.Platform
     {
         PlatformRuntimeFamily RuntimeFamily { get; }
         PlatformChannel Channel { get; }
+        PlatformMonetizationTier MonetizationTier { get; }
         string DisplayName { get; }
 
         bool PreferWebSocket { get; }
         bool IsMiniGameContainer { get; }
         bool SupportsTouch { get; }
         bool SupportsGamepad { get; }
+        bool SupportsVoluntaryRewardedAd { get; }
 
         /// <summary>Extra normalized right margin (0..0.15) for mini-game capsule buttons or TV overscan.</summary>
         float ExtraRightSafeMargin { get; }
@@ -92,5 +102,6 @@ namespace Doudizhu.Platform
         void SaveCloudString(string key, string value);
         void LoadCloudString(string key, Action<string> onDone);
         void ShowRewardedAd(string placement, Action<bool> onReward);
+        void PurchaseProductAsync(string productId, string displayName, int priceCents, Action<bool, string, string> onDone);
     }
 }

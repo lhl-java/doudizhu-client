@@ -68,6 +68,13 @@ namespace Doudizhu.Gameplay
         private bool _cnyTheme = true;
         private bool _nightScene;
         private bool _peachTable;
+        private bool _permanentAdFree;
+        private bool _journeyDeluxeUnlocked;
+        private int _journeyXp;
+        private string _equippedTheme = "theme_jade";
+        private string _roomSharedTableTheme = "";
+        private string _roomSharedThemeOwner = "";
+        private string _lastAnnouncedSharedOwner = "";
 
         // Table state mirror
         private readonly List<uint> _myHand = new List<uint>();
@@ -119,6 +126,10 @@ namespace Doudizhu.Gameplay
         private Text _profileBarText;
         private Button _reliefBtn;
         private Image _reliefBtnIconImg;
+        private Image _journeyBtnIconImg;
+        private Button _voluntaryAdBtn;
+        private Image _voluntaryAdIconImg;
+        private Text _voluntaryAdBtnText;
         private readonly Dictionary<string, Image> _tierIcons = new Dictionary<string, Image>();
         private InputField _serverUrlInput;
         private InputField _nicknameInput;
@@ -432,6 +443,9 @@ namespace Doudizhu.Gameplay
             _mySeat = resp.SeatIndex;
             _isSpectator = resp.IsSpectator;
             _myOpenHand = false;
+            _roomSharedTableTheme = "";
+            _roomSharedThemeOwner = "";
+            _lastAnnouncedSharedOwner = "";
             if (_featureModal != null) _featureModal.SetActive(false);
             if (_reconnectBanner != null) _reconnectBanner.SetActive(false);
             if (_settleModal != null) _settleModal.SetActive(false);
@@ -946,6 +960,22 @@ namespace Doudizhu.Gameplay
             if (_spectatorBanner != null) _spectatorBanner.SetActive(_isSpectator);
             UpdatePotDisplay(snap.PotBeans);
 
+            // Multiplayer room visual theme sharing (any seated owner shares table ambiance with everyone!)
+            string nextSharedTheme = snap.SharedTableTheme ?? "";
+            string nextSharedOwner = snap.SharedThemeOwner ?? "";
+            if (nextSharedTheme != _roomSharedTableTheme || nextSharedOwner != _roomSharedThemeOwner)
+            {
+                _roomSharedTableTheme = nextSharedTheme;
+                _roomSharedThemeOwner = nextSharedOwner;
+                RefreshTableBackdrop();
+                if (!string.IsNullOrEmpty(_roomSharedTableTheme) && !string.IsNullOrEmpty(_roomSharedThemeOwner) && _roomSharedThemeOwner != _lastAnnouncedSharedOwner)
+                {
+                    _lastAnnouncedSharedOwner = _roomSharedThemeOwner;
+                    string themeName = _roomSharedTableTheme == "theme_cny_fortune" ? "新春招财道场" : "桃花仙苑";
+                    ShowToast($"道友 {_roomSharedThemeOwner} 共享了【{themeName}】牌桌主题，全房同享！");
+                }
+            }
+
             RefreshBottomCards(snap.BottomCards.Count == 3 ? snap.BottomCards : null);
 
             for (int i = 0; i < 3; i++)
@@ -1035,6 +1065,10 @@ namespace Doudizhu.Gameplay
                     if (!string.IsNullOrEmpty(prof.RankTitle)) _myRankTitle = prof.RankTitle;
                     _myRankPoints = prof.RankPoints;
                     _myWinStreak = prof.WinStreak;
+                    _permanentAdFree = prof.PermanentAdFree;
+                    _journeyDeluxeUnlocked = prof.JourneyDeluxeUnlocked;
+                    _journeyXp = prof.JourneyXp;
+                    if (!string.IsNullOrEmpty(prof.EquippedTheme)) _equippedTheme = prof.EquippedTheme;
                     if (!string.IsNullOrEmpty(prof.CharacterId)) _characterId = prof.CharacterId;
                     if (!string.IsNullOrEmpty(prof.CostumeId)) _costumeId = prof.CostumeId;
                     _lobbyHeroRig?.SetActor(_characterId, _costumeId);
@@ -1071,6 +1105,143 @@ namespace Doudizhu.Gameplay
             }
             if (_reliefBtn != null)
                 _reliefBtn.gameObject.SetActive(_myBeans < 1000);
+            if (_voluntaryAdBtn != null)
+            {
+                bool showAdBtn = _platform != null && _platform.SupportsVoluntaryRewardedAd;
+                _voluntaryAdBtn.gameObject.SetActive(showAdBtn);
+                if (showAdBtn && _voluntaryAdBtnText != null)
+                    _voluntaryAdBtnText.text = _permanentAdFree ? "免广瞬领+600" : "自愿激励+600";
+            }
+        }
+
+        private void TriggerVoluntaryRewardedBonus()
+        {
+            _sfx.Play(DdzSfx.Click);
+            if (_permanentAdFree)
+            {
+                StartCoroutine(CreateHttp().ClaimVoluntaryRewardedBonus(_playerId, "lobby_voluntary", adCompleted: false, (resp, err) =>
+                {
+                    if (resp != null && resp.Ok)
+                    {
+                        if (resp.Profile != null) { _myBeans = resp.Profile.Beans; UpdateProfileBarText(); }
+                        _sfx.Play(DdzSfx.Win);
+                        _lobbyFxPlayer?.PlayFx("reward-sparkle", Vector2.zero, 320f);
+                        ShowToast($"永久免广告特权生效！已跳过广告直接领取 +{resp.RewardBeans} 欢乐豆");
+                    }
+                    else ShowToast(resp?.Err ?? err ?? "领取失败");
+                }));
+                return;
+            }
+            if (_platform == null || !_platform.SupportsVoluntaryRewardedAd)
+            {
+                ShowToast("PC/主机买断端零广告，纯净畅玩！");
+                return;
+            }
+            _platform.ShowRewardedAd("lobby_voluntary", completed =>
+            {
+                if (!completed) { ShowToast("未完成自愿激励视频，未发放奖励"); return; }
+                StartCoroutine(CreateHttp().ClaimVoluntaryRewardedBonus(_playerId, "lobby_voluntary", adCompleted: true, (resp, err) =>
+                {
+                    if (resp != null && resp.Ok)
+                    {
+                        if (resp.Profile != null) { _myBeans = resp.Profile.Beans; UpdateProfileBarText(); }
+                        _sfx.Play(DdzSfx.Win);
+                        _lobbyFxPlayer?.PlayFx("reward-sparkle", Vector2.zero, 320f);
+                        ShowToast($"感谢支持！已领取自愿激励奖励 +{resp.RewardBeans} 欢乐豆");
+                    }
+                    else ShowToast(resp?.Err ?? err ?? "领取失败");
+                }));
+            });
+        }
+
+        private void TriggerFairProductCheckout(string productId, string displayName, int priceCents, Action onSuccess)
+        {
+            if (_platform == null) { ShowToast("平台渠道未初始化"); return; }
+            _platform.PurchaseProductAsync(productId, displayName, priceCents, (ok, token, msg) =>
+            {
+                if (!ok) { ShowToast(msg ?? "已取消直购"); return; }
+                StartCoroutine(CreateHttp().UnlockPlatformProduct(_playerId, productId, _platform.Channel.ToString(), token, (resp, err) =>
+                {
+                    if (resp != null && resp.Ok)
+                    {
+                        _sfx.Play(DdzSfx.Win);
+                        _lobbyFxPlayer?.PlayFx("reward-sparkle", Vector2.zero, 360f);
+                        if (resp.Profile != null)
+                        {
+                            _myBeans = resp.Profile.Beans;
+                            _permanentAdFree = resp.Profile.PermanentAdFree;
+                            _journeyDeluxeUnlocked = resp.Profile.JourneyDeluxeUnlocked;
+                            if (!string.IsNullOrEmpty(resp.Profile.EquippedTheme)) _equippedTheme = resp.Profile.EquippedTheme;
+                            if (!string.IsNullOrEmpty(resp.Profile.CostumeId)) _costumeId = resp.Profile.CostumeId;
+                            _lobbyHeroRig?.SetActor(_characterId, _costumeId);
+                            UpdateProfileBarText();
+                        }
+                        ShowToast($"解锁成功：{displayName}（0数值纯外观/良心特权）！");
+                        onSuccess?.Invoke();
+                    }
+                    else ShowToast(resp?.Err ?? err ?? "服务端校验失败");
+                }));
+            });
+        }
+
+        private void OpenJourneyPassModal()
+        {
+            OpenFeatureModal("道途游历通行证（永不过期 · 绝不清零）", "正在读取游历进度...", "icon-journey-pass");
+            StartCoroutine(CreateHttp().GetJourneyPass(_playerId, (resp, err) =>
+            {
+                ClearFeatureRows();
+                if (!string.IsNullOrEmpty(err) || resp?.Journey == null)
+                {
+                    _featureModalFooter.text = $"读取失败：{err}";
+                    return;
+                }
+                var jp = resp.Journey;
+                _journeyXp = jp.Xp;
+                _journeyDeluxeUnlocked = jp.DeluxeUnlocked;
+                float y = 0.88f;
+
+                if (!jp.DeluxeUnlocked)
+                {
+                    AddModalRow($"当前 Lv.{jp.Level}（{jp.Xp} XP）· 随时打几局即涨经验，永不过期不逼肝", $"¥{jp.DeluxePriceCents / 100f:0.##} 永久解锁典藏轨", true, () =>
+                    {
+                        TriggerFairProductCheckout("pass_journey_deluxe", "道途游历通行证（永不过期）", jp.DeluxePriceCents, OpenJourneyPassModal);
+                    }, y, "icon-journey-pass");
+                    y -= 0.145f;
+                }
+                else
+                {
+                    AddModalRow($"当前 Lv.{jp.Level}（{jp.Xp} XP）· 已永久解锁典藏游历轨（0数值纯外观）", "永久生效", false, null, y, "icon-journey-pass");
+                    y -= 0.145f;
+                }
+
+                int shown = Math.Min(5, jp.Milestones.Count);
+                for (int i = 0; i < shown; i++)
+                {
+                    var m = jp.Milestones[i];
+                    int tier = m.Tier;
+                    string track = m.CanClaimFree ? "free" : (m.CanClaimDeluxe ? "deluxe" : "");
+                    string btnText = m.CanClaimFree ? "领免费礼" : (m.CanClaimDeluxe ? "领典藏礼" : (!m.Unlocked ? $"{jp.Xp}/{m.RequiredXp}XP" : (m.DeluxeClaimed ? "全已领" : "需典藏轨")));
+                    bool clickable = !string.IsNullOrEmpty(track);
+                    AddModalRow($"Lv.{m.Tier}({m.RequiredXp}XP)  免费:{m.FreeLabel}  |  典藏:{m.DeluxeLabel}", btnText, clickable, () =>
+                    {
+                        StartCoroutine(CreateHttp().ClaimJourneyMilestone(_playerId, tier, track, (cr, cerr) =>
+                        {
+                            if (cr != null && cr.Ok)
+                            {
+                                _sfx.Play(DdzSfx.Win);
+                                _lobbyFxPlayer?.PlayFx("reward-sparkle", Vector2.zero, 340f);
+                                if (cr.Profile != null) { _myBeans = cr.Profile.Beans; UpdateProfileBarText(); }
+                                string extra = string.IsNullOrEmpty(cr.GrantedItem) ? "" : $" + {cr.GrantedItem}";
+                                ShowToast($"领取游历 Lv.{tier} 奖励：+{cr.RewardBeans}豆{extra}");
+                                OpenJourneyPassModal();
+                            }
+                            else ShowToast(cr?.Err ?? cerr ?? "领取失败");
+                        }));
+                    }, y);
+                    y -= 0.142f;
+                }
+                _featureModalFooter.text = "承诺：永不赛季清零、不卡体力、0数值加成，什么时候回来都能接着领！";
+            }));
         }
 
         private void TriggerDailySignIn()
@@ -1157,13 +1328,15 @@ namespace Doudizhu.Gameplay
 
         private void OpenShopWardrobeModal()
         {
-            OpenFeatureModal("道观商城 & 角色装扮", "正在读取角色与 6 套道童装扮...");
+            bool isBuyoutTier = _platform != null && _platform.MonetizationTier == PlatformMonetizationTier.BuyoutPlusDlc;
+            string tierHint = isBuyoutTier ? "PC/主机买断端 · 纯外观直购 + 内容扩展 DLC（零广告）" : "小游戏/移动端 · 纯外观直购 + 永久免广告特权卡（绝无强制插屏）";
+            OpenFeatureModal("良心纯外观商城 & 房间主题共享（0数值）", "正在读取全平台明码标价外观清单...");
             StartCoroutine(CreateHttp().GetShop(_playerId, (items, err) =>
             {
                 ClearFeatureRows();
-                float y = 0.88f;
-                // Quick 3-actor selector row
-                AddModalRow("切换基础角色：玉绿道童 / 桃花女修 / 葫芦长者", "切换下一位", true, () =>
+                float y = 0.89f;
+                // Row 1: Free 3-actor switch
+                AddModalRow("免费切换 3 位基础道家角色：玉绿道童 / 桃花女修 / 葫芦长者", "切换角色", true, () =>
                 {
                     int idx = 0;
                     for (int i = 0; i < Actors.Length; i++) if (Actors[i].Id == _characterId) idx = (i + 1) % Actors.Length;
@@ -1173,31 +1346,72 @@ namespace Doudizhu.Gameplay
                     _lobbyHeroRig.SetActor(_characterId, _costumeId);
                     ShowToast($"已切换角色：{Actors[idx].Label}");
                 }, y);
-                y -= 0.13f;
+                y -= 0.132f;
 
                 if (items == null)
                 {
                     _featureModalFooter.text = $"商城暂不可用：{err}";
                     return;
                 }
+
+                // Curate top 5 high-value fair rows tailored to the current runtime's monetization tier
+                var featured = new List<ShopItemDto>();
                 foreach (var it in items)
                 {
-                    if (it.Kind != "costume") continue;
-                    var captured = it;
-                    string btnLabel = captured.Owned
-                        ? (_costumeId == captured.TargetId ? "已穿戴" : "穿戴")
-                        : $"购买 {captured.PriceBeans}豆";
-                    bool clickable = !captured.Owned || _costumeId != captured.TargetId;
+                    if (isBuyoutTier && it.PlatformScope == "minigame_mobile") continue;
+                    if (!isBuyoutTier && it.PlatformScope == "pc_console") continue;
+                    if (it.Kind == "perk" || it.Kind == "dlc" || it.Kind == "theme" || it.Kind == "costume")
+                        featured.Add(it);
+                }
+                int shown = Math.Min(5, featured.Count);
+                for (int i = 0; i < shown; i++)
+                {
+                    var captured = featured[i];
+                    bool isDirectCash = captured.PriceBeans == 0 && captured.PriceCents > 0;
+                    bool isEquipped = (captured.Kind == "costume" && _costumeId == captured.TargetId) ||
+                                      (captured.Kind == "theme" && _equippedTheme == captured.TargetId);
+                    string btnLabel;
+                    bool clickable;
+                    if (captured.Owned)
+                    {
+                        if (captured.Kind == "perk" || captured.Kind == "dlc" || captured.Kind == "pass")
+                        {
+                            btnLabel = "已永久拥有";
+                            clickable = false;
+                        }
+                        else
+                        {
+                            btnLabel = isEquipped ? "已装备" : (captured.SharesInRoom ? "装备共享" : "穿戴");
+                            clickable = !isEquipped;
+                        }
+                    }
+                    else
+                    {
+                        btnLabel = isDirectCash ? $"¥{captured.PriceCents / 100f:0.##} 直购" : $"{captured.PriceBeans}豆兑换";
+                        clickable = true;
+                    }
+                    string leadIcon = captured.ItemId == "perk_ad_free" ? "icon-ad-free-card"
+                        : (captured.ItemId == "pass_journey_deluxe" ? "icon-journey-pass" : null);
                     AddModalRow($"{captured.Name} — {captured.Description}", btnLabel, clickable, () =>
                     {
                         if (captured.Owned)
                         {
-                            _characterId = "daotong";
-                            _costumeId = captured.TargetId;
-                            SaveCosmeticPrefs();
-                            _lobbyHeroRig.SetActor(_characterId, _costumeId);
-                            ShowToast($"已换上：{captured.Name}");
-                            OpenShopWardrobeModal();
+                            StartCoroutine(CreateHttp().EquipCosmetic(_playerId, captured.Kind, captured.TargetId, (er, eerr) =>
+                            {
+                                if (er != null && er.Ok)
+                                {
+                                    if (captured.Kind == "costume") { _characterId = "daotong"; _costumeId = captured.TargetId; _lobbyHeroRig.SetActor(_characterId, _costumeId); }
+                                    else if (captured.Kind == "theme") { _equippedTheme = captured.TargetId; _cnyTheme = captured.TargetId == "theme_cny_fortune"; _peachTable = captured.TargetId == "theme_peach_garden"; RefreshThemeAndCardBacks(); }
+                                    SaveCosmeticPrefs();
+                                    ShowToast($"已装备：{captured.Name}");
+                                    OpenShopWardrobeModal();
+                                }
+                                else ShowToast(er?.Err ?? eerr ?? "装备失败");
+                            }));
+                        }
+                        else if (isDirectCash)
+                        {
+                            TriggerFairProductCheckout(captured.ItemId, captured.Name, captured.PriceCents, OpenShopWardrobeModal);
                         }
                         else
                         {
@@ -1207,21 +1421,21 @@ namespace Doudizhu.Gameplay
                                 {
                                     _sfx.Play(DdzSfx.Win);
                                     _lobbyFxPlayer?.PlayFx("reward-sparkle", Vector2.zero);
-                                    _characterId = "daotong";
-                                    _costumeId = captured.TargetId;
+                                    if (captured.Kind == "costume") { _characterId = "daotong"; _costumeId = captured.TargetId; }
+                                    else if (captured.Kind == "theme") { _equippedTheme = captured.TargetId; _cnyTheme = captured.TargetId == "theme_cny_fortune"; RefreshThemeAndCardBacks(); }
                                     if (br.Profile != null) { _myBeans = br.Profile.Beans; UpdateProfileBarText(); }
                                     SaveCosmeticPrefs();
                                     _lobbyHeroRig.SetActor(_characterId, _costumeId);
-                                    ShowToast($"购买并穿戴成功：{captured.Name}！");
+                                    ShowToast($"兑换并装备成功：{captured.Name}！");
                                     OpenShopWardrobeModal();
                                 }
-                                else ShowToast(br?.Err ?? berr ?? "购买失败");
+                                else ShowToast(br?.Err ?? berr ?? "兑换失败");
                             }));
                         }
-                    }, y);
+                    }, y, leadIcon);
                     y -= 0.145f;
                 }
-                _featureModalFooter.text = $"当前欢乐豆：{_myBeans}（所有道童服装均带独立胜负姿势）";
+                _featureModalFooter.text = $"{tierHint} | 当前欢乐豆：{_myBeans}";
             }));
         }
 
@@ -1580,15 +1794,15 @@ namespace Doudizhu.Gameplay
             _lobbyRankBadgeImg.enabled = false;
             Place(_lobbyRankBadgeImg.rectTransform, new Vector2(0.036f, 0.5f), new Vector2(56f, 54f), Vector2.zero);
 
-            _profileBarText = CreateText(topStrip.transform, "ProfileBarText", "道友  |  欢乐豆：10000  |  战绩：0胜 / 0局", 22, TextAnchor.MiddleLeft, new Color(0.99f, 0.93f, 0.72f, 1f));
-            Place(_profileBarText.rectTransform, new Vector2(0.34f, 0.5f), new Vector2(920f, 44f), Vector2.zero);
+            _profileBarText = CreateText(topStrip.transform, "ProfileBarText", "道友  |  欢乐豆：10000  |  战绩：0胜 / 0局", 20, TextAnchor.MiddleLeft, new Color(0.99f, 0.93f, 0.72f, 1f));
+            Place(_profileBarText.rectTransform, new Vector2(0.28f, 0.5f), new Vector2(760f, 44f), Vector2.zero);
 
-            _reliefBtn = CreateButton(topStrip.transform, "ReliefBtn", "道观补豆 (+2000)", 18, OpenReliefModal, primary: true);
-            Place(_reliefBtn.GetComponent<RectTransform>(), new Vector2(0.75f, 0.5f), new Vector2(252f, 48f), Vector2.zero);
+            _reliefBtn = CreateButton(topStrip.transform, "ReliefBtn", "道观补豆", 17, OpenReliefModal, primary: true);
+            Place(_reliefBtn.GetComponent<RectTransform>(), new Vector2(0.56f, 0.5f), new Vector2(162f, 46f), Vector2.zero);
             var reliefLbl = _reliefBtn.GetComponentInChildren<Text>();
             if (reliefLbl != null)
             {
-                reliefLbl.rectTransform.anchorMin = new Vector2(0.22f, 0f);
+                reliefLbl.rectTransform.anchorMin = new Vector2(0.28f, 0f);
                 reliefLbl.rectTransform.anchorMax = new Vector2(0.96f, 1f);
             }
             var reliefIcGo = new GameObject("ReliefIcon", typeof(RectTransform), typeof(Image));
@@ -1596,11 +1810,44 @@ namespace Doudizhu.Gameplay
             _reliefBtnIconImg = reliefIcGo.GetComponent<Image>();
             _reliefBtnIconImg.preserveAspect = true;
             _reliefBtnIconImg.raycastTarget = false;
-            Place(_reliefBtnIconImg.rectTransform, new Vector2(0.13f, 0.5f), new Vector2(42f, 38f), Vector2.zero);
+            Place(_reliefBtnIconImg.rectTransform, new Vector2(0.16f, 0.5f), new Vector2(36f, 34f), Vector2.zero);
             _reliefBtn.gameObject.SetActive(false);
 
-            var refreshBtn = CreateButton(topStrip.transform, "RefreshProfile", "刷新资料", 19, RefreshLobbyProfile, primary: false);
-            Place(refreshBtn.GetComponent<RectTransform>(), new Vector2(0.92f, 0.5f), new Vector2(140f, 46f), Vector2.zero);
+            // Strictly voluntary rewarded bonus button (shown ONLY on Mini-Game / Mobile; skipped instantly with Permanent Ad-Free Card)
+            _voluntaryAdBtn = CreateButton(topStrip.transform, "VoluntaryAdBtn", "自愿激励+600", 17, TriggerVoluntaryRewardedBonus, primary: false);
+            _voluntaryAdBtnText = _voluntaryAdBtn.GetComponentInChildren<Text>();
+            if (_voluntaryAdBtnText != null)
+            {
+                _voluntaryAdBtnText.rectTransform.anchorMin = new Vector2(0.25f, 0f);
+                _voluntaryAdBtnText.rectTransform.anchorMax = new Vector2(0.96f, 1f);
+            }
+            var adIcGo = new GameObject("VoluntaryAdIcon", typeof(RectTransform), typeof(Image));
+            adIcGo.transform.SetParent(_voluntaryAdBtn.transform, false);
+            _voluntaryAdIconImg = adIcGo.GetComponent<Image>();
+            _voluntaryAdIconImg.preserveAspect = true;
+            _voluntaryAdIconImg.raycastTarget = false;
+            Place(_voluntaryAdIconImg.rectTransform, new Vector2(0.14f, 0.5f), new Vector2(36f, 34f), Vector2.zero);
+            Place(_voluntaryAdBtn.GetComponent<RectTransform>(), new Vector2(0.675f, 0.5f), new Vector2(192f, 46f), Vector2.zero);
+            _voluntaryAdBtn.gameObject.SetActive(false);
+
+            // Evergreen Never-Expiring Journey Pass button (永不过期游历通行证)
+            var journeyBtn = CreateButton(topStrip.transform, "JourneyPassBtn", "游历通行证", 17, OpenJourneyPassModal, primary: true);
+            var jLbl = journeyBtn.GetComponentInChildren<Text>();
+            if (jLbl != null)
+            {
+                jLbl.rectTransform.anchorMin = new Vector2(0.26f, 0f);
+                jLbl.rectTransform.anchorMax = new Vector2(0.96f, 1f);
+            }
+            var jIcGo = new GameObject("JourneyIcon", typeof(RectTransform), typeof(Image));
+            jIcGo.transform.SetParent(journeyBtn.transform, false);
+            _journeyBtnIconImg = jIcGo.GetComponent<Image>();
+            _journeyBtnIconImg.preserveAspect = true;
+            _journeyBtnIconImg.raycastTarget = false;
+            Place(_journeyBtnIconImg.rectTransform, new Vector2(0.15f, 0.5f), new Vector2(36f, 36f), Vector2.zero);
+            Place(journeyBtn.GetComponent<RectTransform>(), new Vector2(0.80f, 0.5f), new Vector2(190f, 46f), Vector2.zero);
+
+            var refreshBtn = CreateButton(topStrip.transform, "RefreshProfile", "刷新资料", 18, RefreshLobbyProfile, primary: false);
+            Place(refreshBtn.GetComponent<RectTransform>(), new Vector2(0.925f, 0.5f), new Vector2(138f, 46f), Vector2.zero);
 
             // Brand logo
             var logoGo = new GameObject("BrandLogo", typeof(RectTransform), typeof(Image));
@@ -2234,6 +2481,16 @@ namespace Doudizhu.Gameplay
                 Sprite sp = _art.GetAtlasSprite("icon-relief-beans");
                 if (sp != null) { _reliefBtnIconImg.sprite = sp; _reliefBtnIconImg.color = Color.white; }
             }
+            if (_journeyBtnIconImg != null)
+            {
+                Sprite sp = _art.GetAtlasSprite("icon-journey-pass") ?? _art.GetAtlasSprite("season");
+                if (sp != null) { _journeyBtnIconImg.sprite = sp; _journeyBtnIconImg.color = Color.white; }
+            }
+            if (_voluntaryAdIconImg != null)
+            {
+                Sprite sp = _art.GetAtlasSprite("icon-ad-free-card") ?? _art.GetAtlasSprite("gift");
+                if (sp != null) { _voluntaryAdIconImg.sprite = sp; _voluntaryAdIconImg.color = Color.white; }
+            }
             if (_modeNoShuffleBadgeImg != null)
             {
                 Sprite sp = _art.GetAtlasSprite("badge-mode-noshuffle");
@@ -2323,7 +2580,7 @@ namespace Doudizhu.Gameplay
                 bool isPrimary = btn.name.StartsWith("Tier") || btn.name.Contains("Play") || btn.name.Contains("Fill") ||
                                  btn.name.Contains("Double2") || btn.name.Contains("Double4") || btn.name.Contains("OpenHand") ||
                                  btn.name.Contains("Relief") || btn.name.Contains("RecBtn") ||
-                                 btn.name == "SwapConfirmBtn" || btn.name == "Dock_tournament" ||
+                                 btn.name == "SwapConfirmBtn" || btn.name == "Dock_tournament" || btn.name == "JourneyPassBtn" ||
                                  btn.name == "Bid_1" || btn.name == "Bid_2" || btn.name == "Bid_3";
                 ApplySingleButtonSkin(btn, isPrimary);
             }
@@ -2427,7 +2684,12 @@ namespace Doudizhu.Gameplay
         private void RefreshTableBackdrop()
         {
             if (_art?.RuntimeIndex == null) return;
-            string sceneKey = _cnyTheme && _art.RuntimeIndex.scenes.ContainsKey("cny-table")
+            bool sharedCny = _roomSharedTableTheme == "theme_cny_fortune";
+            bool sharedPeach = _roomSharedTableTheme == "theme_peach_garden";
+            bool useCny = sharedCny || (!sharedPeach && _cnyTheme);
+            bool usePeach = sharedPeach || (!useCny && _peachTable);
+
+            string sceneKey = useCny && _art.RuntimeIndex.scenes.ContainsKey("cny-table")
                 ? "cny-table"
                 : (_nightScene ? "night" : "day");
             if (_art.RuntimeIndex.scenes.TryGetValue(sceneKey, out string sPath))
@@ -2435,9 +2697,9 @@ namespace Doudizhu.Gameplay
                 var sp = _art.GetCachedStandaloneSprite(sPath);
                 if (sp != null && _tableSceneBg != null) { _tableSceneBg.sprite = sp; _tableSceneBg.color = Color.white; }
             }
-            string tableKey = _cnyTheme && _art.RuntimeIndex.tables.ContainsKey("cny-fortune")
+            string tableKey = useCny && _art.RuntimeIndex.tables.ContainsKey("cny-fortune")
                 ? "cny-fortune"
-                : (_peachTable ? "peach" : "jade");
+                : (usePeach ? "peach" : "jade");
             if (_art.RuntimeIndex.tables.TryGetValue(tableKey, out string tPath))
             {
                 var sp = _art.GetCachedStandaloneSprite(tPath);

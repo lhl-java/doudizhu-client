@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &512512911
+--- !u!1 &492618684
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,9 +127,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 512512914}
-  - component: {fileID: 512512913}
-  - component: {fileID: 512512912}
+  - component: {fileID: 492618687}
+  - component: {fileID: 492618686}
+  - component: {fileID: 492618685}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -137,13 +137,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &512512912
+--- !u!114 &492618685
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 512512911}
+  m_GameObject: {fileID: 492618684}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f231c4fb786f3946a6b90b886c48677, type: 3}
@@ -156,13 +156,13 @@ MonoBehaviour:
   m_CancelButton: Cancel
   m_InputActionsPerSecond: 10
   m_RepeatDelay: 0.5
---- !u!114 &512512913
+--- !u!114 &492618686
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 512512911}
+  m_GameObject: {fileID: 492618684}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
@@ -171,13 +171,13 @@ MonoBehaviour:
   m_FirstSelected: {fileID: 0}
   m_sendNavigationEvents: 1
   m_DragThreshold: 10
---- !u!4 &512512914
+--- !u!4 &492618687
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 512512911}
+  m_GameObject: {fileID: 492618684}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -186,7 +186,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &749970907
+--- !u!1 &925024883
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -194,9 +194,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 749970910}
-  - component: {fileID: 749970909}
-  - component: {fileID: 749970908}
+  - component: {fileID: 925024886}
+  - component: {fileID: 925024885}
+  - component: {fileID: 925024884}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: Untagged
@@ -204,21 +204,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!81 &749970908
+--- !u!81 &925024884
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 749970907}
+  m_GameObject: {fileID: 925024883}
   m_Enabled: 1
---- !u!20 &749970909
+--- !u!20 &925024885
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 749970907}
+  m_GameObject: {fileID: 925024883}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -263,13 +263,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &749970910
+--- !u!4 &925024886
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 749970907}
+  m_GameObject: {fileID: 925024883}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -278,7 +278,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1728628422
+--- !u!1 &1436160838
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -286,12 +286,12 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1728628428}
-  - component: {fileID: 1728628427}
-  - component: {fileID: 1728628426}
-  - component: {fileID: 1728628425}
-  - component: {fileID: 1728628424}
-  - component: {fileID: 1728628423}
+  - component: {fileID: 1436160844}
+  - component: {fileID: 1436160843}
+  - component: {fileID: 1436160842}
+  - component: {fileID: 1436160841}
+  - component: {fileID: 1436160840}
+  - component: {fileID: 1436160839}
   m_Layer: 0
   m_Name: DoudizhuOnlineApp
   m_TagString: Untagged
@@ -299,37 +299,37 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1728628423
+--- !u!114 &1436160839
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1728628422}
+  m_GameObject: {fileID: 1436160838}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 38385610c5bd0ba46b53eac04f83efed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DoudizhuClient::Doudizhu.Gameplay.DdzOnlineGameController
---- !u!114 &1728628424
+--- !u!114 &1436160840
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1728628422}
+  m_GameObject: {fileID: 1436160838}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 95b4a073f6bf39144ad29cf89be4e33a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DoudizhuClient::Doudizhu.UI.DdzUniversalInputNavigator
---- !u!114 &1728628425
+--- !u!114 &1436160841
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1728628422}
+  m_GameObject: {fileID: 1436160838}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 21c27aab93b13dd46b36bc47c25533cf, type: 3}
@@ -337,13 +337,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: DoudizhuClient::Doudizhu.Net.DdzTableSession
   httpBaseUrl: http://127.0.0.1:18082
   preferWebSocketOnNative: 1
---- !u!114 &1728628426
+--- !u!114 &1436160842
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1728628422}
+  m_GameObject: {fileID: 1436160838}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b88113b042f824242a8743cbd3d4aa58, type: 3}
@@ -351,26 +351,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: DoudizhuClient::Doudizhu.Audio.DdzSoundEngine
   muted: 0
   volume: 0.65
---- !u!114 &1728628427
+--- !u!114 &1436160843
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1728628422}
+  m_GameObject: {fileID: 1436160838}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d5e1eec9c77808e4499dfe933d75b394, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DoudizhuClient::Doudizhu.Art.DdzArtLoader
   remoteBaseUrl: 
---- !u!4 &1728628428
+--- !u!4 &1436160844
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1728628422}
+  m_GameObject: {fileID: 1436160838}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -383,6 +383,6 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 749970910}
-  - {fileID: 512512914}
-  - {fileID: 1728628428}
+  - {fileID: 925024886}
+  - {fileID: 492618687}
+  - {fileID: 1436160844}

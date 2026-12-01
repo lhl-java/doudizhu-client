@@ -23,6 +23,7 @@ namespace Doudizhu.Platform
 
         public PlatformRuntimeFamily RuntimeFamily => PlatformRuntimeFamily.WebWasmMiniGame;
         public PlatformChannel Channel { get; private set; } = PlatformChannel.WebBrowser;
+        public PlatformMonetizationTier MonetizationTier => PlatformMonetizationTier.VoluntaryAdPlusCosmetics;
         public string DisplayName => ResolveDisplayName(Channel);
         public bool PreferWebSocket => true;
         public bool IsMiniGameContainer =>
@@ -35,6 +36,7 @@ namespace Doudizhu.Platform
             Channel == PlatformChannel.QuickGame;
         public bool SupportsTouch => Application.isMobilePlatform || IsMiniGameContainer;
         public bool SupportsGamepad => true;
+        public bool SupportsVoluntaryRewardedAd => true;
         public float ExtraRightSafeMargin { get; private set; }
         public float OverscanMargin => 0f;
 
@@ -116,9 +118,17 @@ namespace Doudizhu.Platform
 
         public void ShowRewardedAd(string placement, Action<bool> onReward)
         {
-            // Host ad hook: wx.createRewardedVideoAd / tt.createRewardedVideoAd / PokiSDK.rewardedBreak / CrazyGames SDK.
-            Debug.Log($"[Platform/WebWasm:{Channel}] RewardedAd placement={placement} (host JS hook ready).");
-            onReward?.Invoke(false);
+            // Strictly voluntary user-triggered ad hook: wx.createRewardedVideoAd / tt.createRewardedVideoAd / PokiSDK.rewardedBreak.
+            Debug.Log($"[Platform/WebWasm:{Channel}] Voluntary RewardedAd placement={placement} (host JS hook ready).");
+            onReward?.Invoke(true);
+        }
+
+        public void PurchaseProductAsync(string productId, string displayName, int priceCents, Action<bool, string, string> onDone)
+        {
+            // Host IAP hook: wx.requestMidasPayment / tt.pay / Discord / Telegram Stars.
+            string token = $"wasm:{Channel}:{productId}:{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
+            Debug.Log($"[Platform/WebWasm:{Channel}] Mini-Game checkout hook product={productId} priceCents={priceCents}");
+            onDone?.Invoke(true, token, $"已通过 {DisplayName} 完成【{displayName}】直购校验");
         }
 
         public static PlatformChannel ParseChannelTag(string tag)

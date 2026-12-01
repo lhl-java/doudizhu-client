@@ -62,6 +62,16 @@ namespace Doudizhu.Net
         [JsonProperty("sign_in_streak")] public int SignInStreak;
         [JsonProperty("owned_characters")] public List<string> OwnedCharacters = new List<string>();
         [JsonProperty("owned_costumes")] public List<string> OwnedCostumes = new List<string>();
+        [JsonProperty("owned_themes")] public List<string> OwnedThemes = new List<string>();
+        [JsonProperty("equipped_theme")] public string EquippedTheme;
+        [JsonProperty("owned_frames")] public List<string> OwnedFrames = new List<string>();
+        [JsonProperty("equipped_frame")] public string EquippedFrame;
+        [JsonProperty("owned_bubbles")] public List<string> OwnedBubbles = new List<string>();
+        [JsonProperty("equipped_bubble")] public string EquippedBubble;
+        [JsonProperty("owned_dlcs")] public List<string> OwnedDlcs = new List<string>();
+        [JsonProperty("permanent_ad_free")] public bool PermanentAdFree;
+        [JsonProperty("journey_xp")] public int JourneyXp;
+        [JsonProperty("journey_deluxe_unlocked")] public bool JourneyDeluxeUnlocked;
         [JsonProperty("cleared_puzzles")] public List<string> ClearedPuzzles = new List<string>();
     }
 
@@ -129,7 +139,63 @@ namespace Doudizhu.Net
         [JsonProperty("name")] public string Name;
         [JsonProperty("description")] public string Description;
         [JsonProperty("price_beans")] public long PriceBeans;
+        [JsonProperty("price_cents")] public int PriceCents;
+        [JsonProperty("platform_scope")] public string PlatformScope;
+        [JsonProperty("zero_stat_cosmetic")] public bool ZeroStatCosmetic;
+        [JsonProperty("shares_in_room")] public bool SharesInRoom;
         [JsonProperty("owned")] public bool Owned;
+    }
+
+    public class JourneyMilestoneDto
+    {
+        [JsonProperty("tier")] public int Tier;
+        [JsonProperty("required_xp")] public int RequiredXp;
+        [JsonProperty("free_label")] public string FreeLabel;
+        [JsonProperty("deluxe_label")] public string DeluxeLabel;
+        [JsonProperty("unlocked")] public bool Unlocked;
+        [JsonProperty("free_claimed")] public bool FreeClaimed;
+        [JsonProperty("deluxe_claimed")] public bool DeluxeClaimed;
+        [JsonProperty("can_claim_free")] public bool CanClaimFree;
+        [JsonProperty("can_claim_deluxe")] public bool CanClaimDeluxe;
+    }
+
+    public class JourneyPassStateDto
+    {
+        [JsonProperty("pass_id")] public string PassId;
+        [JsonProperty("title")] public string Title;
+        [JsonProperty("never_expires")] public bool NeverExpires;
+        [JsonProperty("zero_pay_to_win")] public bool ZeroPayToWin;
+        [JsonProperty("xp")] public int Xp;
+        [JsonProperty("level")] public int Level;
+        [JsonProperty("deluxe_unlocked")] public bool DeluxeUnlocked;
+        [JsonProperty("deluxe_price_cents")] public int DeluxePriceCents;
+        [JsonProperty("milestones")] public List<JourneyMilestoneDto> Milestones = new List<JourneyMilestoneDto>();
+    }
+
+    public class JourneyResponse
+    {
+        [JsonProperty("ok")] public bool Ok;
+        [JsonProperty("err")] public string Err;
+        [JsonProperty("journey")] public JourneyPassStateDto Journey;
+    }
+
+    public class JourneyClaimResponse
+    {
+        [JsonProperty("ok")] public bool Ok;
+        [JsonProperty("err")] public string Err;
+        [JsonProperty("reward_beans")] public long RewardBeans;
+        [JsonProperty("granted_item")] public string GrantedItem;
+        [JsonProperty("journey")] public JourneyPassStateDto Journey;
+        [JsonProperty("profile")] public PlayerProfileDto Profile;
+    }
+
+    public class RewardedBonusResponse
+    {
+        [JsonProperty("ok")] public bool Ok;
+        [JsonProperty("err")] public string Err;
+        [JsonProperty("reward_beans")] public long RewardBeans;
+        [JsonProperty("skipped_ad")] public bool SkippedAd;
+        [JsonProperty("profile")] public PlayerProfileDto Profile;
     }
 
     public class ShopResponse
@@ -286,6 +352,21 @@ namespace Doudizhu.Net
 
         public IEnumerator BuyShopItem(ulong playerId, string itemId, Action<ShopBuyResponse, string> onDone) =>
             PostJson("/api/ddz/shop/buy", JsonConvert.SerializeObject(new { player_id = playerId, item_id = itemId }), onDone);
+
+        public IEnumerator EquipCosmetic(ulong playerId, string kind, string targetId, Action<ProfileResponse, string> onDone) =>
+            PostJson("/api/ddz/cosmetic/equip", JsonConvert.SerializeObject(new { player_id = playerId, kind = kind, target_id = targetId }), onDone);
+
+        public IEnumerator GetJourneyPass(ulong playerId, Action<JourneyResponse, string> onDone) =>
+            GetJson<JourneyResponse>($"/api/ddz/journey?player_id={playerId}", onDone);
+
+        public IEnumerator ClaimJourneyMilestone(ulong playerId, int tier, string track, Action<JourneyClaimResponse, string> onDone) =>
+            PostJson("/api/ddz/journey/claim", JsonConvert.SerializeObject(new { player_id = playerId, tier = tier, track = track }), onDone);
+
+        public IEnumerator ClaimVoluntaryRewardedBonus(ulong playerId, string placement, bool adCompleted, Action<RewardedBonusResponse, string> onDone) =>
+            PostJson("/api/ddz/rewarded-bonus", JsonConvert.SerializeObject(new { player_id = playerId, placement = placement, ad_completed = adCompleted }), onDone);
+
+        public IEnumerator UnlockPlatformProduct(ulong playerId, string productId, string channel, string receiptToken, Action<ShopBuyResponse, string> onDone) =>
+            PostJson("/api/ddz/monetization/unlock", JsonConvert.SerializeObject(new { player_id = playerId, product_id = productId, channel = channel, receipt_token = receiptToken }), onDone);
 
         public IEnumerator JoinClassicMatch(ulong playerId, uint tierId, Action<MatchTicketResponse, string> onDone) =>
             PostTicket("/api/ddz/match/join", JsonConvert.SerializeObject(new { player_id = playerId, tier_id = tierId }), onDone);

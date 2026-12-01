@@ -12,11 +12,13 @@ namespace Doudizhu.Platform
     {
         public PlatformRuntimeFamily RuntimeFamily => PlatformRuntimeFamily.DesktopPC;
         public PlatformChannel Channel { get; private set; } = PlatformChannel.StandalonePC;
+        public PlatformMonetizationTier MonetizationTier => PlatformMonetizationTier.BuyoutPlusDlc;
         public string DisplayName => ResolveDisplayName(Channel);
         public bool PreferWebSocket => true;
         public bool IsMiniGameContainer => false;
         public bool SupportsTouch => false;
         public bool SupportsGamepad => true;
+        public bool SupportsVoluntaryRewardedAd => false;
         public float ExtraRightSafeMargin => 0f;
         public float OverscanMargin => 0f;
 
@@ -78,8 +80,16 @@ namespace Doudizhu.Platform
 
         public void ShowRewardedAd(string placement, Action<bool> onReward)
         {
-            // Desktop premium / non-ad channel defaults to non-ad flow.
+            // Desktop buyout/DLC channel NEVER shows ads.
             onReward?.Invoke(false);
+        }
+
+        public void PurchaseProductAsync(string productId, string displayName, int priceCents, Action<bool, string, string> onDone)
+        {
+            // Steamworks / WeGame / Epic DLC & pure-cosmetic checkout hook (dev sandbox grants deterministic receipt).
+            string token = $"desktop:{Channel}:{productId}:{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
+            Debug.Log($"[Platform/Desktop:{Channel}] Fair-store checkout hook product={productId} priceCents={priceCents}");
+            onDone?.Invoke(true, token, $"已通过 {DisplayName} 渠道完成【{displayName}】直购校验");
         }
 
         private static PlatformChannel DetectDesktopChannel()

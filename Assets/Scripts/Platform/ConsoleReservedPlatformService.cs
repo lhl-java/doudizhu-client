@@ -11,11 +11,13 @@ namespace Doudizhu.Platform
     {
         public PlatformRuntimeFamily RuntimeFamily => PlatformRuntimeFamily.ConsoleReserved;
         public PlatformChannel Channel { get; private set; } = PlatformChannel.NintendoSwitch;
+        public PlatformMonetizationTier MonetizationTier => PlatformMonetizationTier.BuyoutPlusDlc;
         public string DisplayName => ResolveDisplayName(Channel);
         public bool PreferWebSocket => true;
         public bool IsMiniGameContainer => false;
         public bool SupportsTouch => Channel == PlatformChannel.NintendoSwitch;
         public bool SupportsGamepad => true;
+        public bool SupportsVoluntaryRewardedAd => false;
         public float ExtraRightSafeMargin => 0f;
         public float OverscanMargin => 0.03f;
 
@@ -70,7 +72,15 @@ namespace Doudizhu.Platform
 
         public void ShowRewardedAd(string placement, Action<bool> onReward)
         {
+            // Console buyout/DLC channel NEVER shows ads.
             onReward?.Invoke(false);
+        }
+
+        public void PurchaseProductAsync(string productId, string displayName, int priceCents, Action<bool, string, string> onDone)
+        {
+            string token = $"console:{Channel}:{productId}:{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
+            Debug.Log($"[Platform/Console:{Channel}] eShop/PSStore/Xbox Store DLC hook product={productId} priceCents={priceCents}");
+            onDone?.Invoke(true, token, $"已通过 {DisplayName} 商店接口完成【{displayName}】解锁");
         }
 
         private static string ResolveDisplayName(PlatformChannel ch)

@@ -11,11 +11,13 @@ namespace Doudizhu.Platform
     {
         public PlatformRuntimeFamily RuntimeFamily => PlatformRuntimeFamily.NativeMobile;
         public PlatformChannel Channel { get; private set; } = PlatformChannel.AndroidGeneric;
+        public PlatformMonetizationTier MonetizationTier => PlatformMonetizationTier.VoluntaryAdPlusCosmetics;
         public string DisplayName => ResolveDisplayName(Channel);
         public bool PreferWebSocket => true;
         public bool IsMiniGameContainer => false;
         public bool SupportsTouch => true;
         public bool SupportsGamepad => true;
+        public bool SupportsVoluntaryRewardedAd => true;
         public float ExtraRightSafeMargin => 0f;
         public float OverscanMargin => 0f;
 
@@ -79,9 +81,17 @@ namespace Doudizhu.Platform
 
         public void ShowRewardedAd(string placement, Action<bool> onReward)
         {
-            // Mobile ad mediation hook (TopOn / Gromore / AdMob / AppLovin MAX).
-            Debug.Log($"[Platform/Mobile:{Channel}] RewardedAd placement={placement} (SDK hook ready).");
-            onReward?.Invoke(false);
+            // Strictly voluntary user-clicked rewarded video hook (TopOn / Gromore / AdMob / AppLovin MAX); NEVER forced interstitials.
+            Debug.Log($"[Platform/Mobile:{Channel}] Voluntary RewardedAd placement={placement} (SDK hook ready).");
+            onReward?.Invoke(true);
+        }
+
+        public void PurchaseProductAsync(string productId, string displayName, int priceCents, Action<bool, string, string> onDone)
+        {
+            // App Store / Google Play / Huawei IAP / TapTap Billing hook (sandbox issues receipt token).
+            string token = $"mobile:{Channel}:{productId}:{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
+            Debug.Log($"[Platform/Mobile:{Channel}] IAP checkout hook product={productId} priceCents={priceCents}");
+            onDone?.Invoke(true, token, $"已通过 {DisplayName} 完成【{displayName}】直购校验");
         }
 
         private static PlatformChannel DetectAndroidStoreChannel()

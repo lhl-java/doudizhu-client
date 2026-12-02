@@ -29,6 +29,7 @@ namespace Doudizhu.Gameplay
         public const uint SmallJoker = 52;
         public const uint BigJoker = 53;
         public const int DeckSize = 54;
+        public const int TwoDeckSize = 108;
 
         private static readonly string[] SuitAtlasNames = { "spades", "hearts", "clubs", "diamonds" };
         private static readonly string[] RankAtlasNames = { "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A", "2" };
@@ -37,22 +38,29 @@ namespace Doudizhu.Gameplay
 
         public static int Rank(uint card)
         {
-            if (card == SmallJoker) return 13;
-            if (card == BigJoker) return 14;
-            return (int)(card / 4);
+            uint c = card % DeckSize;
+            if (c == SmallJoker) return 13;
+            if (c == BigJoker) return 14;
+            return (int)(c / 4);
         }
 
-        public static int Suit(uint card) => card >= SmallJoker ? 4 : (int)(card % 4);
+        public static int Suit(uint card)
+        {
+            uint c = card % DeckSize;
+            return c >= SmallJoker ? 4 : (int)(c % 4);
+        }
 
         /// <summary>
-        /// Maps canonical card ID (0..53) to the exact sprite ID inside art/assets/game/atlas.json.
+        /// Maps canonical card ID (0..53 single deck, or 0..107 two-deck where Deck 2 = card+54)
+        /// to the exact sprite ID inside art/assets/game/atlas.json.
         /// </summary>
         public static string CardAtlasId(uint card)
         {
-            if (card == SmallJoker) return "ui.cards.joker-small.png";
-            if (card == BigJoker) return "ui.cards.joker-big.png";
-            int r = (int)(card / 4);
-            int s = (int)(card % 4);
+            uint c = card % DeckSize;
+            if (c == SmallJoker) return "ui.cards.joker-small.png";
+            if (c == BigJoker) return "ui.cards.joker-big.png";
+            int r = (int)(c / 4);
+            int s = (int)(c % 4);
             if (r < 0 || r >= RankAtlasNames.Length || s < 0 || s >= SuitAtlasNames.Length)
                 return "ui.cards-source.back-jade.png";
             return $"ui.cards.{SuitAtlasNames[s]}-{RankAtlasNames[r]}.png";
@@ -60,10 +68,11 @@ namespace Doudizhu.Gameplay
 
         public static string CardLabel(uint card)
         {
-            if (card == SmallJoker) return "小王";
-            if (card == BigJoker) return "大王";
-            int r = Rank(card);
-            int s = Suit(card);
+            uint c = card % DeckSize;
+            if (c == SmallJoker) return "小王";
+            if (c == BigJoker) return "大王";
+            int r = Rank(c);
+            int s = Suit(c);
             if (r < 0 || r >= RankAtlasNames.Length || s < 0 || s >= SuitSymbols.Length) return "?";
             return SuitSymbols[s] + RankAtlasNames[r];
         }
@@ -96,6 +105,11 @@ namespace Doudizhu.Gameplay
                 case HandType.HandBomb: return "硬炸弹！";
                 case HandType.HandPureLaiziBomb: return "纯癞子炸！！";
                 case HandType.HandRocket: return "王炸！！";
+                case HandType.HandBomb5: return "五炸！";
+                case HandType.HandBomb6: return "六炸！！";
+                case HandType.HandBomb7: return "七炸！！";
+                case HandType.HandBomb8: return "八炸核爆！！！";
+                case HandType.HandHeavenRocket: return "四王天王炸！！！";
                 case HandType.HandPass: return "不出";
                 default: return string.Empty;
             }
@@ -103,8 +117,9 @@ namespace Doudizhu.Gameplay
 
         public static bool IsLaiziCard(uint card, IReadOnlyList<int> laiziRanks)
         {
-            if (card >= SmallJoker || laiziRanks == null || laiziRanks.Count == 0) return false;
-            int r = Rank(card);
+            uint c = card % DeckSize;
+            if (c >= SmallJoker || laiziRanks == null || laiziRanks.Count == 0) return false;
+            int r = Rank(c);
             for (int i = 0; i < laiziRanks.Count; i++)
                 if (laiziRanks[i] >= 0 && laiziRanks[i] <= 12 && laiziRanks[i] == r) return true;
             return false;
@@ -482,13 +497,13 @@ namespace Doudizhu.Gameplay
             if (cards == null || cards.Count <= 1) return;
             int[] cnt = new int[15];
             for (int i = 0; i < cards.Count; i++) cnt[Rank(cards[i])]++;
-            bool hasRocket = cnt[13] == 1 && cnt[14] == 1;
+            bool hasRocket = (cnt[13] == 1 && cnt[14] == 1) || (cnt[13] == 2 && cnt[14] == 2);
 
             int GroupPriority(uint c)
             {
                 int r = Rank(c);
-                if (hasRocket && (r == 13 || r == 14)) return 5;
-                if (cnt[r] == 4) return 4;
+                if (hasRocket && (r == 13 || r == 14)) return 10;
+                if (cnt[r] >= 4) return 4 + (cnt[r] - 4); // 4-bomb..8-bomb sorted biggest first
                 if (cnt[r] == 3) return 3;
                 if (cnt[r] == 2) return 2;
                 return 1;
@@ -735,27 +750,333 @@ namespace Doudizhu.Gameplay
             return hints;
         }
 
+        public static int TwoDeckBombTier(HandType type)
+        {
+            switch (type)
+            {
+                case HandType.HandBomb: return 1;
+                case HandType.HandBomb5: return 2;
+                case HandType.HandBomb6: return 3;
+                case HandType.HandBomb7: return 4;
+                case HandType.HandBomb8: return 5;
+                case HandType.HandHeavenRocket: return 6;
+                default: return 0;
+            }
+        }
+
+        public static CardEvaluation ClassifyTwoDeck(IReadOnlyList<uint> cards)
+        {
+            int n = cards == null ? 0 : cards.Count;
+            if (n == 0) return new CardEvaluation(HandType.HandInvalid);
+            int[] counts = new int[15];
+            var seen = new HashSet<uint>();
+            for (int i = 0; i < n; i++)
+            {
+                uint c = cards[i];
+                if (c >= TwoDeckSize || !seen.Add(c)) return new CardEvaluation(HandType.HandInvalid);
+                counts[Rank(c)]++;
+            }
+
+            if (n == 4 && counts[13] == 2 && counts[14] == 2)
+                return new CardEvaluation(HandType.HandHeavenRocket, 14, 1, 4);
+
+            int distinct = 0, onlyRank = -1;
+            for (int r = 0; r < 15; r++)
+            {
+                if (counts[r] > 0) { distinct++; onlyRank = r; }
+            }
+            if (distinct == 1)
+            {
+                switch (n)
+                {
+                    case 1: return new CardEvaluation(HandType.HandSingle, onlyRank, 1, 1);
+                    case 2: return new CardEvaluation(HandType.HandPair, onlyRank, 1, 2);
+                    case 3: if (onlyRank < 13) return new CardEvaluation(HandType.HandTriple, onlyRank, 1, 3); break;
+                    case 4: if (onlyRank < 13) return new CardEvaluation(HandType.HandBomb, onlyRank, 1, 4); break;
+                    case 5: if (onlyRank < 13) return new CardEvaluation(HandType.HandBomb5, onlyRank, 1, 5); break;
+                    case 6: if (onlyRank < 13) return new CardEvaluation(HandType.HandBomb6, onlyRank, 1, 6); break;
+                    case 7: if (onlyRank < 13) return new CardEvaluation(HandType.HandBomb7, onlyRank, 1, 7); break;
+                    case 8: if (onlyRank < 13) return new CardEvaluation(HandType.HandBomb8, onlyRank, 1, 8); break;
+                }
+                return new CardEvaluation(HandType.HandInvalid);
+            }
+
+            if (n == 4)
+            {
+                for (int r = 12; r >= 0; r--)
+                    if (counts[r] == 3) return new CardEvaluation(HandType.HandTripleSingle, r, 1, 4);
+            }
+            if (n == 5)
+            {
+                int tr = -1, pr = -1;
+                for (int r = 0; r < 15; r++)
+                {
+                    if (counts[r] == 3 && r < 13) tr = r;
+                    else if (counts[r] == 2) pr = r;
+                }
+                if (tr >= 0 && pr >= 0) return new CardEvaluation(HandType.HandTriplePair, tr, 1, 5);
+            }
+
+            if (n >= 5 && n <= 12 && counts[12] == 0 && counts[13] == 0 && counts[14] == 0)
+            {
+                var seq = new List<int>(n);
+                bool allOne = true;
+                for (int r = 0; r <= 11; r++)
+                {
+                    if (counts[r] == 1) seq.Add(r);
+                    else if (counts[r] > 1) { allOne = false; break; }
+                }
+                if (allOne && seq.Count == n && IsConsecutive(seq))
+                    return new CardEvaluation(HandType.HandStraight, seq[0], n, n);
+            }
+
+            if (n >= 6 && n % 2 == 0 && counts[12] == 0 && counts[13] == 0 && counts[14] == 0)
+            {
+                var seq = new List<int>(n / 2);
+                bool allTwo = true;
+                for (int r = 0; r <= 11; r++)
+                {
+                    if (counts[r] == 2) seq.Add(r);
+                    else if (counts[r] != 0) { allTwo = false; break; }
+                }
+                if (allTwo && seq.Count == n / 2 && IsConsecutive(seq))
+                    return new CardEvaluation(HandType.HandDoubleStraight, seq[0], seq.Count, n);
+            }
+
+            if (n >= 6 && n % 3 == 0 && counts[12] == 0 && counts[13] == 0 && counts[14] == 0)
+            {
+                var seq = new List<int>(n / 3);
+                bool allThree = true;
+                for (int r = 0; r <= 11; r++)
+                {
+                    if (counts[r] == 3) seq.Add(r);
+                    else if (counts[r] != 0) { allThree = false; break; }
+                }
+                if (allThree && seq.Count == n / 3 && IsConsecutive(seq))
+                    return new CardEvaluation(HandType.HandAirplane, seq[0], seq.Count, n);
+            }
+
+            if (n >= 8 && n % 4 == 0 && TryFindHighestTripleRun(counts, n / 4, out int airSingleStart))
+                return new CardEvaluation(HandType.HandAirplaneSingles, airSingleStart, n / 4, n);
+
+            if (n >= 10 && n % 5 == 0 && TryFindHighestTripleRunWithPairsTwoDeck(counts, n / 5, out int airPairStart))
+                return new CardEvaluation(HandType.HandAirplanePairs, airPairStart, n / 5, n);
+
+            if (n == 6)
+            {
+                for (int r = 12; r >= 0; r--)
+                    if (counts[r] == 4) return new CardEvaluation(HandType.HandFourTwoSingles, r, 1, 6);
+            }
+            if (n == 8)
+            {
+                for (int r = 12; r >= 0; r--)
+                {
+                    if (counts[r] < 4) continue;
+                    int remPairs = 0;
+                    bool ok = true;
+                    for (int kr = 0; kr < 15; kr++)
+                    {
+                        int rem = counts[kr] - (kr == r ? 4 : 0);
+                        if (rem == 0) continue;
+                        if (rem % 2 != 0) { ok = false; break; }
+                        remPairs += rem / 2;
+                    }
+                    if (ok && remPairs == 2) return new CardEvaluation(HandType.HandFourTwoPairs, r, 1, 8);
+                }
+            }
+
+            return new CardEvaluation(HandType.HandInvalid);
+        }
+
+        private static bool TryFindHighestTripleRunWithPairsTwoDeck(int[] counts, int k, out int startRank)
+        {
+            for (int start = 11 - k + 1; start >= 0; start--)
+            {
+                bool ok = true;
+                for (int r = start; r < start + k; r++)
+                    if (counts[r] < 3) { ok = false; break; }
+                if (!ok) continue;
+
+                int remPairs = 0;
+                bool valid = true;
+                for (int r = 0; r < 15; r++)
+                {
+                    int rem = counts[r] - (r >= start && r < start + k ? 3 : 0);
+                    if (rem == 0) continue;
+                    if (rem % 2 != 0) { valid = false; break; }
+                    remPairs += rem / 2;
+                }
+                if (valid && remPairs == k) { startRank = start; return true; }
+            }
+            startRank = 0;
+            return false;
+        }
+
+        public static bool CanBeatTwoDeck(CardEvaluation prev, CardEvaluation next)
+        {
+            if (next.Type == HandType.HandInvalid || next.Type == HandType.HandPass) return false;
+            if (prev.Type == HandType.HandInvalid || prev.Type == HandType.HandPass) return true;
+            int pTier = TwoDeckBombTier(prev.Type);
+            int nTier = TwoDeckBombTier(next.Type);
+            if (nTier > 0 || pTier > 0)
+            {
+                if (nTier != pTier) return nTier > pTier;
+                return next.MainRank > prev.MainRank;
+            }
+            return next.Type == prev.Type && next.Count == prev.Count && next.SeqLen == prev.SeqLen && next.MainRank > prev.MainRank;
+        }
+
+        public static List<List<uint>> FindHintsTwoDeck(IReadOnlyList<uint> hand, CardEvaluation prev)
+        {
+            var hints = new List<List<uint>>();
+            if (hand == null || hand.Count == 0) return hints;
+            var sorted = new List<uint>(hand);
+            sorted.Sort((a, b) =>
+            {
+                int ra = Rank(a), rb = Rank(b);
+                return ra != rb ? ra.CompareTo(rb) : a.CompareTo(b);
+            });
+            var byRank = new List<uint>[15];
+            for (int r = 0; r < 15; r++) byRank[r] = new List<uint>(8);
+            for (int i = 0; i < sorted.Count; i++) byRank[Rank(sorted[i])].Add(sorted[i]);
+
+            if (prev.Type == HandType.HandInvalid || prev.Type == HandType.HandPass)
+            {
+                if (ClassifyTwoDeck(sorted).Type != HandType.HandInvalid)
+                    hints.Add(new List<uint>(sorted));
+                for (int r = 0; r < 13; r++)
+                {
+                    if (byRank[r].Count == 3)
+                    {
+                        for (int pr = 0; pr < 15; pr++)
+                        {
+                            if (pr != r && byRank[pr].Count == 2)
+                            {
+                                hints.Add(new List<uint> { byRank[r][0], byRank[r][1], byRank[r][2], byRank[pr][0], byRank[pr][1] });
+                                break;
+                            }
+                        }
+                        hints.Add(new List<uint> { byRank[r][0], byRank[r][1], byRank[r][2] });
+                        break;
+                    }
+                }
+                for (int r = 0; r < 15; r++)
+                    if (byRank[r].Count == 2) { hints.Add(new List<uint> { byRank[r][0], byRank[r][1] }); break; }
+                hints.Add(new List<uint> { sorted[0] });
+                return hints;
+            }
+
+            if (prev.Type == HandType.HandHeavenRocket) return hints;
+
+            int pBomb = TwoDeckBombTier(prev.Type);
+            if (pBomb == 0)
+            {
+                switch (prev.Type)
+                {
+                    case HandType.HandSingle:
+                        for (int r = prev.MainRank + 1; r < 15; r++)
+                            if (byRank[r].Count >= 1) hints.Add(new List<uint> { byRank[r][0] });
+                        break;
+                    case HandType.HandPair:
+                        for (int r = prev.MainRank + 1; r < 15; r++)
+                            if (byRank[r].Count >= 2) hints.Add(new List<uint> { byRank[r][0], byRank[r][1] });
+                        break;
+                    case HandType.HandTriple:
+                        for (int r = prev.MainRank + 1; r < 13; r++)
+                            if (byRank[r].Count >= 3) hints.Add(new List<uint> { byRank[r][0], byRank[r][1], byRank[r][2] });
+                        break;
+                    case HandType.HandTripleSingle:
+                        for (int r = prev.MainRank + 1; r < 13; r++)
+                        {
+                            if (byRank[r].Count < 3) continue;
+                            for (int kr = 0; kr < 15; kr++)
+                                if (kr != r && byRank[kr].Count >= 1) { hints.Add(new List<uint> { byRank[r][0], byRank[r][1], byRank[r][2], byRank[kr][0] }); break; }
+                        }
+                        break;
+                    case HandType.HandTriplePair:
+                        for (int r = prev.MainRank + 1; r < 13; r++)
+                        {
+                            if (byRank[r].Count < 3) continue;
+                            for (int kr = 0; kr < 15; kr++)
+                                if (kr != r && byRank[kr].Count >= 2) { hints.Add(new List<uint> { byRank[r][0], byRank[r][1], byRank[r][2], byRank[kr][0], byRank[kr][1] }); break; }
+                        }
+                        break;
+                    case HandType.HandStraight:
+                        for (int start = prev.MainRank + 1; start + prev.SeqLen - 1 <= 11; start++)
+                        {
+                            var cand = new List<uint>(prev.SeqLen);
+                            bool ok = true;
+                            for (int r = start; r < start + prev.SeqLen; r++)
+                            {
+                                if (byRank[r].Count < 1) { ok = false; break; }
+                                cand.Add(byRank[r][0]);
+                            }
+                            if (ok) hints.Add(cand);
+                        }
+                        break;
+                    case HandType.HandDoubleStraight:
+                        for (int start = prev.MainRank + 1; start + prev.SeqLen - 1 <= 11; start++)
+                        {
+                            var cand = new List<uint>(prev.SeqLen * 2);
+                            bool ok = true;
+                            for (int r = start; r < start + prev.SeqLen; r++)
+                            {
+                                if (byRank[r].Count < 2) { ok = false; break; }
+                                cand.Add(byRank[r][0]);
+                                cand.Add(byRank[r][1]);
+                            }
+                            if (ok) hints.Add(cand);
+                        }
+                        break;
+                }
+            }
+
+            for (int bombLen = 4; bombLen <= 8; bombLen++)
+            {
+                int tier = bombLen - 3;
+                if (tier < pBomb) continue;
+                int minRank = tier == pBomb ? prev.MainRank + 1 : 0;
+                for (int r = minRank; r < 13; r++)
+                {
+                    if (byRank[r].Count >= bombLen)
+                    {
+                        var b = new List<uint>(bombLen);
+                        for (int k = 0; k < bombLen; k++) b.Add(byRank[r][k]);
+                        hints.Add(b);
+                    }
+                }
+            }
+
+            if (byRank[13].Count == 2 && byRank[14].Count == 2)
+                hints.Add(new List<uint> { byRank[13][0], byRank[13][1], byRank[14][0], byRank[14][1] });
+
+            return hints;
+        }
+
         /// <summary>
         /// Computes remaining outside cards per rank (index 0 = BigJoker, ..., 14 = 3) for the live card counter (记牌器).
         /// When exclude34 is true (2-player 46-card deck), ranks 3 & 4 show 0.
+        /// When twoDecks is true (4-player 108-card deck), starts from 8 per rank and 2 per Joker!
         /// </summary>
-        public static int[] ComputeRemainingCounter(IReadOnlyList<uint> myHand, IReadOnlyList<uint> playedHistory, bool exclude34 = false)
+        public static int[] ComputeRemainingCounter(IReadOnlyList<uint> myHand, IReadOnlyList<uint> playedHistory, bool exclude34 = false, bool twoDecks = false)
         {
             int[] remByRank = new int[15];
-            for (int r = exclude34 ? 2 : 0; r < 13; r++) remByRank[r] = 4;
-            remByRank[13] = 1;
-            remByRank[14] = 1;
+            int perRank = twoDecks ? 8 : 4;
+            int maxCardId = twoDecks ? TwoDeckSize : DeckSize;
+            for (int r = exclude34 ? 2 : 0; r < 13; r++) remByRank[r] = perRank;
+            remByRank[13] = twoDecks ? 2 : 1;
+            remByRank[14] = twoDecks ? 2 : 1;
 
             var seen = new HashSet<uint>();
             if (myHand != null)
             {
                 for (int i = 0; i < myHand.Count; i++)
-                    if (myHand[i] < DeckSize && seen.Add(myHand[i])) remByRank[Rank(myHand[i])]--;
+                    if (myHand[i] < maxCardId && seen.Add(myHand[i])) remByRank[Rank(myHand[i])]--;
             }
             if (playedHistory != null)
             {
                 for (int i = 0; i < playedHistory.Count; i++)
-                    if (playedHistory[i] < DeckSize && seen.Add(playedHistory[i])) remByRank[Rank(playedHistory[i])]--;
+                    if (playedHistory[i] < maxCardId && seen.Add(playedHistory[i])) remByRank[Rank(playedHistory[i])]--;
             }
 
             int[] displayOrder = new int[15];

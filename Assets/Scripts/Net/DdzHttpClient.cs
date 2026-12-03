@@ -146,6 +146,7 @@ namespace Doudizhu.Net
         [JsonProperty("price_cents")] public int PriceCents;
         [JsonProperty("platform_scope")] public string PlatformScope;
         [JsonProperty("zero_stat_cosmetic")] public bool ZeroStatCosmetic;
+        [JsonProperty("combat_bonus")] public int CombatBonus;
         [JsonProperty("shares_in_room")] public bool SharesInRoom;
         [JsonProperty("owned")] public bool Owned;
     }

@@ -60,6 +60,13 @@ namespace Doudizhu.Editor
             {
                 CreateOrOpenMainScene();
 
+                // Verify UGUI EventSystem + StandaloneInputModule + Universal Input Navigator are mounted in scene
+                var evSys = UnityEngine.Object.FindFirstObjectByType<EventSystem>();
+                var inMod = UnityEngine.Object.FindFirstObjectByType<StandaloneInputModule>();
+                var nav = UnityEngine.Object.FindFirstObjectByType<DdzUniversalInputNavigator>();
+                if (evSys == null || inMod == null || nav == null)
+                    throw new InvalidDataException("Main scene missing EventSystem, StandaloneInputModule, or DdzUniversalInputNavigator.");
+
                 string atlasPath = DdzArtLoader.ResolveLocalDiskPath("assets/game/atlas.json");
                 string indexPath = DdzArtLoader.ResolveLocalDiskPath("assets/game/runtime-index.json");
                 if (!File.Exists(atlasPath) || !File.Exists(indexPath))
@@ -69,8 +76,8 @@ namespace Doudizhu.Editor
 
                 var atlas = JsonConvert.DeserializeObject<AtlasManifest>(File.ReadAllText(atlasPath));
                 var index = JsonConvert.DeserializeObject<RuntimeIndexManifest>(File.ReadAllText(indexPath));
-                if (atlas?.textures == null || atlas.textures.Count < 4)
-                    throw new InvalidDataException("Expected 4 production atlas textures (atlas-00..03).");
+                if (atlas?.textures == null || atlas.textures.Count < 6)
+                    throw new InvalidDataException("Expected 6 production atlas textures (atlas-00..05).");
 
                 foreach (var t in atlas.textures)
                 {
@@ -111,6 +118,9 @@ namespace Doudizhu.Editor
                     "icon-sort-rank", "icon-sort-combo",
                     "icon-reconnect", "icon-relief-beans",
                     "card-back-cny", "icon-cny-treasure-bowl", "badge-cny-pot", "badge-cny-win", "badge-cny-pot-claim",
+                    "icon-mode-laizi", "icon-mode-tiandi-laizi", "icon-mode-grab", "icon-mode-two-player", "icon-mode-swap-three",
+                    "icon-journey-pass", "icon-ad-free-card", "icon-tournament-ticket",
+                    "icon-mode-team-2v2", "icon-mode-four-player",
                     "deal-trail", "play-glow", "bomb-burst", "rocket-trail",
                     "spring-petals", "counter-spring-leaves", "win-gold", "lose-cloud",
                     "rank-up", "reward-sparkle", "turn-ring", "loading-ring"
@@ -157,11 +167,18 @@ namespace Doudizhu.Editor
                     foreach (string act in actions)
                         RequireDiskFile($"assets/animations/characters/{a}_{act}.json");
 
-                // C# Rules & Muduo Wire Framing self-check
+                // C# Rules (Classic + Laizi + 2-Deck 5..8 Bombs & Heaven Rocket) & Muduo Wire Framing self-check
                 var rocketEval = DdzCardRules.Classify(new uint[] { 52, 53 });
                 var bombEval = DdzCardRules.Classify(new uint[] { 0, 1, 2, 3 });
                 if (rocketEval.Type != HandType.HandRocket || bombEval.Type != HandType.HandBomb || !DdzCardRules.CanBeat(bombEval, rocketEval))
-                    throw new InvalidDataException("DdzCardRules self-check failed.");
+                    throw new InvalidDataException("DdzCardRules classic self-check failed.");
+                var bomb8Eval = DdzCardRules.ClassifyTwoDeck(new uint[] { 0, 1, 2, 3, 54, 55, 56, 57 });
+                var heavenRocketEval = DdzCardRules.ClassifyTwoDeck(new uint[] { 52, 53, 106, 107 });
+                if (bomb8Eval.Type != HandType.HandBomb8 || heavenRocketEval.Type != HandType.HandHeavenRocket || !DdzCardRules.CanBeatTwoDeck(bomb8Eval, heavenRocketEval))
+                    throw new InvalidDataException("DdzCardRules two-deck self-check failed.");
+                var softBombEval = DdzCardRules.ClassifyWithLaizi(new uint[] { 0, 1, 2, 4 }, new int[] { 1 });
+                if (softBombEval.Type != HandType.HandSoftBomb)
+                    throw new InvalidDataException("DdzCardRules laizi self-check failed.");
 
                 var sampleReq = new EnterTableReq { TableId = 10001, PlayerId = 1001, Nickname = "道友测试", Ticket = "demo", IsSpectator = false };
                 byte[] wire = MuduoWireFraming.Encode(sampleReq);
@@ -183,7 +200,7 @@ namespace Doudizhu.Editor
                 string reportPath = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "DdzOnlineValidation.txt");
                 Directory.CreateDirectory(Path.GetDirectoryName(reportPath));
                 File.WriteAllText(reportPath,
-                    $"OK\nScene={MainScenePath}\nAtlasFrames={atlas.frames.Count}\nCardsVerified=54\nIconsAndControlsVerified={requiredAtlasIds.Length}\nStandalonesVerified={checkedStandalones}\nFxTimelines=12\nActorClips=15\nPlatformAdapterCheck=PASS ({plat.RuntimeFamily}/{plat.Channel})\nRulesAndFramingCheck=PASS\n");
+                    $"OK\nScene={MainScenePath}\nEventSystemCheck=PASS\nAtlasTextures={atlas.textures.Count}\nAtlasFrames={atlas.frames.Count}\nCardsVerified=54\nIconsAndControlsVerified={requiredAtlasIds.Length}\nStandalonesVerified={checkedStandalones}\nFxTimelines=12\nActorClips=15\nPlatformAdapterCheck=PASS ({plat.RuntimeFamily}/{plat.Channel})\nRulesAndFramingCheck=PASS\n");
                 Debug.Log($"[Doudizhu] Online client validation PASSED (atlasFrames={atlas.frames.Count}, cards=54, controlsAndIcons={requiredAtlasIds.Length}, standalones={checkedStandalones}).");
                 if (Application.isBatchMode)
                 {

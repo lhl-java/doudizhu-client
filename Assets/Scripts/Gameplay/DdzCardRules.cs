@@ -1088,6 +1088,136 @@ namespace Doudizhu.Gameplay
             return displayOrder;
         }
 
+        /// <summary>
+        /// Tencent Huanle Doudizhu smart drag-select helper ("智能拖选成顺 / 成连对"):
+        /// When the player swipes across 5+ cards and the raw selection isn't already a valid play,
+        /// extracts the best legal Straight (>=5 consecutive ranks 3..A) or Double-Straight (>=3 consecutive pairs 3..A)
+        /// contained inside the swiped cards (prioritizing subsets that beat prev!).
+        /// </summary>
+        public static bool TryExtractSmartRun(IReadOnlyList<uint> swipedCards, CardEvaluation prev, bool isTwoDeck, IReadOnlyList<int> laiziRanks, out List<uint> bestRun, out string runLabel)
+        {
+            bestRun = null;
+            runLabel = string.Empty;
+            if (swipedCards == null || swipedCards.Count < 5) return false;
+
+            // If the raw swiped cards ALREADY form a valid (and beating, if following) play, keep them as-is!
+            var rawEval = isTwoDeck
+                ? ClassifyTwoDeck(swipedCards)
+                : ClassifyForBeatWithLaizi(swipedCards, prev, laiziRanks);
+            bool rawValid = rawEval.Type != HandType.HandInvalid &&
+                (prev.Type == HandType.HandInvalid || prev.Type == HandType.HandPass ||
+                 (isTwoDeck ? CanBeatTwoDeck(prev, rawEval) : CanBeatWithLaizi(prev, rawEval)));
+            if (rawValid) return false;
+
+            var byRank = new List<uint>[15];
+            for (int r = 0; r < 15; r++) byRank[r] = new List<uint>(4);
+            for (int i = 0; i < swipedCards.Count; i++)
+            {
+                int r = Rank(swipedCards[i]);
+                if (r >= 0 && r <= 11) byRank[r].Add(swipedCards[i]); // 3..A only for runs
+            }
+
+            // 1. If following a DoubleStraight, try matching DoubleStraight first; else check DoubleStraight >= 3 pairs
+            List<uint> bestDouble = null;
+            int curStart = -1;
+            for (int r = 0; r <= 12; r++)
+            {
+                if (r <= 11 && byRank[r].Count >= 2)
+                {
+                    if (curStart < 0) curStart = r;
+                }
+                else
+                {
+                    if (curStart >= 0)
+                    {
+                        int len = r - curStart;
+                        if (len >= 3)
+                        {
+                            if (prev.Type == HandType.HandDoubleStraight && len >= prev.SeqLen)
+                            {
+                                for (int s = curStart; s + prev.SeqLen <= r; s++)
+                                {
+                                    if (s > prev.MainRank)
+                                    {
+                                        var cand = new List<uint>(prev.SeqLen * 2);
+                                        for (int k = s; k < s + prev.SeqLen; k++) { cand.Add(byRank[k][0]); cand.Add(byRank[k][1]); }
+                                        bestRun = cand;
+                                        runLabel = $"智能连对：{RankLabel(s)}-{RankLabel(s + prev.SeqLen - 1)}";
+                                        return true;
+                                    }
+                                }
+                            }
+                            if (bestDouble == null || len * 2 > bestDouble.Count)
+                            {
+                                bestDouble = new List<uint>(len * 2);
+                                for (int k = curStart; k < r; k++) { bestDouble.Add(byRank[k][0]); bestDouble.Add(byRank[k][1]); }
+                            }
+                        }
+                        curStart = -1;
+                    }
+                }
+            }
+
+            // 2. Check Straight >= 5 consecutive single ranks (3..A)
+            List<uint> bestStraight = null;
+            curStart = -1;
+            for (int r = 0; r <= 12; r++)
+            {
+                if (r <= 11 && byRank[r].Count >= 1)
+                {
+                    if (curStart < 0) curStart = r;
+                }
+                else
+                {
+                    if (curStart >= 0)
+                    {
+                        int len = r - curStart;
+                        if (len >= 5)
+                        {
+                            if (prev.Type == HandType.HandStraight && len >= prev.SeqLen)
+                            {
+                                for (int s = curStart; s + prev.SeqLen <= r; s++)
+                                {
+                                    if (s > prev.MainRank)
+                                    {
+                                        var cand = new List<uint>(prev.SeqLen);
+                                        for (int k = s; k < s + prev.SeqLen; k++) cand.Add(byRank[k][0]);
+                                        bestRun = cand;
+                                        runLabel = $"智能成顺：{RankLabel(s)}-{RankLabel(s + prev.SeqLen - 1)}";
+                                        return true;
+                                    }
+                                }
+                            }
+                            if (bestStraight == null || len > bestStraight.Count)
+                            {
+                                bestStraight = new List<uint>(len);
+                                for (int k = curStart; k < r; k++) bestStraight.Add(byRank[k][0]);
+                            }
+                        }
+                        curStart = -1;
+                    }
+                }
+            }
+
+            // Free lead (or non-run prev): pick the longest extracted run (prefer DoubleStraight if >= 6 cards & longer)
+            if (prev.Type == HandType.HandInvalid || prev.Type == HandType.HandPass)
+            {
+                if (bestDouble != null && (bestStraight == null || bestDouble.Count >= bestStraight.Count))
+                {
+                    bestRun = bestDouble;
+                    runLabel = $"智能连对：{RankLabel(Rank(bestDouble[0]))}-{RankLabel(Rank(bestDouble[bestDouble.Count - 1]))}";
+                    return true;
+                }
+                if (bestStraight != null)
+                {
+                    bestRun = bestStraight;
+                    runLabel = $"智能成顺：{RankLabel(Rank(bestStraight[0]))}-{RankLabel(Rank(bestStraight[bestStraight.Count - 1]))}";
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private static bool IsConsecutive(List<int> ranks)
         {
             for (int i = 1; i < ranks.Count; i++)

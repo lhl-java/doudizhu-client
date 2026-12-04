@@ -17,7 +17,9 @@ namespace Doudizhu.Audio
         Spring,
         Win,
         Lose,
-        TurnAlert
+        TurnAlert,
+        AlertLowCards,
+        Emote
     }
 
     /// <summary>
@@ -52,6 +54,8 @@ namespace Doudizhu.Audio
             _clips[DdzSfx.Win] = SynthArpeggio("sfx_win", new[] { 523.25f, 659.25f, 783.99f, 1046.5f }, 0.11f, 0.35f);
             _clips[DdzSfx.Lose] = SynthArpeggio("sfx_lose", new[] { 440f, 392f, 329.63f, 261.63f }, 0.13f, 0.28f);
             _clips[DdzSfx.TurnAlert] = SynthTone("sfx_turn", 0.10f, 783.99f, 783.99f, 0.20f, noiseMix: 0f);
+            _clips[DdzSfx.AlertLowCards] = SynthArpeggio("sfx_lowcards", new[] { 987.77f, 1318.51f, 987.77f, 1318.51f }, 0.065f, 0.36f);
+            _clips[DdzSfx.Emote] = SynthArpeggio("sfx_emote", new[] { 659.25f, 880f, 1174.66f }, 0.055f, 0.28f);
         }
 
         public void Play(DdzSfx sfx)

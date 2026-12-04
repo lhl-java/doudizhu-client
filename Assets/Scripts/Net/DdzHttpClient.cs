@@ -27,6 +27,7 @@ namespace Doudizhu.Net
         [JsonProperty("base_score")] public long BaseScore;
         [JsonProperty("min_beans")] public long MinBeans;
         [JsonProperty("mode")] public string Mode;
+        [JsonProperty("max_multiplier")] public int MaxMultiplier;
     }
 
     public class TiersResponse { [JsonProperty("tiers")] public List<TierItem> Tiers = new List<TierItem>(); }
@@ -222,6 +223,7 @@ namespace Doudizhu.Net
         [JsonProperty("puzzle_id")] public string PuzzleId;
         [JsonProperty("title")] public string Title;
         [JsonProperty("description")] public string Description;
+        [JsonProperty("tier_name")] public string TierName;
         [JsonProperty("difficulty")] public int Difficulty;
         [JsonProperty("reward_beans")] public long RewardBeans;
         [JsonProperty("cleared")] public bool Cleared;
@@ -341,6 +343,75 @@ namespace Doudizhu.Net
         [JsonProperty("profile")] public PlayerProfileDto Profile;
     }
 
+    public class JJCupDefDto
+    {
+        [JsonProperty("id")] public string Id;
+        [JsonProperty("name")] public string Name;
+        [JsonProperty("subtitle")] public string Subtitle;
+        [JsonProperty("entry_fee")] public long EntryFee;
+        [JsonProperty("total_players")] public int TotalPlayers;
+        [JsonProperty("init_score")] public int InitScore;
+        [JsonProperty("init_base_score")] public long InitBaseScore;
+        [JsonProperty("init_cut_line")] public int InitCutLine;
+        [JsonProperty("cut_line_step")] public int CutLineStep;
+        [JsonProperty("finals_hands")] public int FinalsHands;
+        [JsonProperty("champion_beans")] public long ChampionBeans;
+        [JsonProperty("champion_tickets")] public long ChampionTickets;
+        [JsonProperty("champion_master_pts")] public int ChampionMasterPts;
+    }
+
+    public class JJCupContestantDto
+    {
+        [JsonProperty("player_id")] public ulong PlayerId;
+        [JsonProperty("nickname")] public string Nickname;
+        [JsonProperty("is_human")] public bool IsHuman;
+        [JsonProperty("score")] public int Score;
+        [JsonProperty("alive")] public bool Alive;
+        [JsonProperty("rank")] public int Rank;
+    }
+
+    public class JJCupRunDto
+    {
+        [JsonProperty("cup_id")] public string CupId;
+        [JsonProperty("cup_name")] public string CupName;
+        [JsonProperty("stage")] public string Stage;
+        [JsonProperty("stage_label")] public string StageLabel;
+        [JsonProperty("prelim_round")] public int PrelimRound;
+        [JsonProperty("finals_hand")] public int FinalsHand;
+        [JsonProperty("finals_total")] public int FinalsTotal;
+        [JsonProperty("current_base")] public long CurrentBase;
+        [JsonProperty("cut_line")] public int CutLine;
+        [JsonProperty("player_score")] public int PlayerScore;
+        [JsonProperty("player_rank")] public int PlayerRank;
+        [JsonProperty("player_alive")] public bool PlayerAlive;
+        [JsonProperty("can_continue")] public bool CanContinue;
+        [JsonProperty("finished")] public bool Finished;
+        [JsonProperty("reward_beans")] public long RewardBeans;
+        [JsonProperty("reward_tickets")] public long RewardTickets;
+        [JsonProperty("reward_master_pts")] public int RewardMasterPts;
+        [JsonProperty("standings")] public List<JJCupContestantDto> Standings = new List<JJCupContestantDto>();
+    }
+
+    public class JJCupChampionDto
+    {
+        [JsonProperty("cup_id")] public string CupId;
+        [JsonProperty("cup_name")] public string CupName;
+        [JsonProperty("winner_nickname")] public string WinnerNickname;
+        [JsonProperty("final_score")] public int FinalScore;
+        [JsonProperty("reward_beans")] public long RewardBeans;
+        [JsonProperty("reward_tickets")] public long RewardTickets;
+    }
+
+    public class JJCupStateResponse
+    {
+        [JsonProperty("ok")] public bool Ok;
+        [JsonProperty("cups")] public List<JJCupDefDto> Cups = new List<JJCupDefDto>();
+        [JsonProperty("champions")] public List<JJCupChampionDto> Champions = new List<JJCupChampionDto>();
+        [JsonProperty("active_run")] public JJCupRunDto ActiveRun;
+        [JsonProperty("tcp_addr")] public string TcpAddr;
+        [JsonProperty("ws_url")] public string WsUrl;
+    }
+
     /// <summary>
     /// Cross-5-platform HTTP client via UnityWebRequest (PC/Android/iOS/WebGL/WeChat Mini-Game).
     /// </summary>
@@ -388,6 +459,15 @@ namespace Doudizhu.Net
 
         public IEnumerator CashoutTournament(ulong playerId, Action<TournamentCashoutResponse, string> onDone) =>
             PostJson("/api/ddz/tournament/cashout", JsonConvert.SerializeObject(new { player_id = playerId }), onDone);
+
+        public IEnumerator GetJJCupState(ulong playerId, Action<JJCupStateResponse, string> onDone) =>
+            GetJson<JJCupStateResponse>($"/api/ddz/jj-cup/state?player_id={playerId}", onDone);
+
+        public IEnumerator JoinJJCup(ulong playerId, string nickname, string cupId, Action<MatchTicketResponse, string> onDone) =>
+            PostTicket("/api/ddz/jj-cup/join", JsonConvert.SerializeObject(new { player_id = playerId, nickname = nickname ?? string.Empty, cup_id = cupId }), onDone);
+
+        public IEnumerator NextJJCupHand(ulong playerId, Action<MatchTicketResponse, string> onDone) =>
+            PostTicket("/api/ddz/jj-cup/next", JsonConvert.SerializeObject(new { player_id = playerId }), onDone);
 
         public IEnumerator RedeemShopWithTickets(ulong playerId, string itemId, Action<ShopBuyResponse, string> onDone) =>
             PostJson("/api/ddz/shop/redeem-ticket", JsonConvert.SerializeObject(new { player_id = playerId, item_id = itemId }), onDone);

@@ -13,6 +13,9 @@ namespace Doudizhu.UI
     {
         private static bool _swipeActive;
         private static bool _swipeTargetSelected;
+        private static int _swipeTouchedCount;
+
+        public static event Action<int> SwipeGestureFinished;
 
         public uint CardId { get; private set; }
         public bool Selected { get; private set; }
@@ -24,7 +27,11 @@ namespace Doudizhu.UI
         private float _baseY;
         private Action<DdzCardView> _onSelectionChanged;
 
-        public static void ResetSwipeState() => _swipeActive = false;
+        public static void ResetSwipeState()
+        {
+            _swipeActive = false;
+            _swipeTouchedCount = 0;
+        }
 
         public void Setup(uint cardId, Sprite faceSprite, Sprite selectionGlowSprite, Vector2 size, Vector2 baseAnchoredPos, Action<DdzCardView> onSelectionChanged)
         {
@@ -135,6 +142,7 @@ namespace Doudizhu.UI
         {
             _swipeActive = true;
             _swipeTargetSelected = !Selected;
+            _swipeTouchedCount = 1;
             SetSelected(_swipeTargetSelected, notify: true);
         }
 
@@ -142,13 +150,21 @@ namespace Doudizhu.UI
         {
             if (_swipeActive && Input.GetMouseButton(0))
             {
+                if (Selected != _swipeTargetSelected) _swipeTouchedCount++;
                 SetSelected(_swipeTargetSelected, notify: true);
             }
         }
 
         public void OnPointerUp(PointerEventData eventData)
         {
+            bool wasSelectingSwipe = _swipeActive && _swipeTargetSelected && _swipeTouchedCount >= 5;
+            int touched = _swipeTouchedCount;
             _swipeActive = false;
+            _swipeTouchedCount = 0;
+            if (wasSelectingSwipe)
+            {
+                SwipeGestureFinished?.Invoke(touched);
+            }
         }
     }
 }

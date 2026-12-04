@@ -121,6 +121,7 @@ namespace Doudizhu.Editor
                     "icon-mode-laizi", "icon-mode-tiandi-laizi", "icon-mode-grab", "icon-mode-two-player", "icon-mode-swap-three",
                     "icon-journey-pass", "icon-ad-free-card", "icon-tournament-ticket",
                     "icon-mode-team-2v2", "icon-mode-four-player",
+                    "icon-jj-swiss-cup", "icon-redouble-counter", "icon-emote-ingot", "icon-puzzle-tower",
                     "deal-trail", "play-glow", "bomb-burst", "rocket-trail",
                     "spring-petals", "counter-spring-leaves", "win-gold", "lose-cloud",
                     "rank-up", "reward-sparkle", "turn-ring", "loading-ring"
@@ -179,6 +180,10 @@ namespace Doudizhu.Editor
                 var softBombEval = DdzCardRules.ClassifyWithLaizi(new uint[] { 0, 1, 2, 4 }, new int[] { 1 });
                 if (softBombEval.Type != HandType.HandSoftBomb)
                     throw new InvalidDataException("DdzCardRules laizi self-check failed.");
+                // Verify smart drag-select straight extraction (e.g. swiped 5-6-7-8-8-9 -> extracts 5-card Straight 5..9)
+                if (!DdzCardRules.TryExtractSmartRun(new uint[] { 8, 12, 16, 20, 21, 24 }, new CardEvaluation(HandType.HandInvalid), false, null, out List<uint> smartRun, out _) ||
+                    smartRun == null || smartRun.Count != 5 || DdzCardRules.Classify(smartRun).Type != HandType.HandStraight)
+                    throw new InvalidDataException("DdzCardRules TryExtractSmartRun self-check failed.");
 
                 var sampleReq = new EnterTableReq { TableId = 10001, PlayerId = 1001, Nickname = "道友测试", Ticket = "demo", IsSpectator = false };
                 byte[] wire = MuduoWireFraming.Encode(sampleReq);

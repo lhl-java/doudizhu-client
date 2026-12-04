@@ -34,6 +34,7 @@ namespace Doudizhu.Net
         public event Action<BidNotify> BidUpdated;
         public event Action<DoubleNotify> DoubleUpdated;
         public event Action<OpenHandNotify> OpenHandUpdated;
+        public event Action<UndoPuzzleMoveResp> UndoPuzzleResponded;
         public event Action<PlayCardsResp> PlayResponded;
         public event Action<PlayCardsNotify> CardsPlayed;
         public event Action<RoundSettleNotify> RoundSettled;
@@ -91,6 +92,34 @@ namespace Doudizhu.Net
                 if (!string.IsNullOrEmpty(err) || ticket == null)
                 {
                     SessionError?.Invoke(err ?? "晋级下一轮失败");
+                    return;
+                }
+                ConnectWithTicket(ticket, playerId, nickname, characterId, costumeId, 0);
+            }));
+        }
+
+        public void JoinJJCupAndConnect(ulong playerId, string nickname, string cupId, string characterId = "daotong", string costumeId = "daotong_base")
+        {
+            var http = new DdzHttpClient(httpBaseUrl);
+            StartCoroutine(http.JoinJJCup(playerId, nickname, cupId, (ticket, err) =>
+            {
+                if (!string.IsNullOrEmpty(err) || ticket == null)
+                {
+                    SessionError?.Invoke(err ?? "报名 JJ 打立出局赛失败");
+                    return;
+                }
+                ConnectWithTicket(ticket, playerId, nickname, characterId, costumeId, 0);
+            }));
+        }
+
+        public void NextJJCupHandAndConnect(ulong playerId, string nickname, string characterId = "daotong", string costumeId = "daotong_base")
+        {
+            var http = new DdzHttpClient(httpBaseUrl);
+            StartCoroutine(http.NextJJCupHand(playerId, (ticket, err) =>
+            {
+                if (!string.IsNullOrEmpty(err) || ticket == null)
+                {
+                    SessionError?.Invoke(err ?? "进入 JJ 赛下一副失败");
                     return;
                 }
                 ConnectWithTicket(ticket, playerId, nickname, characterId, costumeId, 0);
@@ -216,6 +245,7 @@ namespace Doudizhu.Net
         }
         public void SendDouble(DoubleChoice choice) => _transport?.Send(new DoubleReq { Choice = choice });
         public void SendOpenHand() => _transport?.Send(new OpenHandReq());
+        public void SendUndoPuzzleMove() => _transport?.Send(new UndoPuzzleMoveReq());
         public void SendPass() => _transport?.Send(new PlayCardsReq { Pass = true });
         public void SendReady(bool ready) => _transport?.Send(new ReadyReq { Ready = ready });
         public void SendLeaveTable() => _transport?.Send(new LeaveTableReq());
@@ -231,13 +261,15 @@ namespace Doudizhu.Net
             });
         }
 
-        public void SendChat(int presetId, string expression, string text)
+        public void SendChat(int presetId, string expression, string text, int targetSeat = -1, string emoteId = "")
         {
             _transport?.Send(new ChatReq
             {
                 PresetId = presetId,
                 Expression = expression ?? "smile",
-                Text = text ?? string.Empty
+                Text = text ?? string.Empty,
+                TargetSeat = targetSeat,
+                EmoteId = emoteId ?? string.Empty
             });
         }
 
@@ -315,6 +347,9 @@ namespace Doudizhu.Net
                     break;
                 case "doudizhu.OpenHandNotify":
                     OpenHandUpdated?.Invoke(OpenHandNotify.Parser.ParseFrom(frame.Payload));
+                    break;
+                case "doudizhu.UndoPuzzleMoveResp":
+                    UndoPuzzleResponded?.Invoke(UndoPuzzleMoveResp.Parser.ParseFrom(frame.Payload));
                     break;
                 case "doudizhu.PlayCardsResp":
                     PlayResponded?.Invoke(PlayCardsResp.Parser.ParseFrom(frame.Payload));

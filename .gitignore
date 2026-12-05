@@ -8,6 +8,7 @@
 [Uu]ser[Ss]ettings/
 [Mm]emoryCaptures/
 [Rr]ecordings/
+Data/
 
 # Exported art mirror (populated from ../art via ../scripts/sync-art.ps1)
 Assets/StreamingAssets/DdzArt/*

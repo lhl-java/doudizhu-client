@@ -265,8 +265,11 @@ namespace Doudizhu.Gameplay
             _session.preferWebSocketOnNative = _platform.PreferWebSocket;
 
             _font = ResolveCjkFont();
-            _playerId = LoadOrCreatePlayerId();
-            _nickname = PlayerPrefs.GetString("ddz_nick", $"道友{_playerId % 10000}");
+            TryParseLaunchIdentity(out ulong overridePid, out string overrideNick);
+            _playerId = overridePid > 0 ? overridePid : LoadOrCreatePlayerId();
+            _nickname = !string.IsNullOrWhiteSpace(overrideNick)
+                ? overrideNick
+                : (overridePid > 0 ? $"道友{_playerId % 10000}" : PlayerPrefs.GetString("ddz_nick", $"道友{_playerId % 10000}"));
             _characterId = PlayerPrefs.GetString("ddz_char", "daotong");
             _costumeId = PlayerPrefs.GetString("ddz_costume", "daotong_base");
 
@@ -330,6 +333,41 @@ namespace Doudizhu.Gameplay
                     _session.SendOpenHand();
                 }
             };
+        }
+
+        private static void TryParseLaunchIdentity(out ulong pid, out string nick)
+        {
+            pid = 0;
+            nick = null;
+            try
+            {
+                string url = Application.absoluteURL;
+                int qIdx = string.IsNullOrEmpty(url) ? -1 : url.IndexOf('?');
+                if (qIdx >= 0 && qIdx + 1 < url.Length)
+                {
+                    foreach (string part in url.Substring(qIdx + 1).Split('&'))
+                    {
+                        int eq = part.IndexOf('=');
+                        if (eq <= 0) continue;
+                        string k = part.Substring(0, eq).Trim().ToLowerInvariant();
+                        string v = Uri.UnescapeDataString(part.Substring(eq + 1).Replace('+', ' ')).Trim();
+                        if (k == "pid" && ulong.TryParse(v, out ulong parsed) && parsed > 0) pid = parsed;
+                        else if (k == "nick" && !string.IsNullOrWhiteSpace(v)) nick = v;
+                    }
+                }
+            }
+            catch { }
+
+            try
+            {
+                string[] args = Environment.GetCommandLineArgs();
+                for (int i = 0; i < args.Length - 1; i++)
+                {
+                    if (args[i] == "-ddz-pid" && ulong.TryParse(args[i + 1], out ulong parsed) && parsed > 0) pid = parsed;
+                    else if (args[i] == "-ddz-nick" && !string.IsNullOrWhiteSpace(args[i + 1])) nick = args[i + 1].Trim();
+                }
+            }
+            catch { }
         }
 
         private static ulong LoadOrCreatePlayerId()
@@ -2231,7 +2269,7 @@ namespace Doudizhu.Gameplay
                 }
             }
 
-            var txt = CreateText(row.transform, "RowText", label, 20, TextAnchor.MiddleLeft, Color.white);
+            var txt = CreateText(row.transform, "RowText", label, 20, TextAnchor.MiddleLeft, new Color(0.22f, 0.13f, 0.07f, 1f));
             Place(txt.rectTransform, new Vector2(hasIcon ? 0.43f : 0.39f, 0.5f), new Vector2(hasIcon ? 635f : 690f, 52f), Vector2.zero);
 
             var btn = CreateButton(row.transform, "RowBtn", btnText, 19, () =>
@@ -2439,15 +2477,15 @@ namespace Doudizhu.Gameplay
                 var lbl = tb.GetComponentInChildren<Text>();
                 if (lbl != null)
                 {
-                    lbl.rectTransform.anchorMin = new Vector2(0.03f, 0.04f);
-                    lbl.rectTransform.anchorMax = new Vector2(0.97f, 0.52f);
+                    lbl.rectTransform.anchorMin = new Vector2(0.06f, 0.12f);
+                    lbl.rectTransform.anchorMax = new Vector2(0.94f, 0.58f);
                 }
                 var ticGo = new GameObject($"TierIcon_{td.Name}", typeof(RectTransform), typeof(Image));
                 ticGo.transform.SetParent(tb.transform, false);
                 var ticImg = ticGo.GetComponent<Image>();
                 ticImg.preserveAspect = true;
                 ticImg.raycastTarget = false;
-                Place(ticImg.rectTransform, new Vector2(0.5f, 0.74f), new Vector2(52f, 46f), Vector2.zero);
+                Place(ticImg.rectTransform, new Vector2(0.5f, 0.78f), new Vector2(42f, 38f), Vector2.zero);
                 _tierIcons[$"{td.Name}|{td.IconId}|{td.FallbackIcon}"] = ticImg;
             }
 
@@ -3175,6 +3213,8 @@ namespace Doudizhu.Gameplay
                 {
                     var img = plate.GetComponent<Image>();
                     if (img != null) { img.sprite = panelSp; img.color = new Color(1f, 1f, 1f, 0.92f); }
+                    foreach (var pt in plate.GetComponentsInChildren<Text>(includeInactive: true))
+                        pt.color = new Color(0.22f, 0.13f, 0.07f, 1f);
                 }
             }
             Sprite inputSp = _art.GetAtlasSprite("ui.controls.input-normal.png");
@@ -3184,6 +3224,8 @@ namespace Doudizhu.Gameplay
                 {
                     var img = inp.GetComponent<Image>();
                     if (img != null) { img.sprite = inputSp; img.color = Color.white; }
+                    if (inp.textComponent != null) inp.textComponent.color = new Color(0.20f, 0.12f, 0.07f, 1f);
+                    if (inp.placeholder is Text phTxt) phTxt.color = new Color(0.46f, 0.36f, 0.26f, 0.85f);
                 }
             }
             Sprite progSp = _art.GetAtlasSprite("ui.controls.progress.png");
@@ -3206,6 +3248,8 @@ namespace Doudizhu.Gameplay
         {
             Sprite sp = _art?.GetAtlasSprite(atlasId);
             if (sp == null) return;
+            Color inkDark = new Color(0.22f, 0.13f, 0.07f, 1f);
+            Color inkJade = new Color(0.10f, 0.36f, 0.25f, 1f);
             foreach (var img in GetComponentsInChildren<Image>(includeInactive: true))
             {
                 if (img.gameObject.name == objectName)
@@ -3213,6 +3257,17 @@ namespace Doudizhu.Gameplay
                     img.sprite = sp;
                     img.type = Image.Type.Simple;
                     img.color = tint;
+                    // Recolor direct text children on light parchment panels for crisp readability
+                    for (int i = 0; i < img.transform.childCount; i++)
+                    {
+                        var child = img.transform.GetChild(i);
+                        var t = child.GetComponent<Text>();
+                        if (t != null)
+                        {
+                            bool isAccent = child.name.Contains("Status") || child.name.Contains("Footer") || child.name.Contains("Counter");
+                            t.color = isAccent ? inkJade : inkDark;
+                        }
+                    }
                 }
             }
         }
@@ -3246,6 +3301,23 @@ namespace Doudizhu.Gameplay
             img.type = Image.Type.Simple;
             img.preserveAspect = false;
             img.color = Color.white;
+
+            var lbl = btn.GetComponentInChildren<Text>(includeInactive: true);
+            if (lbl != null)
+            {
+                lbl.color = isPrimary ? new Color(1f, 0.97f, 0.86f, 1f) : new Color(0.24f, 0.14f, 0.08f, 1f);
+                var sh = lbl.GetComponent<Shadow>();
+                if (isPrimary)
+                {
+                    if (sh == null) sh = lbl.gameObject.AddComponent<Shadow>();
+                    sh.effectColor = new Color(0.05f, 0.16f, 0.12f, 0.85f);
+                    sh.effectDistance = new Vector2(1f, -1f);
+                }
+                else if (sh != null)
+                {
+                    Destroy(sh);
+                }
+            }
 
             btn.transition = Selectable.Transition.SpriteSwap;
             btn.spriteState = new SpriteState

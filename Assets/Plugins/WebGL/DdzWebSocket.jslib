@@ -18,12 +18,26 @@ mergeInto(LibraryManager.library, {
         }
       }
       return null;
+    },
+    invoke: function (fnPtr, sig, args) {
+      if (!fnPtr) return;
+      if (typeof wasmTable !== "undefined" && wasmTable && typeof wasmTable.get === "function") {
+        var fn = wasmTable.get(fnPtr);
+        if (typeof fn === "function") {
+          fn.apply(null, args);
+          return;
+        }
+      }
+      if (typeof dynCall === "function") {
+        dynCall(sig, fnPtr, args);
+      }
     }
   },
 
   // Unified binary WebSocket bridge for all Chinese Mini-Games
   // (WeChat wx / Douyin tt / Kuaishou ks / QQ qq / Bilibili bl / Alipay my / QuickGame qg)
   // and Global WebGL2 / WASM platforms (Discord / YouTube Playables / Poki / CrazyGames / Telegram / Browser).
+  DdzWs_Open__deps: ['$ddzWsState'],
   DdzWs_Open: function (urlPtr, onOpenPtr, onMessagePtr, onErrorPtr, onClosePtr) {
     var url = UTF8ToString(urlPtr);
     var id = ddzWsState.nextId++;
@@ -35,7 +49,7 @@ mergeInto(LibraryManager.library, {
       var buf = _malloc(bytes.length);
       HEAPU8.set(bytes, buf);
       try {
-        dynCall("viii", onMessagePtr, [id, buf, bytes.length]);
+        ddzWsState.invoke(onMessagePtr, "viii", [id, buf, bytes.length]);
       } finally {
         _free(buf);
       }
@@ -47,7 +61,7 @@ mergeInto(LibraryManager.library, {
       var buf = _malloc(len);
       stringToUTF8(text, buf, len);
       try {
-        dynCall("vii", onErrorPtr, [id, buf]);
+        ddzWsState.invoke(onErrorPtr, "vii", [id, buf]);
       } finally {
         _free(buf);
       }
@@ -60,7 +74,7 @@ mergeInto(LibraryManager.library, {
 
       task.onOpen(function () {
         if (ddzWsState.sockets[id]) ddzWsState.sockets[id].open = true;
-        dynCall("vi", onOpenPtr, [id]);
+        ddzWsState.invoke(onOpenPtr, "vi", [id]);
       });
 
       task.onMessage(function (res) {
@@ -75,7 +89,7 @@ mergeInto(LibraryManager.library, {
 
       task.onClose(function () {
         delete ddzWsState.sockets[id];
-        dynCall("vi", onClosePtr, [id]);
+        ddzWsState.invoke(onClosePtr, "vi", [id]);
       });
 
       return id;
@@ -86,7 +100,7 @@ mergeInto(LibraryManager.library, {
     ddzWsState.sockets[id] = { isMiniGame: false, ws: ws };
 
     ws.onopen = function () {
-      dynCall("vi", onOpenPtr, [id]);
+      ddzWsState.invoke(onOpenPtr, "vi", [id]);
     };
 
     ws.onmessage = function (ev) {
@@ -101,12 +115,13 @@ mergeInto(LibraryManager.library, {
 
     ws.onclose = function () {
       delete ddzWsState.sockets[id];
-      dynCall("vi", onClosePtr, [id]);
+      ddzWsState.invoke(onClosePtr, "vi", [id]);
     };
 
     return id;
   },
 
+  DdzWs_Send__deps: ['$ddzWsState'],
   DdzWs_Send: function (id, dataPtr, length) {
     var entry = ddzWsState.sockets[id];
     if (!entry) return;
@@ -120,6 +135,7 @@ mergeInto(LibraryManager.library, {
     }
   },
 
+  DdzWs_Close__deps: ['$ddzWsState'],
   DdzWs_Close: function (id) {
     var entry = ddzWsState.sockets[id];
     if (!entry) return;

@@ -13,20 +13,60 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Doudizhu.Editor
 {
     public static class DdzOnlineSceneBuilder
     {
         public const string MainScenePath = "Assets/Scenes/DoudizhuOnlineMain.unity";
+        public const string UrpRendererPath = "Assets/Settings/DdzURPRenderer.asset";
+        public const string UrpAssetPath = "Assets/Settings/DdzURPAsset.asset";
+
+        public static UniversalRenderPipelineAsset EnsureUrpPipelineConfigured()
+        {
+            Directory.CreateDirectory(Path.Combine(Application.dataPath, "Settings"));
+            var rendererData = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(UrpRendererPath);
+            if (rendererData == null)
+            {
+                rendererData = ScriptableObject.CreateInstance<UniversalRendererData>();
+                AssetDatabase.CreateAsset(rendererData, UrpRendererPath);
+            }
+
+            var urpAsset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(UrpAssetPath);
+            if (urpAsset == null)
+            {
+                urpAsset = UniversalRenderPipelineAsset.Create(rendererData);
+                urpAsset.supportsHDR = false;
+                urpAsset.msaaSampleCount = 1;
+                AssetDatabase.CreateAsset(urpAsset, UrpAssetPath);
+            }
+
+            GraphicsSettings.defaultRenderPipeline = urpAsset;
+            int origQuality = QualitySettings.GetQualityLevel();
+            string[] names = QualitySettings.names;
+            for (int i = 0; i < names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = urpAsset;
+            }
+            if (origQuality >= 0 && origQuality < names.Length)
+                QualitySettings.SetQualityLevel(origQuality, false);
+
+            AssetDatabase.SaveAssets();
+            return urpAsset;
+        }
 
         [MenuItem("Doudizhu/Create or Open Online Game Scene")]
         public static void CreateOrOpenMainScene()
         {
+            EnsureUrpPipelineConfigured();
             Directory.CreateDirectory(Path.Combine(Application.dataPath, "Scenes"));
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
-            var camGo = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
+            var camGo = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener), typeof(UniversalAdditionalCameraData));
+            camGo.tag = "MainCamera";
             var cam = camGo.GetComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.05f, 0.10f, 0.10f, 1f);
@@ -59,6 +99,10 @@ namespace Doudizhu.Editor
             try
             {
                 CreateOrOpenMainScene();
+
+                // Verify URP Render Pipeline Asset is bound (required on Unity 7000+)
+                if (GraphicsSettings.defaultRenderPipeline == null)
+                    throw new InvalidDataException("GraphicsSettings.defaultRenderPipeline is null (URP required on Unity 7000+).");
 
                 // Verify UGUI EventSystem + StandaloneInputModule + Universal Input Navigator are mounted in scene
                 var evSys = UnityEngine.Object.FindFirstObjectByType<EventSystem>();

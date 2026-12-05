@@ -19,6 +19,7 @@ mergeInto(LibraryManager.library, {
     }
   },
 
+  DdzPlat_DetectChannel__deps: ['$ddzPlatHelper'],
   DdzPlat_DetectChannel: function () {
     var mg = ddzPlatHelper.getMiniGameApi();
     if (mg) return ddzPlatHelper.allocStr(mg.tag);
@@ -38,6 +39,7 @@ mergeInto(LibraryManager.library, {
     return ddzPlatHelper.allocStr("web");
   },
 
+  DdzPlat_ShareInvite__deps: ['$ddzPlatHelper'],
   DdzPlat_ShareInvite: function (roomCodePtr, titlePtr) {
     var roomCode = UTF8ToString(roomCodePtr);
     var title = UTF8ToString(titlePtr);
@@ -54,6 +56,7 @@ mergeInto(LibraryManager.library, {
     return 0;
   },
 
+  DdzPlat_CopyText__deps: ['$ddzPlatHelper'],
   DdzPlat_CopyText: function (textPtr) {
     var text = UTF8ToString(textPtr);
     var mg = ddzPlatHelper.getMiniGameApi();
@@ -70,6 +73,7 @@ mergeInto(LibraryManager.library, {
     } catch (e) {}
   },
 
+  DdzPlat_GetCapsuleRightNorm__deps: ['$ddzPlatHelper'],
   DdzPlat_GetCapsuleRightNorm: function () {
     var mg = ddzPlatHelper.getMiniGameApi();
     if (mg && typeof mg.api.getMenuButtonBoundingClientRect === "function" && typeof mg.api.getSystemInfoSync === "function") {
@@ -86,6 +90,7 @@ mergeInto(LibraryManager.library, {
     return 0.0;
   },
 
+  DdzPlat_SaveStorage__deps: ['$ddzPlatHelper'],
   DdzPlat_SaveStorage: function (keyPtr, valPtr) {
     var key = UTF8ToString(keyPtr);
     var val = UTF8ToString(valPtr);
@@ -98,6 +103,7 @@ mergeInto(LibraryManager.library, {
     } catch (e) {}
   },
 
+  DdzPlat_LoadStorage__deps: ['$ddzPlatHelper'],
   DdzPlat_LoadStorage: function (keyPtr) {
     var key = UTF8ToString(keyPtr);
     var mg = ddzPlatHelper.getMiniGameApi();

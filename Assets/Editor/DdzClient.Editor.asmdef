@@ -3,7 +3,9 @@
   "rootNamespace": "Doudizhu.Editor",
   "references": [
     "DoudizhuClient",
-    "UnityEngine.UI"
+    "UnityEngine.UI",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
   ],
   "includePlatforms": [
     "Editor"

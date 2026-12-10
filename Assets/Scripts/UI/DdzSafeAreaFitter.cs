@@ -10,8 +10,8 @@ namespace Doudizhu.UI
     [RequireComponent(typeof(RectTransform))]
     public sealed class DdzSafeAreaFitter : MonoBehaviour
     {
-        [Tooltip("Extra right-side margin (normalized 0..0.15) for WeChat/Douyin/Kuaishou/QQ mini-game capsule.")]
-        [Range(0f, 0.15f)]
+        [Tooltip("Extra right-side margin (normalized 0..0.25) for WeChat/Douyin/Kuaishou/QQ mini-game capsule.")]
+        [Range(0f, 0.25f)]
         public float miniGameRightPadding = 0f;
 
         [Tooltip("Uniform TV overscan margin (normalized 0..0.06) for reserved Console platforms.")]
@@ -23,10 +23,11 @@ namespace Doudizhu.UI
         private Vector2Int _lastScreen;
         private float _lastRightPad = -1f;
         private float _lastOverscan = -1f;
+        private float _pollTimer;
 
         public void ConfigurePlatformMargins(float extraRightMargin, float consoleOverscan)
         {
-            miniGameRightPadding = Mathf.Clamp(extraRightMargin, 0f, 0.15f);
+            miniGameRightPadding = Mathf.Clamp(extraRightMargin, 0f, 0.25f);
             overscanMargin = Mathf.Clamp(consoleOverscan, 0f, 0.06f);
             Apply();
         }
@@ -37,7 +38,20 @@ namespace Doudizhu.UI
             Apply();
         }
 
+        private void OnRectTransformDimensionsChange()
+        {
+            ApplyIfChanged();
+        }
+
         private void Update()
+        {
+            _pollTimer += Time.unscaledDeltaTime;
+            if (_pollTimer < 0.35f) return;
+            _pollTimer = 0f;
+            ApplyIfChanged();
+        }
+
+        private void ApplyIfChanged()
         {
             if (_lastSafe != Screen.safeArea ||
                 _lastScreen.x != Screen.width ||

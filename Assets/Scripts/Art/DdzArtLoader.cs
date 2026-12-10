@@ -136,6 +136,8 @@ namespace Doudizhu.Art
         private readonly Dictionary<string, ActorClipData> _actorClips = new Dictionary<string, ActorClipData>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _sourceToAtlasId = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly List<Texture2D> _atlasTextures = new List<Texture2D>();
+        private readonly List<string> _deferredStandalones = new List<string>();
+        private bool _deferredPreloadRunning;
 
         private static readonly string[] CoreFxIds =
         {
@@ -206,15 +208,25 @@ namespace Doudizhu.Art
             LoadProgress = 0.45f;
             onProgress?.Invoke(LoadProgress, "加载庭院场景、牌桌与道家角色...");
 
-            // Preload essential standalone HD sprites for instant lobby + table switch
+            // Preload ONLY active boot scenes + base actor master poses before showing lobby;
+            // queue secondary scenes, table surfaces, and win/lose poses for background pre-warm.
             var coreStandalones = new List<string>();
+            _deferredStandalones.Clear();
             if (RuntimeIndex?.scenes != null)
             {
-                foreach (var kv in RuntimeIndex.scenes) coreStandalones.Add(kv.Value);
+                foreach (var kv in RuntimeIndex.scenes)
+                {
+                    if (kv.Key == "lobby" || kv.Key == "cny-lobby") coreStandalones.Add(kv.Value);
+                    else _deferredStandalones.Add(kv.Value);
+                }
             }
             if (RuntimeIndex?.tables != null)
             {
-                foreach (var kv in RuntimeIndex.tables) coreStandalones.Add(kv.Value);
+                foreach (var kv in RuntimeIndex.tables)
+                {
+                    if (kv.Key == "cny-fortune") coreStandalones.Add(kv.Value);
+                    else _deferredStandalones.Add(kv.Value);
+                }
             }
             if (RuntimeIndex?.brand != null && RuntimeIndex.brand.TryGetValue("title", out string titlePath))
             {
@@ -225,8 +237,8 @@ namespace Doudizhu.Art
                 foreach (var kv in RuntimeIndex.actors)
                 {
                     if (!string.IsNullOrEmpty(kv.Value.master)) coreStandalones.Add(kv.Value.master);
-                    if (!string.IsNullOrEmpty(kv.Value.win)) coreStandalones.Add(kv.Value.win);
-                    if (!string.IsNullOrEmpty(kv.Value.lose)) coreStandalones.Add(kv.Value.lose);
+                    if (!string.IsNullOrEmpty(kv.Value.win)) _deferredStandalones.Add(kv.Value.win);
+                    if (!string.IsNullOrEmpty(kv.Value.lose)) _deferredStandalones.Add(kv.Value.lose);
                 }
             }
 
@@ -235,7 +247,7 @@ namespace Doudizhu.Art
                 string path = coreStandalones[i];
                 yield return LoadStandaloneSpriteAsync(path, null);
                 LoadProgress = 0.45f + 0.35f * ((i + 1f) / Math.Max(1, coreStandalones.Count));
-                onProgress?.Invoke(LoadProgress, $"加载高清资源 ({i + 1}/{coreStandalones.Count})...");
+                onProgress?.Invoke(LoadProgress, $"加载核心资源 ({i + 1}/{coreStandalones.Count})...");
             }
 
             // Load 12 FX timelines & 15 actor keyframe clips (tiny JSON files)
@@ -270,6 +282,21 @@ namespace Doudizhu.Art
             LoadProgress = 1f;
             IsReady = true;
             onProgress?.Invoke(1f, "道友请出牌 · 资源就绪");
+        }
+
+        public IEnumerator PreloadDeferredStandalonesAsync()
+        {
+            if (_deferredPreloadRunning || _deferredStandalones.Count == 0) yield break;
+            _deferredPreloadRunning = true;
+            for (int i = 0; i < _deferredStandalones.Count; i++)
+            {
+                string path = _deferredStandalones[i];
+                if (!string.IsNullOrEmpty(path) && GetCachedStandaloneSprite(path) == null)
+                {
+                    yield return LoadStandaloneSpriteAsync(path, null);
+                }
+            }
+            _deferredPreloadRunning = false;
         }
 
         public Sprite GetAtlasSprite(string id)
@@ -395,7 +422,8 @@ namespace Doudizhu.Art
                 yield break;
             }
             string url = ResolveUrl(relPath);
-            using (var req = UnityWebRequestTexture.GetTexture(url, false))
+            // nonReadable = true drops duplicate CPU-side RGBA32 copy, halving WebGL/mobile RAM.
+            using (var req = UnityWebRequestTexture.GetTexture(url, true))
             {
                 yield return req.SendWebRequest();
                 if (req.result != UnityWebRequest.Result.Success)

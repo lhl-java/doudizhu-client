@@ -23,22 +23,41 @@ namespace Doudizhu.Audio
     }
 
     /// <summary>
-    /// Zero-asset procedural audio synthesizer producing crisp Daoist pentatonic & card-table
-    /// AudioClips at startup across PC, Android, iOS, WebGL, and WeChat Mini-Game.
+    /// Zero-asset procedural audio synthesizer with logical audio buses (Master/UI/SFX/Voice),
+    /// quadratic perceptual loudness mapping, voice pooling, and subtle pitch jitter.
     /// </summary>
     public sealed class DdzSoundEngine : MonoBehaviour
     {
+        public enum AudioBus { UI, Sfx, Voice }
+
         public bool muted;
         [Range(0f, 1f)] public float volume = 0.65f;
+        [Range(0f, 1f)] public float uiBusScale = 0.85f;
+        [Range(0f, 1f)] public float sfxBusScale = 1.0f;
+        [Range(0f, 1f)] public float voiceBusScale = 1.0f;
 
-        private AudioSource _source;
+        private const int PoolSize = 4;
+        private readonly AudioSource[] _pool = new AudioSource[PoolSize];
+        private int _poolCursor;
         private readonly Dictionary<DdzSfx, AudioClip> _clips = new Dictionary<DdzSfx, AudioClip>();
+        private float _duckTimer;
 
         private void Awake()
         {
-            _source = GetComponent<AudioSource>() ?? gameObject.AddComponent<AudioSource>();
-            _source.playOnAwake = false;
-            _source.spatialBlend = 0f;
+            muted = PlayerPrefs.GetInt("ddz_audio_muted", 0) == 1;
+            volume = Mathf.Clamp01(PlayerPrefs.GetFloat("ddz_audio_vol", 0.65f));
+
+            var primary = GetComponent<AudioSource>() ?? gameObject.AddComponent<AudioSource>();
+            _pool[0] = primary;
+            for (int i = 1; i < PoolSize; i++)
+            {
+                _pool[i] = gameObject.AddComponent<AudioSource>();
+            }
+            for (int i = 0; i < PoolSize; i++)
+            {
+                _pool[i].playOnAwake = false;
+                _pool[i].spatialBlend = 0f;
+            }
 
             if (Application.isBatchMode) return;
 
@@ -58,12 +77,66 @@ namespace Doudizhu.Audio
             _clips[DdzSfx.Emote] = SynthArpeggio("sfx_emote", new[] { 659.25f, 880f, 1174.66f }, 0.055f, 0.28f);
         }
 
+        private void Update()
+        {
+            if (_duckTimer > 0f) _duckTimer = Mathf.Max(0f, _duckTimer - Time.unscaledDeltaTime);
+        }
+
+        public void SetMuted(bool isMuted)
+        {
+            muted = isMuted;
+            PlayerPrefs.SetInt("ddz_audio_muted", muted ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
+        public void SetVolume(float newVol)
+        {
+            volume = Mathf.Clamp01(newVol);
+            PlayerPrefs.SetFloat("ddz_audio_vol", volume);
+            PlayerPrefs.Save();
+        }
+
         public void Play(DdzSfx sfx)
         {
-            if (muted || _source == null || Application.isBatchMode) return;
-            if (_clips.TryGetValue(sfx, out AudioClip clip) && clip != null)
+            if (muted || Application.isBatchMode) return;
+            if (!_clips.TryGetValue(sfx, out AudioClip clip) || clip == null) return;
+
+            AudioSource src = _pool[_poolCursor % PoolSize];
+            _poolCursor++;
+            if (src == null) return;
+
+            AudioBus bus = ResolveBus(sfx);
+            float busGain = bus == AudioBus.UI ? uiBusScale : (bus == AudioBus.Voice ? voiceBusScale : sfxBusScale);
+            // Quadratic curve approximates perceptual decibel slider linearity cleanly without an AudioMixer dependency.
+            float masterGain = Mathf.Clamp01(volume);
+            float gain = (masterGain * masterGain) * (busGain * busGain);
+
+            bool isHeavyStinger = sfx == DdzSfx.Bomb || sfx == DdzSfx.Rocket || sfx == DdzSfx.Spring || sfx == DdzSfx.Win;
+            if (isHeavyStinger) _duckTimer = 0.45f;
+            else if (_duckTimer > 0f && bus == AudioBus.UI) gain *= 0.65f;
+
+            bool varyPitch = sfx == DdzSfx.Click || sfx == DdzSfx.CardSelect || sfx == DdzSfx.Deal || sfx == DdzSfx.PlayCard;
+            src.pitch = varyPitch ? UnityEngine.Random.Range(0.95f, 1.05f) : 1.0f;
+            if (varyPitch) gain *= UnityEngine.Random.Range(0.92f, 1.02f);
+
+            src.PlayOneShot(clip, Mathf.Clamp01(gain));
+        }
+
+        private static AudioBus ResolveBus(DdzSfx sfx)
+        {
+            switch (sfx)
             {
-                _source.PlayOneShot(clip, Mathf.Clamp01(volume));
+                case DdzSfx.Click:
+                case DdzSfx.CardSelect:
+                case DdzSfx.TurnAlert:
+                    return AudioBus.UI;
+                case DdzSfx.Bid:
+                case DdzSfx.Pass:
+                case DdzSfx.Emote:
+                case DdzSfx.AlertLowCards:
+                    return AudioBus.Voice;
+                default:
+                    return AudioBus.Sfx;
             }
         }
 

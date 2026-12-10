@@ -23,10 +23,12 @@ namespace Doudizhu.Art
         private string _actorId = "daotong";
         private string _costumeId = "daotong_base";
         private string _currentPose = "master";
+        private string _actionName = "idle";
         private ActorClipData _clip;
         private float _clipTimeMs;
         private float _chatTimer;
         private float _exprTimer;
+        private float _punchIntensity;
         private Vector2 _baseBodyPos;
 
         public void Build(DdzArtLoader art, Font uiFont, float visualSize = 210f)
@@ -156,11 +158,28 @@ namespace Doudizhu.Art
         public void PlayAction(string action)
         {
             if (_art == null) return;
-            _clip = _art.GetActorClip(_actorId, action) ?? _art.GetActorClip(_actorId, "idle");
+            _actionName = string.IsNullOrEmpty(action) ? "idle" : action;
+            _clip = _art.GetActorClip(_actorId, _actionName) ?? _art.GetActorClip(_actorId, "idle");
             _clipTimeMs = 0f;
-            if (action == "win") ApplyPoseSprite("win");
-            else if (action == "lose") ApplyPoseSprite("lose");
-            else ApplyPoseSprite("master");
+            if (_actionName == "win")
+            {
+                ApplyPoseSprite("win");
+                TriggerReactionPunch(0.14f);
+            }
+            else if (_actionName == "lose")
+            {
+                ApplyPoseSprite("lose");
+            }
+            else
+            {
+                ApplyPoseSprite("master");
+                if (_actionName == "play") TriggerReactionPunch(0.10f);
+            }
+        }
+
+        public void TriggerReactionPunch(float strength = 0.12f)
+        {
+            _punchIntensity = Mathf.Max(_punchIntensity, Mathf.Clamp(strength, 0f, 0.28f));
         }
 
         public void ShowChatAndExpression(string expression, string text, float durationSec = 3.2f)
@@ -196,17 +215,18 @@ namespace Doudizhu.Art
                 _bodyImage.sprite = cached;
                 return;
             }
+            string targetPose = _currentPose;
             if (isActiveAndEnabled)
             {
-                StartCoroutine(LoadPoseCoroutine(relPath));
+                StartCoroutine(LoadPoseCoroutine(relPath, targetPose));
             }
         }
 
-        private IEnumerator LoadPoseCoroutine(string relPath)
+        private IEnumerator LoadPoseCoroutine(string relPath, string expectedPose)
         {
             yield return _art.LoadStandaloneSpriteAsync(relPath, sp =>
             {
-                if (sp != null && _bodyImage != null)
+                if (sp != null && _bodyImage != null && _currentPose == expectedPose)
                 {
                     _bodyImage.sprite = sp;
                 }
@@ -236,8 +256,20 @@ namespace Doudizhu.Art
             float dur = Mathf.Max(1f, _clip.durationMs);
             if (_clipTimeMs >= dur)
             {
-                if (_clip.loop) _clipTimeMs %= dur;
-                else _clipTimeMs = dur;
+                if (_clip.loop)
+                {
+                    _clipTimeMs %= dur;
+                }
+                else if (_actionName == "play")
+                {
+                    // Return cleanly to idle breathing once play gesture finishes instead of freezing.
+                    PlayAction("idle");
+                    return;
+                }
+                else
+                {
+                    _clipTimeMs = dur;
+                }
             }
 
             var keys = _clip.keyframes;
@@ -252,7 +284,7 @@ namespace Doudizhu.Art
                     break;
                 }
             }
-            if (!string.IsNullOrEmpty(a.pose) && a.pose != _currentPose)
+            if (_actionName != "win" && _actionName != "lose" && !string.IsNullOrEmpty(a.pose) && a.pose != _currentPose)
             {
                 ApplyPoseSprite(a.pose);
             }
@@ -266,6 +298,14 @@ namespace Doudizhu.Art
             float sx = Mathf.Lerp(a.scaleX, b.scaleX, s);
             float sy = Mathf.Lerp(a.scaleY, b.scaleY, s);
             float rot = -Mathf.Lerp(a.rotationDeg, b.rotationDeg, s);
+
+            if (_punchIntensity > 0.001f)
+            {
+                float squash = Mathf.Sin(_punchIntensity * Mathf.PI * 3f) * _punchIntensity;
+                sx += squash * 0.55f;
+                sy += _punchIntensity * 0.85f;
+                _punchIntensity = Mathf.Max(0f, _punchIntensity - dt * 1.15f);
+            }
 
             _bodyRect.anchoredPosition = _baseBodyPos + new Vector2(dx, dy);
             _bodyRect.localScale = new Vector3(sx, sy, 1f);

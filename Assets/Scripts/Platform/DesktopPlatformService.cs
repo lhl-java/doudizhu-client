@@ -16,6 +16,10 @@ namespace Doudizhu.Platform
         public string DisplayName => ResolveDisplayName(Channel);
         public bool PreferWebSocket => true;
         public bool IsMiniGameContainer => false;
+        public bool IsDomesticMiniGame => false;
+        public bool AllowInAppPurchase => true;
+        public bool AllowCosmeticGifting => true;
+        public bool RewardedAdReviewDefaultOff => false;
         public bool SupportsTouch => false;
         public bool SupportsGamepad => true;
         public bool SupportsVoluntaryRewardedAd => false;

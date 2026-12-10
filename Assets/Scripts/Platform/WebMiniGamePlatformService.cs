@@ -34,6 +34,12 @@ namespace Doudizhu.Platform
             Channel == PlatformChannel.BilibiliMiniGame ||
             Channel == PlatformChannel.AlipayMiniGame ||
             Channel == PlatformChannel.QuickGame;
+        public bool IsDomesticMiniGame => IsMiniGameContainer;
+        /// <summary>Domestic unlicensed mini-games MUST default to false (physically hiding IAP & gifting until licensed).</summary>
+        public bool DomesticLicensed { get; set; } = false;
+        public bool AllowInAppPurchase => !IsDomesticMiniGame || DomesticLicensed;
+        public bool AllowCosmeticGifting => !IsDomesticMiniGame || DomesticLicensed;
+        public bool RewardedAdReviewDefaultOff => true;
         public bool SupportsTouch => Application.isMobilePlatform || IsMiniGameContainer;
         public bool SupportsGamepad => true;
         public bool SupportsVoluntaryRewardedAd => true;
@@ -125,6 +131,11 @@ namespace Doudizhu.Platform
 
         public void PurchaseProductAsync(string productId, string displayName, int priceCents, Action<bool, string, string> onDone)
         {
+            if (!AllowInAppPurchase)
+            {
+                onDone?.Invoke(false, string.Empty, "当前无版号小游戏渠道已按合规策略隐藏内购");
+                return;
+            }
             // Host IAP hook: wx.requestMidasPayment / tt.pay / Discord / Telegram Stars.
             string token = $"wasm:{Channel}:{productId}:{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}";
             Debug.Log($"[Platform/WebWasm:{Channel}] Mini-Game checkout hook product={productId} priceCents={priceCents}");

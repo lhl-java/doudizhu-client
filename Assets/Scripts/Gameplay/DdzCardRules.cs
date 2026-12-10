@@ -426,7 +426,10 @@ namespace Doudizhu.Gameplay
             for (int i = 0; i < naturals.Count; i++) byRank[Rank(naturals[i])].Add(naturals[i]);
 
             if (prev.Type == HandType.HandInvalid || prev.Type == HandType.HandSingle)
-                AddHint(new List<uint> { wilds[wilds.Count - 1] });
+            {
+                for (int i = wilds.Count - 1; i >= 0; i--)
+                    AddHint(new List<uint> { wilds[i] });
+            }
 
             if (prev.Type == HandType.HandInvalid || prev.Type == HandType.HandPair)
             {
@@ -737,6 +740,62 @@ namespace Doudizhu.Gameplay
                         if (ok) hints.Add(cand);
                     }
                     break;
+                case HandType.HandAirplaneSingles:
+                {
+                    int k = prev.SeqLen;
+                    for (int start = prev.MainRank + 1; start + k - 1 <= 11; start++)
+                    {
+                        var cand = new List<uint>(k * 4);
+                        bool ok = true;
+                        for (int r = start; r < start + k; r++)
+                        {
+                            if (byRank[r].Count < 3) { ok = false; break; }
+                            cand.Add(byRank[r][0]);
+                            cand.Add(byRank[r][1]);
+                            cand.Add(byRank[r][2]);
+                        }
+                        if (!ok) continue;
+                        var ks = PickHintSingles(byRank, start, start + k - 1, k, 13);
+                        if (ks != null) { cand.AddRange(ks); hints.Add(cand); }
+                    }
+                    break;
+                }
+                case HandType.HandAirplanePairs:
+                {
+                    int k = prev.SeqLen;
+                    for (int start = prev.MainRank + 1; start + k - 1 <= 11; start++)
+                    {
+                        var cand = new List<uint>(k * 5);
+                        bool ok = true;
+                        for (int r = start; r < start + k; r++)
+                        {
+                            if (byRank[r].Count < 3) { ok = false; break; }
+                            cand.Add(byRank[r][0]);
+                            cand.Add(byRank[r][1]);
+                            cand.Add(byRank[r][2]);
+                        }
+                        if (!ok) continue;
+                        var kp = PickHintPairs(byRank, start, start + k - 1, k, 13);
+                        if (kp != null) { cand.AddRange(kp); hints.Add(cand); }
+                    }
+                    break;
+                }
+                case HandType.HandFourTwoSingles:
+                    for (int r = prev.MainRank + 1; r < 13; r++)
+                    {
+                        if (byRank[r].Count < 4) continue;
+                        var ks = PickHintSingles(byRank, r, r, 2, 13);
+                        if (ks != null) hints.Add(new List<uint> { byRank[r][0], byRank[r][1], byRank[r][2], byRank[r][3], ks[0], ks[1] });
+                    }
+                    break;
+                case HandType.HandFourTwoPairs:
+                    for (int r = prev.MainRank + 1; r < 13; r++)
+                    {
+                        if (byRank[r].Count < 4) continue;
+                        var kp = PickHintPairs(byRank, r, r, 2, 13);
+                        if (kp != null) hints.Add(new List<uint> { byRank[r][0], byRank[r][1], byRank[r][2], byRank[r][3], kp[0], kp[1], kp[2], kp[3] });
+                    }
+                    break;
             }
 
             int minBomb = prev.Type == HandType.HandBomb ? prev.MainRank + 1 : 0;
@@ -1028,6 +1087,77 @@ namespace Doudizhu.Gameplay
                             if (ok) hints.Add(cand);
                         }
                         break;
+                    case HandType.HandAirplane:
+                        for (int start = prev.MainRank + 1; start + prev.SeqLen - 1 <= 11; start++)
+                        {
+                            var cand = new List<uint>(prev.SeqLen * 3);
+                            bool ok = true;
+                            for (int r = start; r < start + prev.SeqLen; r++)
+                            {
+                                if (byRank[r].Count < 3) { ok = false; break; }
+                                cand.Add(byRank[r][0]);
+                                cand.Add(byRank[r][1]);
+                                cand.Add(byRank[r][2]);
+                            }
+                            if (ok) hints.Add(cand);
+                        }
+                        break;
+                    case HandType.HandAirplaneSingles:
+                    {
+                        int k = prev.SeqLen;
+                        for (int start = prev.MainRank + 1; start + k - 1 <= 11; start++)
+                        {
+                            var cand = new List<uint>(k * 4);
+                            bool ok = true;
+                            for (int r = start; r < start + k; r++)
+                            {
+                                if (byRank[r].Count < 3) { ok = false; break; }
+                                cand.Add(byRank[r][0]);
+                                cand.Add(byRank[r][1]);
+                                cand.Add(byRank[r][2]);
+                            }
+                            if (!ok) continue;
+                            var ks = PickHintSingles(byRank, start, start + k - 1, k, 15);
+                            if (ks != null) { cand.AddRange(ks); hints.Add(cand); }
+                        }
+                        break;
+                    }
+                    case HandType.HandAirplanePairs:
+                    {
+                        int k = prev.SeqLen;
+                        for (int start = prev.MainRank + 1; start + k - 1 <= 11; start++)
+                        {
+                            var cand = new List<uint>(k * 5);
+                            bool ok = true;
+                            for (int r = start; r < start + k; r++)
+                            {
+                                if (byRank[r].Count < 3) { ok = false; break; }
+                                cand.Add(byRank[r][0]);
+                                cand.Add(byRank[r][1]);
+                                cand.Add(byRank[r][2]);
+                            }
+                            if (!ok) continue;
+                            var kp = PickHintPairs(byRank, start, start + k - 1, k, 15);
+                            if (kp != null) { cand.AddRange(kp); hints.Add(cand); }
+                        }
+                        break;
+                    }
+                    case HandType.HandFourTwoSingles:
+                        for (int r = prev.MainRank + 1; r < 13; r++)
+                        {
+                            if (byRank[r].Count < 4) continue;
+                            var ks = PickHintSingles(byRank, r, r, 2, 15);
+                            if (ks != null) hints.Add(new List<uint> { byRank[r][0], byRank[r][1], byRank[r][2], byRank[r][3], ks[0], ks[1] });
+                        }
+                        break;
+                    case HandType.HandFourTwoPairs:
+                        for (int r = prev.MainRank + 1; r < 13; r++)
+                        {
+                            if (byRank[r].Count < 4) continue;
+                            var kp = PickHintPairs(byRank, r, r, 2, 15);
+                            if (kp != null) hints.Add(new List<uint> { byRank[r][0], byRank[r][1], byRank[r][2], byRank[r][3], kp[0], kp[1], kp[2], kp[3] });
+                        }
+                        break;
                 }
             }
 
@@ -1260,6 +1390,51 @@ namespace Doudizhu.Gameplay
             }
             startRank = 0;
             return false;
+        }
+
+        private static List<uint> PickHintSingles(List<uint>[] byRank, int exLo, int exHi, int k, int maxJokerLimit)
+        {
+            var outList = new List<uint>(k);
+            var used = new int[byRank.Length];
+            for (int pass = 0; pass < 2 && outList.Count < k; pass++)
+            {
+                for (int r = 0; r < byRank.Length && outList.Count < k; r++)
+                {
+                    if (r >= exLo && r <= exHi) continue;
+                    if (byRank[r].Count == 0 || (r >= maxJokerLimit && pass == 0)) continue;
+                    if (pass == 0 && byRank[r].Count >= 4) continue;
+                    while (used[r] < byRank[r].Count && outList.Count < k)
+                    {
+                        if (pass == 0 && byRank[r].Count >= 2 && used[r] > 0) break;
+                        outList.Add(byRank[r][used[r]++]);
+                    }
+                }
+            }
+            return outList.Count == k ? outList : null;
+        }
+
+        private static List<uint> PickHintPairs(List<uint>[] byRank, int exLo, int exHi, int k, int maxRankLimit)
+        {
+            var outList = new List<uint>(k * 2);
+            var usedPairs = new int[byRank.Length];
+            for (int pass = 0; pass < 2 && outList.Count < k * 2; pass++)
+            {
+                for (int r = 0; r < maxRankLimit && outList.Count < k * 2; r++)
+                {
+                    if (r >= exLo && r <= exHi) continue;
+                    if (byRank[r].Count < 2) continue;
+                    if (pass == 0 && byRank[r].Count >= 4) continue;
+                    while (usedPairs[r] * 2 + 1 < byRank[r].Count && outList.Count < k * 2)
+                    {
+                        if (pass == 0 && usedPairs[r] > 0) break;
+                        int idx = usedPairs[r] * 2;
+                        outList.Add(byRank[r][idx]);
+                        outList.Add(byRank[r][idx + 1]);
+                        usedPairs[r]++;
+                    }
+                }
+            }
+            return outList.Count == k * 2 ? outList : null;
         }
     }
 }

@@ -14,6 +14,7 @@ namespace Doudizhu.UI
     public sealed class DdzUniversalInputNavigator : MonoBehaviour
     {
         public Func<bool> IsCardPlayMode;
+        public Func<Transform> GetActiveFocusScope;
         public Func<IList<DdzCardView>> GetHandCards;
         public Action<DdzCardView> OnToggleCardFocusSelect;
         public Action OnPrimaryPlay;
@@ -138,6 +139,7 @@ namespace Doudizhu.UI
 
             if (activate)
             {
+                if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
                 _buttonIndex = Mathf.Clamp(_buttonIndex, 0, _buttonScratch.Count - 1);
                 var target = _buttonScratch[_buttonIndex];
                 SnapFocusTo(target.GetComponent<RectTransform>(), 10f);
@@ -148,7 +150,9 @@ namespace Doudizhu.UI
         private void CollectVisibleButtons()
         {
             _buttonScratch.Clear();
-            var all = GetComponentsInChildren<Button>(includeInactive: false);
+            Transform scope = GetActiveFocusScope?.Invoke();
+            if (scope == null) scope = transform;
+            var all = scope.GetComponentsInChildren<Button>(includeInactive: false);
             for (int i = 0; i < all.Length; i++)
             {
                 var b = all[i];
@@ -188,7 +192,8 @@ namespace Doudizhu.UI
             if (_focusFrame == null || target == null) return;
             SetFocusVisible(true);
             _focusFrame.SetAsLastSibling();
-            _focusFrame.position = target.position;
+            // Compute world visual center so bottom-pivoted cards (0.5, 0) align properly with centered _focusFrame (0.5, 0.5).
+            _focusFrame.position = target.TransformPoint(target.rect.center);
             _focusFrame.sizeDelta = target.rect.size + new Vector2(pad, pad);
         }
 

@@ -24,6 +24,7 @@ namespace Doudizhu.Art
 
         private DdzArtLoader _art;
         private readonly List<ActiveInstance> _active = new List<ActiveInstance>();
+        private readonly Stack<GameObject> _pool = new Stack<GameObject>();
 
         public void Bind(DdzArtLoader art)
         {
@@ -50,8 +51,10 @@ namespace Doudizhu.Art
                 }
             };
 
-            var go = new GameObject($"FX_{fxId}", typeof(RectTransform), typeof(Image));
-            go.transform.SetParent(transform, false);
+            GameObject go = _pool.Count > 0 ? _pool.Pop() : new GameObject($"FX_{fxId}", typeof(RectTransform), typeof(Image));
+            go.name = $"FX_{fxId}";
+            if (go.transform.parent != transform) go.transform.SetParent(transform, false);
+            go.SetActive(true);
             var rt = go.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
@@ -62,6 +65,7 @@ namespace Doudizhu.Art
 
             var img = go.GetComponent<Image>();
             img.sprite = sp;
+            img.color = Color.white;
             img.preserveAspect = true;
             img.raycastTarget = false;
 
@@ -83,9 +87,17 @@ namespace Doudizhu.Art
         {
             for (int i = 0; i < _active.Count; i++)
             {
-                if (_active[i].Go != null) Destroy(_active[i].Go);
+                Recycle(_active[i].Go);
             }
             _active.Clear();
+        }
+
+        private void Recycle(GameObject go)
+        {
+            if (go == null) return;
+            go.SetActive(false);
+            if (_pool.Count < 24) _pool.Push(go);
+            else Destroy(go);
         }
 
         private void Update()
@@ -105,7 +117,7 @@ namespace Doudizhu.Art
                     }
                     else
                     {
-                        Destroy(inst.Go);
+                        Recycle(inst.Go);
                         _active.RemoveAt(i);
                         continue;
                     }

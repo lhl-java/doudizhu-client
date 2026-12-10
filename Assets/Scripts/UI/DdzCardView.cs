@@ -25,6 +25,8 @@ namespace Doudizhu.UI
         private Image _glowImg;
         private GameObject _laiziTag;
         private float _baseY;
+        private float _targetY;
+        private bool _animatingLift;
         private Action<DdzCardView> _onSelectionChanged;
 
         public static void ResetSwipeState()
@@ -37,6 +39,9 @@ namespace Doudizhu.UI
         {
             CardId = cardId;
             _baseY = baseAnchoredPos.y;
+            _targetY = _baseY;
+            _animatingLift = false;
+            Selected = false;
             _onSelectionChanged = onSelectionChanged;
 
             _rect = GetComponent<RectTransform>();
@@ -122,11 +127,10 @@ namespace Doudizhu.UI
         {
             if (Selected == selected) return;
             Selected = selected;
+            _targetY = _baseY + (Selected ? 28f : 0f);
             if (_rect != null)
             {
-                var p = _rect.anchoredPosition;
-                p.y = _baseY + (Selected ? 28f : 0f);
-                _rect.anchoredPosition = p;
+                _animatingLift = true;
             }
             if (_glowImg != null)
             {
@@ -136,6 +140,22 @@ namespace Doudizhu.UI
             {
                 _onSelectionChanged?.Invoke(this);
             }
+        }
+
+        private void Update()
+        {
+            if (!_animatingLift || _rect == null) return;
+            var p = _rect.anchoredPosition;
+            float diff = _targetY - p.y;
+            if (Mathf.Abs(diff) <= 0.4f)
+            {
+                p.y = _targetY;
+                _rect.anchoredPosition = p;
+                _animatingLift = false;
+                return;
+            }
+            p.y = Mathf.Lerp(p.y, _targetY, Mathf.Clamp01(Time.unscaledDeltaTime * 20f));
+            _rect.anchoredPosition = p;
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -148,7 +168,7 @@ namespace Doudizhu.UI
 
         public void OnPointerEnter(PointerEventData eventData)
         {
-            if (_swipeActive && Input.GetMouseButton(0))
+            if (_swipeActive && (Input.GetMouseButton(0) || Input.touchCount > 0))
             {
                 if (Selected != _swipeTargetSelected) _swipeTouchedCount++;
                 SetSelected(_swipeTargetSelected, notify: true);

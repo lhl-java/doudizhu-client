@@ -31,7 +31,8 @@
       streamingAssetsUrl: "StreamingAssets",
       companyName: "{{{ COMPANY_NAME }}}",
       productName: "{{{ PRODUCT_NAME }}}",
-      productVersion: "{{{ PRODUCT_VERSION }}}"
+      productVersion: "{{{ PRODUCT_VERSION }}}",
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
     }, function (progress) {
       document.querySelector("#bar-fill").style.width = Math.round(progress * 100) + "%";
     }).then(function () {

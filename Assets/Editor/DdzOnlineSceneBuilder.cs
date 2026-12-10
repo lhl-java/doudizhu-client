@@ -229,6 +229,18 @@ namespace Doudizhu.Editor
                     smartRun == null || smartRun.Count != 5 || DdzCardRules.Classify(smartRun).Type != HandType.HandStraight)
                     throw new InvalidDataException("DdzCardRules TryExtractSmartRun self-check failed.");
 
+                // Verify Two-Deck Airplane & Four-Two follow hints and multi-Laizi single hints
+                var twoDeckHand = new List<uint> { 12, 13, 14, 16, 17, 18, 24, 25, 26, 27, 4, 5, 8, 9, 0, 20 };
+                if (DdzCardRules.FindHintsTwoDeck(twoDeckHand, DdzCardRules.ClassifyTwoDeck(new uint[] { 0, 1, 2, 4, 5, 6 })).Count == 0 ||
+                    DdzCardRules.FindHintsTwoDeck(twoDeckHand, DdzCardRules.ClassifyTwoDeck(new uint[] { 0, 1, 2, 4, 5, 6, 8, 12 })).Count == 0 ||
+                    DdzCardRules.FindHintsTwoDeck(twoDeckHand, DdzCardRules.ClassifyTwoDeck(new uint[] { 0, 1, 2, 4, 5, 6, 54, 55, 58, 59 })).Count == 0 ||
+                    DdzCardRules.FindHintsTwoDeck(twoDeckHand, DdzCardRules.ClassifyTwoDeck(new uint[] { 0, 1, 2, 3, 4, 8 })).Count == 0 ||
+                    DdzCardRules.FindHintsTwoDeck(twoDeckHand, DdzCardRules.ClassifyTwoDeck(new uint[] { 0, 1, 2, 3, 4, 5, 8, 9 })).Count == 0)
+                    throw new InvalidDataException("DdzCardRules FindHintsTwoDeck Airplane/FourTwo self-check failed.");
+                var multiWildHints = DdzCardRules.FindHintsWithLaizi(new List<uint> { 4, 36 }, DdzCardRules.Classify(new uint[] { 20 }), new[] { 1, 9 });
+                if (multiWildHints.Count == 0 || multiWildHints[0][0] != 36)
+                    throw new InvalidDataException("DdzCardRules FindHintsWithLaizi multi-wild single self-check failed.");
+
                 var sampleReq = new EnterTableReq { TableId = 10001, PlayerId = 1001, Nickname = "道友测试", Ticket = "demo", IsSpectator = false };
                 byte[] wire = MuduoWireFraming.Encode(sampleReq);
                 if (!MuduoWireFraming.TryDecode(wire, 0, wire.Length, out WireFrame decoded, out int consumed) ||
@@ -245,6 +257,10 @@ namespace Doudizhu.Editor
                     WebMiniGamePlatformService.ParseChannelTag("discord") != PlatformChannel.DiscordActivity ||
                     WebMiniGamePlatformService.ParseChannelTag("poki") != PlatformChannel.Poki)
                     throw new InvalidDataException("WebMiniGamePlatformService channel parser self-check failed.");
+                // Verify domestic unlicensed mini-game compliance default-off IAP gate
+                var wxCheck = new WebMiniGamePlatformService();
+                if (!wxCheck.RewardedAdReviewDefaultOff)
+                    throw new InvalidDataException("WebMiniGamePlatformService must keep RewardedAdReviewDefaultOff == true.");
 
                 string reportPath = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Logs", "DdzOnlineValidation.txt");
                 Directory.CreateDirectory(Path.GetDirectoryName(reportPath));

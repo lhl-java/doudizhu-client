@@ -84,6 +84,10 @@ namespace Doudizhu.Platform
 
         bool PreferWebSocket { get; }
         bool IsMiniGameContainer { get; }
+        bool IsDomesticMiniGame { get; }
+        bool AllowInAppPurchase { get; }
+        bool AllowCosmeticGifting { get; }
+        bool RewardedAdReviewDefaultOff { get; }
         bool SupportsTouch { get; }
         bool SupportsGamepad { get; }
         bool SupportsVoluntaryRewardedAd { get; }

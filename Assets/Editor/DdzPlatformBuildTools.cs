@@ -28,6 +28,7 @@ namespace Doudizhu.Editor
             string outPath = Path.Combine(pcDir, "DoudizhuOnline.exe");
             RunWithEnvConfig(stripStreamingArtForCdn: false, () =>
                 RunBuild(BuildTarget.StandaloneWindows64, outPath));
+            ExitBatchModeIfNeeded();
         }
 
         [MenuItem("Doudizhu/Build/macOS PC (Universal)")]
@@ -39,6 +40,7 @@ namespace Doudizhu.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(outPath));
             RunWithEnvConfig(stripStreamingArtForCdn: false, () =>
                 RunBuild(BuildTarget.StandaloneOSX, outPath));
+            ExitBatchModeIfNeeded();
         }
 
         [MenuItem("Doudizhu/Build/Android APK (ARM64 + ASTC)")]
@@ -54,6 +56,7 @@ namespace Doudizhu.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(outPath));
             RunWithEnvConfig(stripStreamingArtForCdn: false, () =>
                 RunBuild(BuildTarget.Android, outPath));
+            ExitBatchModeIfNeeded();
         }
 
         [MenuItem("Doudizhu/Build/iOS Xcode Project (ASTC)")]
@@ -67,6 +70,7 @@ namespace Doudizhu.Editor
             Directory.CreateDirectory(outPath);
             RunWithEnvConfig(stripStreamingArtForCdn: false, () =>
                 RunBuild(BuildTarget.iOS, outPath));
+            ExitBatchModeIfNeeded();
         }
 
         [MenuItem("Doudizhu/Build/WebGL (Bundled Art)")]
@@ -79,6 +83,7 @@ namespace Doudizhu.Editor
             Directory.CreateDirectory(outPath);
             RunWithEnvConfig(stripStreamingArtForCdn: false, () =>
                 RunBuild(BuildTarget.WebGL, outPath));
+            ExitBatchModeIfNeeded();
         }
 
         [MenuItem("Doudizhu/Build/Mini-Game & Web Slim WASM (WeChat/Douyin/Kuaishou/QQ/Discord/Poki CDN)")]
@@ -92,6 +97,7 @@ namespace Doudizhu.Editor
             // Temporarily exclude StreamingAssets/DdzArt from main bundle so Mini-Game first-package limits (4 MB) are respected.
             RunWithEnvConfig(stripStreamingArtForCdn: true, () =>
                 RunBuild(BuildTarget.WebGL, outPath));
+            ExitBatchModeIfNeeded();
         }
 
         private static string ProjectRoot() => Directory.GetParent(Application.dataPath).FullName;
@@ -111,9 +117,13 @@ namespace Doudizhu.Editor
         private static void ConfigureWebGLSettings()
         {
             PlayerSettings.WebGL.template = "PROJECT:Doudizhu";
-            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+            string envComp = (Environment.GetEnvironmentVariable("DDZ_WEBGL_COMPRESSION") ?? string.Empty).Trim().ToLowerInvariant();
+            PlayerSettings.WebGL.compressionFormat = envComp == "gzip"
+                ? WebGLCompressionFormat.Gzip
+                : WebGLCompressionFormat.Brotli;
             PlayerSettings.WebGL.decompressionFallback = true;
-            PlayerSettings.WebGL.linkerTarget = WebGLLinkerTarget.Wasm;
+            PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.WebGL, Il2CppCodeGeneration.OptimizeSize);
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Medium);
         }
 
         private static void EnsureSceneAndArt(bool requireBundledArt)
@@ -198,6 +208,10 @@ namespace Doudizhu.Editor
                 throw new InvalidOperationException($"Build {target} failed: {report.summary.result}");
             }
             Debug.Log($"[Doudizhu] Build {target} SUCCEEDED -> {locationPathName} ({report.summary.totalSize / (1024f * 1024f):F2} MiB)");
+        }
+
+        private static void ExitBatchModeIfNeeded()
+        {
             if (Application.isBatchMode)
             {
                 EditorApplication.Exit(0);

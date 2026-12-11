@@ -27,6 +27,28 @@ namespace Doudizhu.Art
     }
 
     [Serializable]
+    public class NineSliceInsetsData
+    {
+        public float left;
+        public float top;
+        public float right;
+        public float bottom;
+    }
+
+    [Serializable]
+    public class ControlMetricEntry
+    {
+        public string file;
+        public NineSliceInsetsData nineSliceInsets;
+    }
+
+    [Serializable]
+    public class ControlMetricsManifest
+    {
+        public List<ControlMetricEntry> assets = new List<ControlMetricEntry>();
+    }
+
+    [Serializable]
     public class AtlasManifest
     {
         public List<AtlasTextureEntry> textures = new List<AtlasTextureEntry>();
@@ -135,6 +157,7 @@ namespace Doudizhu.Art
         private readonly Dictionary<string, FxTimelineData> _fxTimelines = new Dictionary<string, FxTimelineData>(StringComparer.Ordinal);
         private readonly Dictionary<string, ActorClipData> _actorClips = new Dictionary<string, ActorClipData>(StringComparer.Ordinal);
         private readonly Dictionary<string, string> _sourceToAtlasId = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, Vector4> _nineSliceBorders = new Dictionary<string, Vector4>(StringComparer.Ordinal);
         private readonly List<Texture2D> _atlasTextures = new List<Texture2D>();
         private readonly List<string> _deferredStandalones = new List<string>();
         private bool _deferredPreloadRunning;
@@ -189,6 +212,10 @@ namespace Doudizhu.Art
             {
                 RuntimeIndex = JsonConvert.DeserializeObject<RuntimeIndexManifest>(runtimeJson);
             }
+
+            string metricsJson = null;
+            yield return FetchText("assets/ui/runtime-kit/control-metrics.json", (txt, err) => metricsJson = txt);
+            LoadNineSliceMetrics(metricsJson);
 
             LoadProgress = 0.15f;
             onProgress?.Invoke(LoadProgress, "加载生产图集纹理...");
@@ -403,7 +430,8 @@ namespace Doudizhu.Art
                 yield break;
             }
             Vector2 piv = customPivot ?? new Vector2(0.5f, 0.5f);
-            Sprite sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), piv, 100f);
+            Vector4 border = ResolveNineSliceBorder(relPath, tex.width, tex.height);
+            Sprite sp = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), piv, 100f, 0u, SpriteMeshType.FullRect, border);
             sp.name = Path.GetFileNameWithoutExtension(relPath);
             _standaloneSprites[relPath] = sp;
             onDone?.Invoke(sp);
@@ -479,7 +507,8 @@ namespace Doudizhu.Art
                     ? new Vector2(f.pivot[0], 1f - f.pivot[1])
                     : new Vector2(0.5f, 0.5f);
 
-                Sprite sp = Sprite.Create(tex, new Rect(x, y, w, h), piv, 100f);
+                Vector4 border = ResolveNineSliceBorder(f.source, w, h);
+                Sprite sp = Sprite.Create(tex, new Rect(x, y, w, h), piv, 100f, 0u, SpriteMeshType.FullRect, border);
                 sp.name = f.id;
                 _atlasSprites[f.id] = sp;
                 if (!string.IsNullOrEmpty(f.source))
@@ -487,6 +516,42 @@ namespace Doudizhu.Art
                     _sourceToAtlasId[f.source] = f.id;
                 }
             }
+        }
+
+        private void LoadNineSliceMetrics(string metricsJson)
+        {
+            _nineSliceBorders.Clear();
+            if (string.IsNullOrEmpty(metricsJson)) return;
+            try
+            {
+                var manifest = JsonConvert.DeserializeObject<ControlMetricsManifest>(metricsJson);
+                if (manifest?.assets == null) return;
+                for (int i = 0; i < manifest.assets.Count; i++)
+                {
+                    var a = manifest.assets[i];
+                    if (a == null || string.IsNullOrEmpty(a.file) || a.nineSliceInsets == null) continue;
+                    string key = a.file.Replace('\\', '/').TrimStart('/');
+                    // Unity Sprite.Create border order: (left, bottom, right, top)
+                    _nineSliceBorders[key] = new Vector4(
+                        Mathf.Max(0f, a.nineSliceInsets.left),
+                        Mathf.Max(0f, a.nineSliceInsets.bottom),
+                        Mathf.Max(0f, a.nineSliceInsets.right),
+                        Mathf.Max(0f, a.nineSliceInsets.top));
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[Doudizhu] Failed to parse control-metrics.json nine-slice insets: {ex.Message}");
+            }
+        }
+
+        private Vector4 ResolveNineSliceBorder(string sourcePath, float width, float height)
+        {
+            if (string.IsNullOrEmpty(sourcePath)) return Vector4.zero;
+            string key = sourcePath.Replace('\\', '/').TrimStart('/');
+            if (!_nineSliceBorders.TryGetValue(key, out Vector4 b)) return Vector4.zero;
+            if (b.x + b.z >= width - 2f || b.y + b.w >= height - 2f) return Vector4.zero;
+            return b;
         }
     }
 }

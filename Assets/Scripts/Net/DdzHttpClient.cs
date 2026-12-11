@@ -573,17 +573,39 @@ namespace Doudizhu.Net
         [JsonProperty("ws_url")] public string WsUrl;
     }
 
+    public class AuthSessionResponse
+    {
+        [JsonProperty("ok")] public bool Ok;
+        [JsonProperty("err")] public string Err;
+        [JsonProperty("token")] public string Token;
+        [JsonProperty("expires_unix")] public long ExpiresUnix;
+    }
+
     /// <summary>
     /// Cross-5-platform HTTP client via UnityWebRequest (PC/Android/iOS/WebGL/WeChat Mini-Game).
     /// </summary>
     public sealed class DdzHttpClient
     {
+        public static string SessionToken { get; set; }
         private readonly string _baseUrl;
 
         public DdzHttpClient(string baseUrl)
         {
             _baseUrl = (baseUrl ?? string.Empty).TrimEnd('/');
         }
+
+        public IEnumerator AuthenticateSession(ulong playerId, string nickname, string channel, Action<AuthSessionResponse, string> onDone) =>
+            PostJson<AuthSessionResponse>("/api/ddz/auth/session", JsonConvert.SerializeObject(new
+            {
+                player_id = playerId,
+                nickname = nickname ?? string.Empty,
+                channel = channel ?? string.Empty
+            }), (resp, err) =>
+            {
+                if (resp != null && resp.Ok && !string.IsNullOrEmpty(resp.Token))
+                    SessionToken = resp.Token;
+                onDone?.Invoke(resp, err);
+            });
 
         public IEnumerator GetTiers(Action<List<TierItem>, string> onDone) =>
             GetJson<TiersResponse>("/api/ddz/tiers", (r, e) => onDone?.Invoke(r?.Tiers, e));
@@ -720,6 +742,8 @@ namespace Doudizhu.Net
             using (var req = UnityWebRequest.Get(_baseUrl + path))
             {
                 req.timeout = 8;
+                if (!string.IsNullOrEmpty(SessionToken))
+                    req.SetRequestHeader("Authorization", "Bearer " + SessionToken);
                 yield return req.SendWebRequest();
                 if (req.result != UnityWebRequest.Result.Success)
                 {
@@ -746,6 +770,8 @@ namespace Doudizhu.Net
                 req.uploadHandler = new UploadHandlerRaw(raw);
                 req.downloadHandler = new DownloadHandlerBuffer();
                 req.SetRequestHeader("Content-Type", "application/json");
+                if (!string.IsNullOrEmpty(SessionToken))
+                    req.SetRequestHeader("Authorization", "Bearer " + SessionToken);
                 yield return req.SendWebRequest();
                 if (req.result != UnityWebRequest.Result.Success)
                 {

@@ -120,6 +120,18 @@ namespace Doudizhu.Editor
 
                 var atlas = JsonConvert.DeserializeObject<AtlasManifest>(File.ReadAllText(atlasPath));
                 var index = JsonConvert.DeserializeObject<RuntimeIndexManifest>(File.ReadAllText(indexPath));
+                string metricsPath = DdzArtLoader.ResolveLocalDiskPath("assets/ui/runtime-kit/control-metrics.json");
+                if (!File.Exists(metricsPath))
+                    throw new FileNotFoundException("StreamingAssets/DdzArt control-metrics.json missing.", metricsPath);
+                var metrics = JsonConvert.DeserializeObject<ControlMetricsManifest>(File.ReadAllText(metricsPath));
+                int nineSliceCount = 0;
+                if (metrics?.assets != null)
+                {
+                    foreach (var a in metrics.assets)
+                        if (a?.nineSliceInsets != null) nineSliceCount++;
+                }
+                if (nineSliceCount < 10)
+                    throw new InvalidDataException($"Expected >=10 nine-slice entries in control-metrics.json, got {nineSliceCount}.");
                 if (atlas?.textures == null || atlas.textures.Count < 6)
                     throw new InvalidDataException("Expected 6 production atlas textures (atlas-00..05).");
 

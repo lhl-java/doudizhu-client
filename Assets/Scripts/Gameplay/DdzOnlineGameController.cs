@@ -441,6 +441,8 @@ namespace Doudizhu.Gameplay
             });
             ApplyLoadedArtToUI();
             ShowLayer(loading: false, lobby: true, table: false);
+            string ch = _platform != null ? _platform.Channel.ToString().ToLowerInvariant() : "pc";
+            yield return CreateHttp().AuthenticateSession(_playerId, _nickname, ch, null);
             RefreshLobbyProfile();
             StartCoroutine(_art.PreloadDeferredStandalonesAsync());
         }
@@ -2494,7 +2496,7 @@ namespace Doudizhu.Gameplay
         {
             var row = CreatePanel(_featureModalListRoot, "Row", new Color(0.09f, 0.16f, 0.16f, 0.90f));
             Sprite rowSkin = _art?.GetAtlasSprite("list-row-normal");
-            if (rowSkin != null) { var ri = row.GetComponent<Image>(); ri.sprite = rowSkin; ri.color = Color.white; }
+            if (rowSkin != null) ApplySpriteAutoSliced(row.GetComponent<Image>(), rowSkin, Color.white, 1.8f);
             Place(row.GetComponent<RectTransform>(), new Vector2(0.5f, normY), new Vector2(960f, 64f), Vector2.zero);
 
             bool hasIcon = false;
@@ -2801,14 +2803,15 @@ namespace Doudizhu.Gameplay
 
         private void BuildFeatureModal()
         {
-            _featureModal = CreatePanel(_lobbyLayer.transform, "FeatureModal", new Color(0.03f, 0.08f, 0.08f, 0.94f));
-            Place(_featureModal.GetComponent<RectTransform>(), new Vector2(0.5f, 0.52f), new Vector2(1060f, 680f), Vector2.zero);
+            _featureModal = CreatePanel(_lobbyLayer.transform, "FeatureModalScrim", new Color(0.02f, 0.05f, 0.05f, 0.62f));
+            var panel = CreatePanel(_featureModal.transform, "FeatureModal", new Color(0.03f, 0.08f, 0.08f, 0.94f));
+            Place(panel.GetComponent<RectTransform>(), new Vector2(0.5f, 0.52f), new Vector2(1060f, 680f), Vector2.zero);
 
-            _featureModalTitle = CreateText(_featureModal.transform, "ModalTitle", "功能面板", 32, TextAnchor.MiddleCenter, new Color(0.98f, 0.92f, 0.72f, 1f));
+            _featureModalTitle = CreateText(panel.transform, "ModalTitle", "功能面板", 32, TextAnchor.MiddleCenter, new Color(0.98f, 0.92f, 0.72f, 1f));
             Place(_featureModalTitle.rectTransform, new Vector2(0.5f, 0.93f), new Vector2(920f, 54f), Vector2.zero);
 
             var heroIcGo = new GameObject("ModalHeroIcon", typeof(RectTransform), typeof(Image));
-            heroIcGo.transform.SetParent(_featureModal.transform, false);
+            heroIcGo.transform.SetParent(panel.transform, false);
             _featureModalHeroIcon = heroIcGo.GetComponent<Image>();
             _featureModalHeroIcon.preserveAspect = true;
             _featureModalHeroIcon.raycastTarget = false;
@@ -2816,14 +2819,14 @@ namespace Doudizhu.Gameplay
             Place(_featureModalHeroIcon.rectTransform, new Vector2(0.5f, 0.70f), new Vector2(180f, 162f), Vector2.zero);
 
             var listGo = new GameObject("ListRoot", typeof(RectTransform));
-            listGo.transform.SetParent(_featureModal.transform, false);
+            listGo.transform.SetParent(panel.transform, false);
             _featureModalListRoot = listGo.GetComponent<RectTransform>();
             Place(_featureModalListRoot, new Vector2(0.5f, 0.51f), new Vector2(980f, 470f), Vector2.zero);
 
-            _featureModalFooter = CreateText(_featureModal.transform, "ModalFooter", "", 19, TextAnchor.MiddleCenter, new Color(0.80f, 0.92f, 0.86f, 1f));
+            _featureModalFooter = CreateText(panel.transform, "ModalFooter", "", 19, TextAnchor.MiddleCenter, new Color(0.80f, 0.92f, 0.86f, 1f));
             Place(_featureModalFooter.rectTransform, new Vector2(0.5f, 0.14f), new Vector2(960f, 38f), Vector2.zero);
 
-            var closeBtn = CreateButton(_featureModal.transform, "CloseModal", "关闭", 22, () =>
+            var closeBtn = CreateButton(panel.transform, "CloseModal", "关闭", 22, () =>
             {
                 _sfx.Play(DdzSfx.Click);
                 _featureModal.SetActive(false);
@@ -3019,18 +3022,19 @@ namespace Doudizhu.Gameplay
             _splashBadgeText.enabled = false;
             Place(_splashBadgeText.rectTransform, new Vector2(0.5f, 0.25f), new Vector2(280f, 54f), Vector2.zero);
 
-            // Reconnect Banner (with dedicated Daoist reconnect icon)
-            _reconnectBanner = CreatePanel(_tableLayer.transform, "ReconnectBanner", new Color(0.22f, 0.08f, 0.08f, 0.92f));
-            Place(_reconnectBanner.GetComponent<RectTransform>(), new Vector2(0.5f, 0.55f), new Vector2(620f, 144f), Vector2.zero);
+            // Reconnect Banner (with full-screen click-blocking dim scrim + Daoist reconnect icon)
+            _reconnectBanner = CreatePanel(_tableLayer.transform, "ReconnectBannerScrim", new Color(0.02f, 0.04f, 0.04f, 0.60f));
+            var recPanel = CreatePanel(_reconnectBanner.transform, "ReconnectBanner", new Color(0.22f, 0.08f, 0.08f, 0.92f));
+            Place(recPanel.GetComponent<RectTransform>(), new Vector2(0.5f, 0.55f), new Vector2(620f, 144f), Vector2.zero);
             var recIcGo = new GameObject("ReconnectIcon", typeof(RectTransform), typeof(Image));
-            recIcGo.transform.SetParent(_reconnectBanner.transform, false);
+            recIcGo.transform.SetParent(recPanel.transform, false);
             _reconnectIconImg = recIcGo.GetComponent<Image>();
             _reconnectIconImg.preserveAspect = true;
             _reconnectIconImg.raycastTarget = false;
             Place(_reconnectIconImg.rectTransform, new Vector2(0.11f, 0.5f), new Vector2(86f, 86f), Vector2.zero);
-            var recTxt = CreateText(_reconnectBanner.transform, "RecTxt", "网络已断开，点击立即恢复牌桌座位与手牌", 21, TextAnchor.MiddleCenter, Color.white);
+            var recTxt = CreateText(recPanel.transform, "RecTxt", "网络已断开，点击立即恢复牌桌座位与手牌", 21, TextAnchor.MiddleCenter, Color.white);
             Place(recTxt.rectTransform, new Vector2(0.56f, 0.72f), new Vector2(460f, 40f), Vector2.zero);
-            var recBtn = CreateButton(_reconnectBanner.transform, "RecBtn", "立即断线重连", 22, () =>
+            var recBtn = CreateButton(recPanel.transform, "RecBtn", "立即断线重连", 22, () =>
             {
                 _sfx.Play(DdzSfx.Click);
                 _reconnectBanner.SetActive(false);
@@ -3312,11 +3316,12 @@ namespace Doudizhu.Gameplay
 
         private void BuildSettleModal()
         {
-            _settleModal = CreatePanel(_tableLayer.transform, "SettleModal", new Color(0.04f, 0.09f, 0.09f, 0.93f));
-            Place(_settleModal.GetComponent<RectTransform>(), new Vector2(0.5f, 0.52f), new Vector2(780f, 480f), Vector2.zero);
+            _settleModal = CreatePanel(_tableLayer.transform, "SettleModalScrim", new Color(0.02f, 0.05f, 0.05f, 0.62f));
+            var settlePanel = CreatePanel(_settleModal.transform, "SettleModal", new Color(0.04f, 0.09f, 0.09f, 0.93f));
+            Place(settlePanel.GetComponent<RectTransform>(), new Vector2(0.5f, 0.52f), new Vector2(780f, 480f), Vector2.zero);
 
             var winBannerGo = new GameObject("SettleWinBanner", typeof(RectTransform), typeof(Image));
-            winBannerGo.transform.SetParent(_settleModal.transform, false);
+            winBannerGo.transform.SetParent(settlePanel.transform, false);
             _settleWinBannerImg = winBannerGo.GetComponent<Image>();
             _settleWinBannerImg.preserveAspect = true;
             _settleWinBannerImg.raycastTarget = false;
@@ -3324,20 +3329,20 @@ namespace Doudizhu.Gameplay
             Place(_settleWinBannerImg.rectTransform, new Vector2(0.5f, 0.93f), new Vector2(390f, 150f), Vector2.zero);
 
             var sRankGo = new GameObject("SettleRankBadge", typeof(RectTransform), typeof(Image));
-            sRankGo.transform.SetParent(_settleModal.transform, false);
+            sRankGo.transform.SetParent(settlePanel.transform, false);
             _settleRankBadgeImg = sRankGo.GetComponent<Image>();
             _settleRankBadgeImg.preserveAspect = true;
             _settleRankBadgeImg.raycastTarget = false;
             _settleRankBadgeImg.enabled = false;
             Place(_settleRankBadgeImg.rectTransform, new Vector2(0.14f, 0.86f), new Vector2(74f, 70f), Vector2.zero);
 
-            _settleTitleText = CreateText(_settleModal.transform, "SettleTitle", "对局结算", 40, TextAnchor.MiddleCenter, new Color(0.99f, 0.89f, 0.55f, 1f));
+            _settleTitleText = CreateText(settlePanel.transform, "SettleTitle", "对局结算", 40, TextAnchor.MiddleCenter, new Color(0.99f, 0.89f, 0.55f, 1f));
             Place(_settleTitleText.rectTransform, new Vector2(0.53f, 0.86f), new Vector2(560f, 64f), Vector2.zero);
 
-            _settleDetailText = CreateText(_settleModal.transform, "SettleDetail", "", 22, TextAnchor.UpperCenter, Color.white);
+            _settleDetailText = CreateText(settlePanel.transform, "SettleDetail", "", 22, TextAnchor.UpperCenter, Color.white);
             Place(_settleDetailText.rectTransform, new Vector2(0.5f, 0.50f), new Vector2(700f, 250f), Vector2.zero);
 
-            var againBtn = CreateButton(_settleModal.transform, "PlayAgain", "再来一局", 22, () =>
+            var againBtn = CreateButton(settlePanel.transform, "PlayAgain", "再来一局", 22, () =>
             {
                 _sfx.Play(DdzSfx.Click);
                 _settleModal.SetActive(false);
@@ -3365,7 +3370,7 @@ namespace Doudizhu.Gameplay
             _settleAgainBtnText = againBtn.GetComponentInChildren<Text>();
             Place(againBtn.GetComponent<RectTransform>(), new Vector2(0.31f, 0.13f), new Vector2(256f, 60f), Vector2.zero);
 
-            var exitBtn = CreateButton(_settleModal.transform, "ExitToLobby", "返回大厅", 22, () =>
+            var exitBtn = CreateButton(settlePanel.transform, "ExitToLobby", "返回大厅", 22, () =>
             {
                 _sfx.Play(DdzSfx.Click);
                 if (_settleCanAdvance)
@@ -3505,7 +3510,7 @@ namespace Doudizhu.Gameplay
                 if (plate != null && panelSp != null)
                 {
                     var img = plate.GetComponent<Image>();
-                    if (img != null) { img.sprite = panelSp; img.color = new Color(1f, 1f, 1f, 0.92f); }
+                    if (img != null) ApplySpriteAutoSliced(img, panelSp, new Color(1f, 1f, 1f, 0.92f), 2.2f);
                     foreach (var pt in plate.GetComponentsInChildren<Text>(includeInactive: true))
                         pt.color = new Color(0.22f, 0.13f, 0.07f, 1f);
                 }
@@ -3516,7 +3521,7 @@ namespace Doudizhu.Gameplay
                 foreach (var inp in GetComponentsInChildren<InputField>(includeInactive: true))
                 {
                     var img = inp.GetComponent<Image>();
-                    if (img != null) { img.sprite = inputSp; img.color = Color.white; }
+                    if (img != null) ApplySpriteAutoSliced(img, inputSp, Color.white, 2.2f);
                     if (inp.textComponent != null) inp.textComponent.color = new Color(0.20f, 0.12f, 0.07f, 1f);
                     if (inp.placeholder is Text phTxt) phTxt.color = new Color(0.46f, 0.36f, 0.26f, 0.85f);
                 }
@@ -3537,6 +3542,22 @@ namespace Doudizhu.Gameplay
             }
         }
 
+        private static void ApplySpriteAutoSliced(Image img, Sprite sp, Color tint, float ppuMult = 1.8f)
+        {
+            if (img == null || sp == null) return;
+            img.sprite = sp;
+            img.color = tint;
+            if (sp.border.sqrMagnitude > 0.01f)
+            {
+                img.type = Image.Type.Sliced;
+                img.pixelsPerUnitMultiplier = ppuMult;
+            }
+            else
+            {
+                img.type = Image.Type.Simple;
+            }
+        }
+
         private void ApplyPanelSkin(string objectName, string atlasId, Color tint)
         {
             Sprite sp = _art?.GetAtlasSprite(atlasId);
@@ -3547,9 +3568,7 @@ namespace Doudizhu.Gameplay
             {
                 if (img.gameObject.name == objectName)
                 {
-                    img.sprite = sp;
-                    img.type = Image.Type.Simple;
-                    img.color = tint;
+                    ApplySpriteAutoSliced(img, sp, tint, 1.8f);
                     // Recolor direct text children on light parchment panels for crisp readability
                     for (int i = 0; i < img.transform.childCount; i++)
                     {
@@ -3590,10 +3609,8 @@ namespace Doudizhu.Gameplay
             Sprite norm = _art.GetAtlasSprite($"{prefix}-normal.png");
             if (norm == null) return;
 
-            img.sprite = norm;
-            img.type = Image.Type.Simple;
+            ApplySpriteAutoSliced(img, norm, Color.white, 2.2f);
             img.preserveAspect = false;
-            img.color = Color.white;
 
             var lbl = btn.GetComponentInChildren<Text>(includeInactive: true);
             if (lbl != null)
